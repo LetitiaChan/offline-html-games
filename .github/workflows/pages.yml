@@ -50,6 +50,20 @@ jobs:
           for p in html_files.values():
               shutil.copy2(p, SITE / p.name)
 
+          thumb_dir = ROOT / "thumbnails"
+          thumb_map = {}
+          if thumb_dir.is_dir():
+              site_thumbs = SITE / "thumbnails"
+              site_thumbs.mkdir(parents=True, exist_ok=True)
+              for tp in sorted(thumb_dir.iterdir()):
+                  if tp.is_file() and tp.suffix.lower() in {".webp", ".png", ".jpg", ".jpeg", ".avif"}:
+                      shutil.copy2(tp, site_thumbs / tp.name)
+                      if tp.stem not in thumb_map or tp.suffix.lower() == ".webp":
+                          thumb_map[tp.stem] = "thumbnails/" + urllib.parse.quote(tp.name)
+
+          def find_thumb(fname: str) -> str:
+              return thumb_map.get(Path(fname).stem, "")
+
           def extract_meta(path: Path):
               raw = path.read_bytes()[:65536].decode("utf-8", errors="ignore")
               m_title = re.search(r"<title[^>]*>(.*?)</title>", raw, re.I | re.S)
@@ -115,6 +129,7 @@ jobs:
                       "subtitle": sub_title,
                       "file": fname,
                       "href": urllib.parse.quote(fname),
+                      "thumb": find_thumb(fname),
                       "category": category,
                       "desc": cells[2],
                       "size": p.stat().st_size,
@@ -131,6 +146,7 @@ jobs:
                   "subtitle": sub_title,
                   "file": fname,
                   "href": urllib.parse.quote(fname),
+                  "thumb": find_thumb(fname),
                   "category": "更多作品",
                   "desc": raw_desc or "离线单文件 HTML 作品，无需安装或后端服务，点开即可在浏览器中直接体验。",
                   "size": p.stat().st_size,
@@ -159,15 +175,15 @@ jobs:
             <style>
               :root {
                 --bg: #070b14;
-                --bg-elev: rgba(16, 24, 42, 0.72);
-                --bg-elev-hover: rgba(24, 35, 61, 0.88);
+                --bg-elev: rgba(16, 24, 42, 0.78);
+                --bg-elev-hover: rgba(24, 35, 61, 0.92);
                 --border: rgba(148, 163, 184, 0.16);
-                --border-hover: rgba(165, 196, 255, 0.42);
+                --border-hover: rgba(165, 196, 255, 0.45);
                 --text: #eef2ff;
                 --text-muted: #94a3b8;
                 --text-dim: #64748b;
                 --accent: #8cb4ff;
-                --shadow: 0 18px 45px -20px rgba(0, 0, 0, 0.75);
+                --shadow: 0 20px 48px -22px rgba(0, 0, 0, 0.8);
               }
               * { box-sizing: border-box; }
               html, body {
@@ -187,7 +203,7 @@ jobs:
                 background-attachment: fixed;
               }
               .wrap {
-                max-width: 1120px;
+                max-width: 1160px;
                 margin: 0 auto;
                 padding: 40px 20px 72px;
               }
@@ -350,13 +366,13 @@ jobs:
               }
               .search-clear.show { display: block; }
               .section {
-                margin-bottom: 36px;
+                margin-bottom: 40px;
               }
               .section-head {
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                margin: 0 0 16px;
+                margin: 0 0 18px;
               }
               .section-head h2 {
                 margin: 0;
@@ -373,14 +389,13 @@ jobs:
               }
               .grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-                gap: 18px;
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 22px;
               }
               .card {
                 position: relative;
                 display: flex;
                 flex-direction: column;
-                padding: 20px 20px 18px;
                 border-radius: 16px;
                 background: var(--bg-elev);
                 border: 1px solid var(--border);
@@ -388,69 +403,121 @@ jobs:
                 color: inherit;
                 overflow: hidden;
                 backdrop-filter: blur(10px);
-                transition: transform .22s ease, border-color .22s ease, background .22s ease;
-              }
-              .card::before {
-                content: "";
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 3px;
-                background: var(--card-glow, linear-gradient(90deg, #60a5fa, #a78bfa));
-                opacity: 0.78;
-                transition: opacity .22s ease;
+                transition: transform .24s ease, border-color .24s ease, background .24s ease, box-shadow .24s ease;
               }
               .card:hover {
-                transform: translateY(-3px);
+                transform: translateY(-4px);
                 border-color: var(--border-hover);
                 background: var(--bg-elev-hover);
+                box-shadow: 0 26px 56px -22px rgba(0, 0, 0, 0.9);
               }
-              .card:hover::before { opacity: 1; }
               .card:has(.play-cta:focus-visible) {
                 outline: 2px solid var(--accent);
                 outline-offset: 2px;
               }
-              .card-top {
+              .card-media {
+                position: relative;
+                aspect-ratio: 16 / 9;
+                width: 100%;
+                overflow: hidden;
+                background: #0b1120;
+                border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+              }
+              .card-media img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition: transform .45s cubic-bezier(0.22, 1, 0.36, 1), filter .3s ease;
+              }
+              .card:hover .card-media img {
+                transform: scale(1.05);
+              }
+              .card-media::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                  to bottom,
+                  rgba(7, 11, 20, 0.22) 0%,
+                  rgba(7, 11, 20, 0.0) 35%,
+                  rgba(7, 11, 20, 0.45) 100%
+                );
+                pointer-events: none;
+              }
+              .card-fallback {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                text-align: center;
+                font-size: 20px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                color: rgba(255, 255, 255, 0.85);
+                background:
+                  radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.14), transparent 55%),
+                  var(--card-glow, linear-gradient(135deg, #1e293b, #312e81));
+              }
+              .media-overlay {
+                position: absolute;
+                top: 10px;
+                left: 12px;
+                right: 12px;
+                z-index: 2;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                gap: 10px;
-                margin-bottom: 12px;
+                gap: 8px;
+                pointer-events: none;
               }
               .badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
-                font-size: 12px;
-                font-weight: 500;
-                padding: 3px 9px;
+                font-size: 11.5px;
+                font-weight: 600;
+                padding: 4px 10px;
                 border-radius: 999px;
-                color: var(--badge-fg, #bfdbfe);
-                background: var(--badge-bg, rgba(96, 165, 250, 0.14));
+                color: var(--badge-fg, #e0f2fe);
+                background: rgba(7, 11, 20, 0.68);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                backdrop-filter: blur(8px);
               }
               .size {
-                font-size: 12px;
-                color: var(--text-dim);
+                font-size: 11.5px;
+                color: #e2e8f0;
+                background: rgba(7, 11, 20, 0.64);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                padding: 3px 8px;
+                border-radius: 999px;
+                backdrop-filter: blur(8px);
                 font-variant-numeric: tabular-nums;
+              }
+              .card-body {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+                padding: 16px 18px 16px;
               }
               .card-title {
                 margin: 0;
-                font-size: 19px;
+                font-size: 18px;
                 font-weight: 650;
                 color: #f8fafc;
                 line-height: 1.3;
               }
               .card-sub {
-                margin: 4px 0 0;
-                font-size: 12.5px;
+                margin: 3px 0 0;
+                font-size: 12px;
                 color: var(--text-dim);
                 letter-spacing: 0.02em;
               }
               .card-desc {
-                margin: 12px 0 18px;
-                font-size: 13.8px;
-                line-height: 1.65;
+                margin: 10px 0 16px;
+                font-size: 13.5px;
+                line-height: 1.62;
                 color: var(--text-muted);
                 flex: 1;
               }
@@ -581,11 +648,12 @@ jobs:
             <script>
               const DATA = JSON.parse(document.getElementById("gallery-data").textContent);
               const THEMES = {
-                "解谜": { glow: "linear-gradient(90deg, #60a5fa, #818cf8)", fg: "#bfdbfe", bg: "rgba(96, 165, 250, 0.14)" },
-                "太空": { glow: "linear-gradient(90deg, #c084fc, #f59e0b)", fg: "#e9d5ff", bg: "rgba(192, 132, 252, 0.15)" },
-                "圣诞贺卡": { glow: "linear-gradient(90deg, #34d399, #fbbf24)", fg: "#fde68a", bg: "rgba(251, 191, 36, 0.14)" }
+                "解谜": { glow: "linear-gradient(135deg, #1d4ed8, #4338ca)", fg: "#bfdbfe" },
+                "太空": { glow: "linear-gradient(135deg, #7e22ce, #c2410c)", fg: "#e9d5ff" },
+                "空间实验": { glow: "linear-gradient(135deg, #0369a1, #6d28d9)", fg: "#bae6fd" },
+                "圣诞贺卡": { glow: "linear-gradient(135deg, #047857, #b45309)", fg: "#fde68a" }
               };
-              const DEFAULT_THEME = { glow: "linear-gradient(90deg, #2dd4bf, #60a5fa)", fg: "#99f6e4", bg: "rgba(45, 212, 191, 0.14)" };
+              const DEFAULT_THEME = { glow: "linear-gradient(135deg, #0f766e, #1d4ed8)", fg: "#99f6e4" };
 
               let activeCategory = "全部";
               let query = "";
@@ -628,20 +696,28 @@ jobs:
 
               function cardHTML(g) {
                 const t = THEMES[g.category] || DEFAULT_THEME;
+                const media = g.thumb
+                  ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 预览截图" loading="lazy" decoding="async" />`
+                  : `<div class="card-fallback">${esc(g.title)}</div>`;
                 return `
-                  <article class="card" style="--card-glow:${t.glow};--badge-fg:${t.fg};--badge-bg:${t.bg}">
-                    <div class="card-top">
-                      <span class="badge">${esc(g.category)}</span>
-                      <span class="size">${esc(g.sizeText)}</span>
+                  <article class="card" style="--card-glow:${t.glow};--badge-fg:${t.fg}">
+                    <div class="card-media">
+                      ${media}
+                      <div class="media-overlay">
+                        <span class="badge">${esc(g.category)}</span>
+                        <span class="size">${esc(g.sizeText)}</span>
+                      </div>
                     </div>
-                    <h3 class="card-title">${esc(g.title)}</h3>
-                    ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
-                    <p class="card-desc">${esc(g.desc)}</p>
-                    <div class="card-foot">
-                      <a class="play-cta" href="${esc(g.href)}">直接开始 <span class="arrow">→</span></a>
-                      <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                      </a>
+                    <div class="card-body">
+                      <h3 class="card-title">${esc(g.title)}</h3>
+                      ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
+                      <p class="card-desc">${esc(g.desc)}</p>
+                      <div class="card-foot">
+                        <a class="play-cta" href="${esc(g.href)}">直接开始 <span class="arrow">→</span></a>
+                        <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>
+                      </div>
                     </div>
                   </article>
                 `;
@@ -726,7 +802,7 @@ jobs:
               template.replace("__GALLERY_DATA__", data_json),
               encoding="utf-8",
           )
-          print(f"Built _site/index.html with {len(games)} games across {len(categories)} categories.")
+          print(f"Built _site/index.html with {len(games)} games ({sum(1 for g in games if g['thumb'])} with thumbnails).")
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
