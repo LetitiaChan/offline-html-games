@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline HTML Games · 单文件离线作品展厅</title>
+  <meta name="description" content="离线单文件 HTML 作品集：零外部依赖，点开即玩。" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: rgba(16, 24, 42, 0.72);
+      --bg-elev-hover: rgba(24, 35, 61, 0.88);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hover: rgba(165, 196, 255, 0.42);
+      --text: #eef2ff;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #8cb4ff;
+      --shadow: 0 18px 45px -20px rgba(0, 0, 0, 0.75);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-image:
+        radial-gradient(60rem 36rem at 15% -10%, rgba(91, 124, 255, 0.18), transparent 60%),
+        radial-gradient(50rem 30rem at 88% 4%, rgba(192, 132, 252, 0.14), transparent 58%),
+        radial-gradient(40rem 28rem at 50% 100%, rgba(52, 211, 153, 0.08), transparent 60%);
+      background-attachment: fixed;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 72px;
+    }
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .brand-eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8cb4ff;
+      box-shadow: 0 0 12px #8cb4ff;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 0%, #c7d8ff 60%, #e9d5ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lead {
+      margin: 10px 0 0;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.65;
+      max-width: 600px;
+    }
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stat-pill {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      transition: border-color .2s ease, color .2s ease, background .2s ease;
+    }
+    .repo-link:hover {
+      border-color: var(--border-hover);
+      color: #fff;
+      background: rgba(30, 41, 69, 0.8);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 26px 0 30px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .tab:hover {
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.36);
+    }
+    .tab.active {
+      color: #0b1220;
+      background: #dbe8ff;
+      border-color: #dbe8ff;
+      font-weight: 600;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 300px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 34px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .search-box input:focus {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 3px rgba(140, 180, 255, 0.14);
+    }
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 5px;
+      display: none;
+    }
+    .search-clear.show { display: block; }
+    .section {
+      margin-bottom: 36px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .section-count {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: rgba(148, 163, 184, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 18px;
+      border-radius: 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      color: inherit;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      transition: transform .22s ease, border-color .22s ease, background .22s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--card-glow, linear-gradient(90deg, #60a5fa, #a78bfa));
+      opacity: 0.78;
+      transition: opacity .22s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      background: var(--bg-elev-hover);
+    }
+    .card:hover::before { opacity: 1; }
+    .card:has(.play-cta:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: var(--badge-fg, #bfdbfe);
+      background: var(--badge-bg, rgba(96, 165, 250, 0.14));
+    }
+    .size {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 650;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+    .card-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+    }
+    .card-desc {
+      margin: 12px 0 18px;
+      font-size: 13.8px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .play-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      outline: none;
+    }
+    .play-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .card:hover .play-cta .arrow {
+      transform: translateX(3px);
+    }
+    .arrow {
+      display: inline-block;
+      transition: transform .18s ease;
+    }
+    .open-new {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all .18s ease;
+    }
+    .open-new:hover {
+      color: #fff;
+      border-color: var(--border-hover);
+      background: rgba(51, 65, 85, 0.65);
+    }
+    .empty {
+      text-align: center;
+      padding: 56px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+    .empty button {
+      margin-top: 14px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hover);
+      background: rgba(140, 180, 255, 0.14);
+      color: #dbe8ff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: #e2e8f0; }
+    @media (max-width: 640px) {
+      .wrap { padding: 26px 16px 52px; }
+      .hero-side { align-items: flex-start; }
+      .search-box { max-width: none; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="brand-eyebrow"><span class="dot"></span>Single-File Interactive Collection</div>
+        <h1>Offline HTML Games</h1>
+        <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行。</p>
+      </div>
+      <div class="hero-side">
+        <div class="stats" id="stats"></div>
+        <a class="repo-link" href="https://github.com/LetitiaChan/offline-html-games" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub 仓库
+        </a>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs" role="tablist" aria-label="作品分类"></div>
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="搜索作品名或简介… (按 / 聚焦)" autocomplete="off" />
+        <button id="clearSearch" class="search-clear" type="button" aria-label="清空搜索">×</button>
+      </div>
+    </div>
+
+    <main id="content"></main>
+
+    <footer>
+      <span>3D 作品需要支持 WebGL 2 的现代浏览器，建议开启声音获得完整体验。</span>
+      <span><a href="https://github.com/LetitiaChan/offline-html-games" target="_blank" rel="noopener">LetitiaChan/offline-html-games</a></span>
+    </footer>
+  </div>
+
+  <script id="gallery-data" type="application/json">{"games": [{"title": "月蚀 · 星痕", "subtitle": "Moonfall Cipher", "file": "月蚀星痕.html", "href": "%E6%9C%88%E8%9A%80%E6%98%9F%E7%97%95.html", "category": "解谜", "desc": "月夜观星台的第一人称视觉解谜短篇：循着残光寻找星盘，旋转三层星环让刻痕对准星辰，唤醒三道星痕。", "size": 759731, "sizeText": "742 KB"}, {"title": "月潮遗镜", "subtitle": "Moontide Reliquary", "file": "月潮遗镜.html", "href": "%E6%9C%88%E6%BD%AE%E9%81%97%E9%95%9C.html", "category": "解谜", "desc": "单房间电影级光影解谜：观察三处调查点拼出光路，让月光穿过十一枚古镜，依次唤醒三枚月印。", "size": 1073692, "sizeText": "1.02 MB"}, {"title": "月隐 · 镜庭", "subtitle": "The Mirror Garden", "file": "月隐镜庭.html", "href": "%E6%9C%88%E9%9A%90%E9%95%9C%E5%BA%AD.html", "category": "解谜", "desc": "月光解谜：转动庭院里的三面青铜古镜，把月光一程一程引向沉睡的白莲。", "size": 4918493, "sizeText": "4.69 MB"}, {"title": "月泉遗庭", "subtitle": "The Moonwell", "file": "月泉遗庭.html", "href": "%E6%9C%88%E6%B3%89%E9%81%97%E5%BA%AD.html", "category": "解谜", "desc": "实时 3D 庭院解谜：循碑文星序，转动三枚月相棱镜，让流光依次点亮三盏莲灯。", "size": 906478, "sizeText": "885 KB"}, {"title": "The Last Light", "subtitle": "", "file": "The Last Light.html", "href": "The%20Last%20Light.html", "category": "解谜", "desc": "1938 年书桌上的单场景拼图探案：把失踪看守人留下的唯一一张照片一块块拼回去。", "size": 2190254, "sizeText": "2.09 MB"}, {"title": "星穹巡礼", "subtitle": "Solar Odyssey", "file": "星穹巡礼.html", "href": "%E6%98%9F%E7%A9%B9%E5%B7%A1%E7%A4%BC.html", "category": "太空", "desc": "从太阳出发依次掠过八大行星、最后回望整个太阳系的单文件 3D 巡游。", "size": 7608718, "sizeText": "7.26 MB"}, {"title": "圣诞雪夜贺卡", "subtitle": "", "file": "圣诞雪夜贺卡.html", "href": "%E5%9C%A3%E8%AF%9E%E9%9B%AA%E5%A4%9C%E8%B4%BA%E5%8D%A1.html", "category": "圣诞贺卡", "desc": "3D 圣诞贺卡场景：可自由旋转视角、切换灯光氛围与视角，配有八音盒音乐。", "size": 939771, "sizeText": "918 KB"}, {"title": "水晶球圣诞贺卡", "subtitle": "", "file": "水晶球圣诞贺卡.html", "href": "%E6%B0%B4%E6%99%B6%E7%90%83%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.html", "category": "圣诞贺卡", "desc": "拖动水晶球旋转雪景、轻触摇落积雪，点「开启祝福」阅读贺卡，可播放音乐盒版《平安夜》。", "size": 1311785, "sizeText": "1.25 MB"}, {"title": "一纸雪夜 · 3D 立体圣诞贺卡", "subtitle": "", "file": "一纸雪夜-圣诞贺卡.html", "href": "%E4%B8%80%E7%BA%B8%E9%9B%AA%E5%A4%9C-%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.html", "category": "圣诞贺卡", "desc": "会自己立起来的立体纸艺圣诞贺卡：翻开封面，山丘、圣诞树、木屋、雪人、礼盒从折缝里一层层弹起。", "size": 1049222, "sizeText": "1.00 MB"}, {"title": "雪铃小镇", "subtitle": "", "file": "雪铃小镇.html", "href": "%E9%9B%AA%E9%93%83%E5%B0%8F%E9%95%87.html", "category": "圣诞贺卡", "desc": "跟随雪橇飞过雪夜小镇的实时 3D 场景，点击房屋或底部信封打开贺卡。", "size": 994323, "sizeText": "971 KB"}], "categories": ["解谜", "太空", "圣诞贺卡"], "totalMB": 20.7}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("gallery-data").textContent);
+    const THEMES = {
+      "解谜": { glow: "linear-gradient(90deg, #60a5fa, #818cf8)", fg: "#bfdbfe", bg: "rgba(96, 165, 250, 0.14)" },
+      "太空": { glow: "linear-gradient(90deg, #c084fc, #f59e0b)", fg: "#e9d5ff", bg: "rgba(192, 132, 252, 0.15)" },
+      "圣诞贺卡": { glow: "linear-gradient(90deg, #34d399, #fbbf24)", fg: "#fde68a", bg: "rgba(251, 191, 36, 0.14)" }
+    };
+    const DEFAULT_THEME = { glow: "linear-gradient(90deg, #2dd4bf, #60a5fa)", fg: "#99f6e4", bg: "rgba(45, 212, 191, 0.14)" };
+
+    let activeCategory = "全部";
+    let query = "";
+
+    const statsEl = document.getElementById("stats");
+    const tabsEl = document.getElementById("tabs");
+    const contentEl = document.getElementById("content");
+    const searchEl = document.getElementById("search");
+    const clearBtn = document.getElementById("clearSearch");
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    }
+
+    function renderStats() {
+      statsEl.innerHTML = [
+        `<span class="stat-pill">共 ${DATA.games.length} 部作品</span>`,
+        `<span class="stat-pill">合集 ${DATA.totalMB} MB</span>`,
+        `<span class="stat-pill">100% 离线单文件</span>`
+      ].join("");
+    }
+
+    function renderTabs() {
+      const counts = { "全部": DATA.games.length };
+      for (const g of DATA.games) counts[g.category] = (counts[g.category] || 0) + 1;
+      const list = ["全部", ...DATA.categories];
+      tabsEl.innerHTML = list.map(cat => `
+        <button class="tab ${cat === activeCategory ? "active" : ""}" type="button" role="tab" aria-selected="${cat === activeCategory}" data-cat="${esc(cat)}">
+          ${esc(cat)} (${counts[cat] || 0})
+        </button>
+      `).join("");
+      tabsEl.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderTabs();
+          renderGrid();
+        });
+      });
+    }
+
+    function cardHTML(g) {
+      const t = THEMES[g.category] || DEFAULT_THEME;
+      return `
+        <article class="card" style="--card-glow:${t.glow};--badge-fg:${t.fg};--badge-bg:${t.bg}">
+          <div class="card-top">
+            <span class="badge">${esc(g.category)}</span>
+            <span class="size">${esc(g.sizeText)}</span>
+          </div>
+          <h3 class="card-title">${esc(g.title)}</h3>
+          ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
+          <p class="card-desc">${esc(g.desc)}</p>
+          <div class="card-foot">
+            <a class="play-cta" href="${esc(g.href)}">直接开始 <span class="arrow">→</span></a>
+            <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGrid() {
+      const q = query.trim().toLowerCase();
+      const filtered = DATA.games.filter(g => {
+        if (activeCategory !== "全部" && g.category !== activeCategory) return false;
+        if (!q) return true;
+        return [g.title, g.subtitle, g.desc, g.file, g.category].join(" ").toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        contentEl.innerHTML = `
+          <div class="empty">
+            <div>没有找到匹配的作品。</div>
+            <button type="button" id="resetFilter">查看全部作品</button>
+          </div>
+        `;
+        document.getElementById("resetFilter").addEventListener("click", () => {
+          activeCategory = "全部";
+          query = "";
+          searchEl.value = "";
+          clearBtn.classList.remove("show");
+          renderTabs();
+          renderGrid();
+        });
+        return;
+      }
+
+      if (activeCategory === "全部" && !q) {
+        const groups = [];
+        for (const cat of DATA.categories) {
+          const items = filtered.filter(g => g.category === cat);
+          if (items.length) groups.push({ cat, items });
+        }
+        contentEl.innerHTML = groups.map(grp => `
+          <section class="section">
+            <div class="section-head">
+              <h2>${esc(grp.cat)}</h2>
+              <span class="section-count">${grp.items.length}</span>
+            </div>
+            <div class="grid">${grp.items.map(cardHTML).join("")}</div>
+          </section>
+        `).join("");
+      } else {
+        contentEl.innerHTML = `<div class="grid">${filtered.map(cardHTML).join("")}</div>`;
+      }
+    }
+
+    searchEl.addEventListener("input", () => {
+      query = searchEl.value;
+      clearBtn.classList.toggle("show", Boolean(query));
+      renderGrid();
+    });
+    clearBtn.addEventListener("click", () => {
+      query = "";
+      searchEl.value = "";
+      clearBtn.classList.remove("show");
+      searchEl.focus();
+      renderGrid();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && document.activeElement !== searchEl) {
+        e.preventDefault();
+        searchEl.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchEl) {
+        searchEl.blur();
+      }
+    });
+
+    renderStats();
+    renderTabs();
+    renderGrid();
+  </script>
+</body>
+</html>
