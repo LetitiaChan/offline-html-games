@@ -10,7 +10,6 @@
 
 | 作品 | 在线试玩 / 文件 | 简介 |
 | --- | --- | --- |
-| 月蚀 · 星痕 Moonfall Cipher | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%88%E8%9A%80%E6%98%9F%E7%97%95.html) · [文件](月蚀星痕.html) | 月夜观星台的第一人称视觉解谜短篇：循着残光寻找星盘，旋转三层星环让刻痕对准星辰，唤醒三道星痕。 |
 | 月潮遗镜 Moontide Reliquary | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%88%E6%BD%AE%E9%81%97%E9%95%9C.html) · [文件](月潮遗镜.html) | 单房间电影级光影解谜：观察三处调查点拼出光路，让月光穿过十一枚古镜，依次唤醒三枚月印。 |
 | 月隐 · 镜庭 The Mirror Garden | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%88%E9%9A%90%E9%95%9C%E5%BA%AD.html) · [文件](月隐镜庭.html) | 月光解谜：转动庭院里的三面青铜古镜，把月光一程一程引向沉睡的白莲。 |
 | 月泉遗庭 The Moonwell | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%88%E6%B3%89%E9%81%97%E5%BA%AD.html) · [文件](月泉遗庭.html) | 实时 3D 庭院解谜：循碑文星序，转动三枚月相棱镜，让流光依次点亮三盏莲灯。 |
@@ -21,6 +20,12 @@
 | 作品 | 在线试玩 / 文件 | 简介 |
 | --- | --- | --- |
 | 星穹巡礼 Solar Odyssey | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%98%9F%E7%A9%B9%E5%B7%A1%E7%A4%BC.html) · [文件](星穹巡礼.html) | 从太阳出发依次掠过八大行星、最后回望整个太阳系的单文件 3D 巡游。 |
+
+### 空间实验
+
+| 作品 | 在线试玩 / 文件 | 简介 |
+| --- | --- | --- |
+| 第四维站台 PLATFORM IV | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E7%AC%AC%E5%9B%9B%E7%BB%B4%E7%AB%99%E5%8F%B0.html) · [文件](第四维站台.html) | 实时 3D 四维空间视觉短片：沿第四条空间轴 W 移出三维视角，观察四维球穿越三维的切片与站台在四维旋转中的投影。 |
 
 ### 圣诞贺卡
 
