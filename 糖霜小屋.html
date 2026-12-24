@@ -227,6 +227,12 @@ html, body {
   background: rgba(255, 190, 100, 0.26);
   border-color: rgba(255, 214, 140, 0.62);
 }
+.icon-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.icon-btn:disabled:hover { background: var(--panel); border-color: var(--panel-border); }
+.icon-btn:disabled:active { transform: none; }
 
 /* ---------- 首屏提示 / 工具提示 ---------- */
 .launch-hint {
@@ -753,6 +759,15 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
     </div>
 
     <div class="tool-row">
+      <button class="icon-btn" id="btn-flip" type="button" title="转到背面装饰 (F)" aria-label="转到背面装饰" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 12a7.5 7.5 0 0 1 12.9-5.2"></path>
+          <path d="M17.5 3.5v3.6h-3.6"></path>
+          <path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.2"></path>
+          <path d="M6.5 20.5v-3.6h3.6"></path>
+        </svg>
+      </button>
+
       <button class="icon-btn" id="btn-audio" type="button" title="声音开关 (M)" aria-label="声音开关" aria-pressed="true">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" id="icon-audio-on">
           <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
@@ -6987,6 +7002,9 @@ void main() {
     const windowLight = new THREE.PointLight(0xffb45e, 0, 11, 2);
     windowLight.position.set(0, 1.85, 2.5);
     scene.add(windowLight);
+    const windowLightBack = new THREE.PointLight(0xffb45e, 0, 11, 2);
+    windowLightBack.position.set(0, 1.85, -2.5);
+    scene.add(windowLightBack);
 
     const starLight = new THREE.PointLight(0xffd27a, 0, 12, 2);
     starLight.position.set(0, 4.2, 1.0);
@@ -7393,24 +7411,25 @@ void main() {
     roofSlab.castShadow = true;
     roofSlab.receiveShadow = true;
 
-    // 后坡
-    const roofBack = new THREE.Group();
-    roofBack.position.set(0, ROOF_CY, -ROOF_CZ);
+    // 后坡（与正面同构，背面同样可裱花与放糖）
+    const roofBackPlane = new THREE.Group();
+    roofBackPlane.position.set(0, ROOF_CY, -ROOF_CZ);
     const backBasis = new THREE.Matrix4().makeBasis(
       new THREE.Vector3(-1, 0, 0),
       new THREE.Vector3(0, Math.sin(PITCH), Math.cos(PITCH)),
       new THREE.Vector3(0, Math.cos(PITCH), -Math.sin(PITCH))
     );
-    roofBack.quaternion.setFromRotationMatrix(backBasis);
-    house.add(roofBack);
-    const roofSlabBack = addMesh(roofBack, roofSlabGeo, M.cookieRoof, { pos: [0, 0, -ROOF_T / 2] });
+    roofBackPlane.quaternion.setFromRotationMatrix(backBasis);
+    house.add(roofBackPlane);
+    const roofSlabBack = addMesh(roofBackPlane, roofSlabGeo, M.cookieRoof, { pos: [0, 0, -ROOF_T / 2] });
     roofSlabBack.castShadow = true;
+    roofSlabBack.receiveShadow = true;
 
     // 屋脊饼干压条
     const ridgeBeam = addMesh(house, new THREE.BoxGeometry(ROOF_W + 0.03, 0.15, 0.15), M.cookieDark, { pos: [0, RIDGE_Y + 0.075, 0], rot: [Math.PI / 4, 0, 0] });
     ridgeBeam.castShadow = true;
 
-    // 屋顶画布代理（不可见，仅用于射线拾取）与边界
+    // 屋顶画布代理（不可见，仅用于射线拾取）与边界；前后两坡各一块
     const BOUND_W = 1.64;
     const BOUND_H = 0.74;
     const roofProxy = new THREE.Mesh(
@@ -7419,17 +7438,20 @@ void main() {
     );
     roofProxy.position.set(0, 0, 0.006);
     roofProxy.userData.kind = 'roof';
+    roofProxy.userData.side = 'front';
     roofPlane.add(roofProxy);
-    // 屋顶拾取用的大一点的背面（避免边缘漏判）：实际使用同尺寸即可
-    const roofProxyWide = new THREE.Mesh(
-      new THREE.PlaneGeometry(ROOF_W + 0.4, SLOPE_LEN + 0.4),
+    const roofBackProxy = new THREE.Mesh(
+      new THREE.PlaneGeometry(BOUND_W * 2, BOUND_H * 2),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    roofProxyWide.position.set(0, 0, 0.004);
-    roofPlane.add(roofProxyWide);
+    roofBackProxy.position.set(0, 0, 0.006);
+    roofBackProxy.userData.kind = 'roof';
+    roofBackProxy.userData.side = 'back';
+    roofBackPlane.add(roofBackProxy);
 
     // 屋面与屋檐侧边饼干收口条（让屋顶更有厚度层次）
     addMesh(roofPlane, new THREE.BoxGeometry(ROOF_W + 0.02, 0.09, 0.1), M.cookieDark, { pos: [0, -SLOPE_LEN / 2 + 0.03, -ROOF_T + 0.02] });
+    addMesh(roofBackPlane, new THREE.BoxGeometry(ROOF_W + 0.02, 0.09, 0.1), M.cookieDark, { pos: [0, -SLOPE_LEN / 2 + 0.03, -ROOF_T + 0.02] });
 
     // —— 正面装饰 ——
     const facade = new THREE.Group();
@@ -7540,6 +7562,63 @@ void main() {
     baseBeads.instanceMatrix.needsUpdate = true;
     facade.add(baseBeads);
 
+    // —— 背面装饰：后门 + 花环 + 后窗 + 墙脚珠边（转到背面时同样精致）——
+    const backFacade = new THREE.Group();
+    backFacade.position.set(0, 0, -(HOUSE_D / 2 + 0.045));
+    backFacade.rotation.y = Math.PI;
+    house.add(backFacade);
+
+    function extrudeOnBack(shape, depth, mat, x, y, z, curveSegments = 14) {
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments, steps: 1 });
+      return addMesh(backFacade, geo, mat, { pos: [x, y, z] });
+    }
+
+    // 后门（拱形门框 + 饼干门扇 + 糖霜竖纹 + 铜把手）
+    extrudeOnBack(archShape(DOOR_W + 0.16, DOOR_H + 0.1), 0.045, M.ivory, DOOR_X, BASE_Y + 0.02, -0.02);
+    extrudeOnBack(archShape(DOOR_W, DOOR_H), 0.05, M.cookieDark, DOOR_X, BASE_Y + 0.03, 0.005);
+    addMesh(backFacade, new THREE.SphereGeometry(0.045, 12, 10), M.brass, { pos: [DOOR_X - 0.2, BASE_Y + 0.46, 0.075], scale: [1, 1, 0.6] });
+    addMesh(backFacade, new THREE.BoxGeometry(0.035, 0.62, 0.02), M.ivory, { pos: [DOOR_X - 0.06, BASE_Y + 0.36, 0.058] });
+    addMesh(backFacade, new THREE.BoxGeometry(0.035, 0.62, 0.02), M.ivory, { pos: [DOOR_X + 0.1, BASE_Y + 0.36, 0.058] });
+
+    // 后门花环
+    const backWreath = new THREE.Group();
+    backWreath.position.set(DOOR_X, BASE_Y + 0.8, 0.095);
+    backFacade.add(backWreath);
+    addMesh(backWreath, new THREE.TorusGeometry(0.17, 0.052, 10, 26), M.wreath, {});
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.5;
+      addMesh(backWreath, new THREE.SphereGeometry(0.024, 8, 6), M.ivory, { pos: [Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.055] });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 1.0;
+      addMesh(backWreath, new THREE.SphereGeometry(0.03, 8, 6), M.berry, { pos: [Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.06] });
+    }
+    addMesh(backWreath, new THREE.SphereGeometry(0.05, 10, 8), M.berry, { pos: [0, -0.2, 0.06], scale: [1.5, 0.75, 0.6] });
+
+    // 后窗（与正面主窗呼应，点亮时透出暖光）
+    extrudeOnBack(roundedRectShape(WIN_W + 0.16, WIN_H + 0.16, 0.08, 0, 0), 0.05, M.ivory, WIN_X, WIN_Y, -0.02);
+    const backPane = new THREE.Mesh(new THREE.PlaneGeometry(WIN_W, WIN_H), paneMat);
+    backPane.position.set(WIN_X, WIN_Y, 0.036);
+    backFacade.add(backPane);
+    addMesh(backFacade, new THREE.BoxGeometry(0.045, WIN_H + 0.02, 0.035), M.ivory, { pos: [WIN_X, WIN_Y, 0.05] });
+    addMesh(backFacade, new THREE.BoxGeometry(WIN_W + 0.02, 0.045, 0.035), M.ivory, { pos: [WIN_X, WIN_Y, 0.05] });
+    addMesh(backFacade, new THREE.BoxGeometry(WIN_W + 0.28, 0.1, 0.16), M.ivory, { pos: [WIN_X, WIN_Y - WIN_H / 2 - 0.12, 0.08] });
+    for (let i = 0; i < 5; i++) {
+      addMesh(backFacade, new THREE.SphereGeometry(0.055, 10, 8), i % 2 ? M.berry : M.ivory, { pos: [WIN_X - 0.3 + i * 0.15, WIN_Y - WIN_H / 2 - 0.04, 0.12] });
+    }
+
+    // 后墙墙脚糖霜珠边
+    const backBeads = new THREE.InstancedMesh(baseBeadGeo, M.ivory, baseBeadCount);
+    for (let i = 0; i < baseBeadCount; i++) {
+      dummy.position.set(-1.52 + (i / (baseBeadCount - 1)) * 3.04, BASE_Y + 0.06, 0.03);
+      dummy.scale.set(1, 1, 0.8);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      backBeads.setMatrixAt(i, dummy.matrix);
+    }
+    backBeads.instanceMatrix.needsUpdate = true;
+    backFacade.add(backBeads);
+
     // —— 烟囱 ——
     const chimney = new THREE.Group();
     house.add(chimney);
@@ -7555,61 +7634,69 @@ void main() {
     chimneyTop.position.set(CHIM_X, CHIM_ROOF_Y + 0.72, CHIM_Z);
     house.add(chimneyTop);
 
-    // —— 屋檐灯串（35 颗：前檐 17 + 左右山形斜边各 9）——
+    // —— 屋檐灯串（前后两坡各 35 颗：檐口 17 + 左右山形斜边各 9）——
     const bulbGeo = new THREE.SphereGeometry(0.046, 10, 8);
     const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff2d4, roughness: 0.28, metalness: 0, emissive: 0xffb347, emissiveIntensity: 0.05, envMapIntensity: 0.7 });
-    const bulbPositions = [];
+    const bulbSets = [];
     const eaveEdgeLocalY = -SLOPE_LEN / 2 + 0.045;
     const edgeLocalX = ROOF_W / 2 - 0.085;
+    const baseBulbPositions = [];
     for (let i = 0; i < 17; i++) {
       const t = i / 16;
-      bulbPositions.push(new THREE.Vector3(-edgeLocalX + t * edgeLocalX * 2, eaveEdgeLocalY, 0.042));
+      baseBulbPositions.push(new THREE.Vector3(-edgeLocalX + t * edgeLocalX * 2, eaveEdgeLocalY, 0.042));
     }
     for (let i = 1; i <= 9; i++) {
       const t = i / 9;
       const y = eaveEdgeLocalY + t * (SLOPE_LEN - 0.16);
-      bulbPositions.push(new THREE.Vector3(-edgeLocalX, y, 0.042));
-      bulbPositions.push(new THREE.Vector3(edgeLocalX, y, 0.042));
+      baseBulbPositions.push(new THREE.Vector3(-edgeLocalX, y, 0.042));
+      baseBulbPositions.push(new THREE.Vector3(edgeLocalX, y, 0.042));
     }
-    const bulbCount = bulbPositions.length;
-    const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, bulbCount);
-    bulbs.castShadow = false;
-    bulbPositions.forEach((p, i) => {
-      dummy.position.copy(p);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      bulbs.setMatrixAt(i, dummy.matrix);
-    });
-    bulbs.instanceMatrix.needsUpdate = true;
-    roofPlane.add(bulbs);
+    const bulbCount = baseBulbPositions.length;
+    for (const plane of [roofPlane, roofBackPlane]) {
+      const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, bulbCount);
+      bulbs.castShadow = false;
+      baseBulbPositions.forEach((p, i) => {
+        dummy.position.copy(p);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        bulbs.setMatrixAt(i, dummy.matrix);
+      });
+      bulbs.instanceMatrix.needsUpdate = true;
+      plane.add(bulbs);
 
-    // 灯串光晕（Points，逐帧更新顶点色实现闪烁与流光）
-    const bulbGlowGeo = new THREE.BufferGeometry();
-    const bulbGlowPos = new Float32Array(bulbCount * 3);
-    const bulbGlowCol = new Float32Array(bulbCount * 3);
-    const bulbMeta = [];
-    for (let i = 0; i < bulbCount; i++) {
-      const p = bulbPositions[i];
-      bulbGlowPos[i * 3] = p.x;
-      bulbGlowPos[i * 3 + 1] = p.y;
-      bulbGlowPos[i * 3 + 2] = 0.1;
-      bulbMeta.push({ phase: rng() * Math.PI * 2, speed: 1.8 + rng() * 2.2, sat: 0.6 + rng() * 0.4 });
+      // 灯串光晕（Points，逐帧更新顶点色实现闪烁与流光）
+      const glowGeo = new THREE.BufferGeometry();
+      const glowPos = new Float32Array(bulbCount * 3);
+      const glowCol = new Float32Array(bulbCount * 3);
+      const meta = [];
+      for (let i = 0; i < bulbCount; i++) {
+        const p = baseBulbPositions[i];
+        glowPos[i * 3] = p.x;
+        glowPos[i * 3 + 1] = p.y;
+        glowPos[i * 3 + 2] = 0.1;
+        meta.push({ phase: rng() * Math.PI * 2, speed: 1.8 + rng() * 2.2 });
+      }
+      glowGeo.setAttribute('position', new THREE.BufferAttribute(glowPos, 3));
+      glowGeo.setAttribute('color', new THREE.BufferAttribute(glowCol, 3));
+      const glowMat = new THREE.PointsMaterial({ map: tex.glow, vertexColors: true, size: 0.34, sizeAttenuation: true, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+      const glowPoints = new THREE.Points(glowGeo, glowMat);
+      glowPoints.frustumCulled = false;
+      plane.add(glowPoints);
+
+      // 灯串铜线
+      const wirePts = [];
+      for (let i = 0; i < 17; i++) wirePts.push(baseBulbPositions[i].clone().add(new THREE.Vector3(0, 0.045, -0.02)));
+      plane.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wirePts), new THREE.LineBasicMaterial({ color: 0x34200f })));
+      plane.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          baseBulbPositions[17].clone().add(new THREE.Vector3(0, 0.04, -0.02)),
+          baseBulbPositions[baseBulbPositions.length - 2].clone().add(new THREE.Vector3(0, 0.04, -0.02))
+        ]),
+        new THREE.LineBasicMaterial({ color: 0x34200f })
+      ));
+      bulbSets.push({ glowGeo, glowMat, meta });
     }
-    bulbGlowGeo.setAttribute('position', new THREE.BufferAttribute(bulbGlowPos, 3));
-    bulbGlowGeo.setAttribute('color', new THREE.BufferAttribute(bulbGlowCol, 3));
-    const bulbGlowMat = new THREE.PointsMaterial({ map: tex.glow, vertexColors: true, size: 0.34, sizeAttenuation: true, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
-    const bulbGlow = new THREE.Points(bulbGlowGeo, bulbGlowMat);
-    bulbGlow.frustumCulled = false;
-    roofPlane.add(bulbGlow);
-
-    // 灯串铜线
-    const wirePts = [];
-    for (let i = 0; i < 17; i++) wirePts.push(bulbPositions[i].clone().add(new THREE.Vector3(0, 0.045, -0.02)));
-    const wireGeo1 = new THREE.BufferGeometry().setFromPoints(wirePts);
-    roofPlane.add(new THREE.Line(wireGeo1, new THREE.LineBasicMaterial({ color: 0x34200f })));
-    const wireGeo2 = new THREE.BufferGeometry().setFromPoints([bulbPositions[17].clone().add(new THREE.Vector3(0, 0.04, -0.02)), bulbPositions[bulbPositions.length - 2].clone().add(new THREE.Vector3(0, 0.04, -0.02))]);
-    roofPlane.add(new THREE.Line(wireGeo2, new THREE.LineBasicMaterial({ color: 0x34200f })));
 
     // 首屏糖霜引导虚线（月牙花边）
     const guideCount = 46;
@@ -7628,6 +7715,9 @@ void main() {
     const guidePoints = new THREE.Points(guideGeo, guideMat);
     guidePoints.frustumCulled = false;
     roofPlane.add(guidePoints);
+    const guidePointsBack = new THREE.Points(guideGeo.clone(), guideMat);
+    guidePointsBack.frustumCulled = false;
+    roofBackPlane.add(guidePointsBack);
 
     // ------------------------------------------------------------------
     // 底座装饰：糖霜松树、礼物盒、姜饼人、饼干牌
@@ -7711,6 +7801,17 @@ void main() {
     snowMound(-1.42, 1.34, 1.15, 0.34, 0.7);
     snowMound(1.42, 1.32, 1.0, 0.3, 0.62);
     snowMound(-0.1, 1.42, 1.1, 0.26, 0.5);
+
+    // 背面底座小景：糖霜松树、礼物盒、斜靠糖杖与散糖（转到背面时同样有看点）
+    makeTree(1.95, -1.02, 0.8, true);
+    makeGift(-1.88, -1.08, 0.3, M.giftRed, M.ivory, -0.3);
+    makeGift(-2.14, -0.62, 0.22, M.giftGreen, M.gold, 0.5);
+    snowMound(1.16, -1.42, 0.95, 0.28, 0.55);
+    snowMound(-1.08, -1.42, 1.1, 0.3, 0.6);
+    addMesh(turntable, new THREE.CylinderGeometry(0.048, 0.052, 0.86, 12), M.candyCane, { pos: [-1.38, BASE_Y + 0.42, -1.58], rot: [0.32, 0, 0.25], cast: false });
+    addMesh(turntable, new THREE.CylinderGeometry(0.09, 0.09, 0.05, 16), M.mint, { pos: [0.78, BASE_Y + 0.085, -1.62], rot: [0, 0.6, 0], cast: false });
+    addMesh(turntable, new THREE.SphereGeometry(0.06, 10, 8), M.berry, { pos: [-0.48, BASE_Y + 0.07, -1.72], cast: false });
+    addMesh(turntable, new THREE.SphereGeometry(0.055, 10, 8), M.gold, { pos: [0.15, BASE_Y + 0.065, -1.35], cast: false });
 
     // 饼干牌（Merry Christmas，尾声浮现糖霜字）
     const plaque = new THREE.Group();
@@ -7872,35 +7973,40 @@ void main() {
       const celebrate = state.celebrate || 0;
       const t = elapsed;
 
-      // 灯串
+      // 灯串（前后两坡同步闪烁）
       bulbMat.emissiveIntensity = 0.06 + lights * 1.65 + celebrate * 0.55;
-      const colAttr = bulbGlowGeo.getAttribute('color');
-      for (let i = 0; i < bulbCount; i++) {
-        const meta = bulbMeta[i];
-        let tw = 0.62 + 0.38 * Math.sin(t * meta.speed + meta.phase);
-        if (celebrate > 0.01) {
-          const chase = 0.5 + 0.5 * Math.sin(t * 4.4 - i * 0.55);
-          tw = tw * (1 - celebrate * 0.7) + chase * celebrate * 1.15;
+      for (const set of bulbSets) {
+        const colAttr = set.glowGeo.getAttribute('color');
+        for (let i = 0; i < bulbCount; i++) {
+          const meta = set.meta[i];
+          let tw = 0.62 + 0.38 * Math.sin(t * meta.speed + meta.phase);
+          if (celebrate > 0.01) {
+            const chase = 0.5 + 0.5 * Math.sin(t * 4.4 - i * 0.55);
+            tw = tw * (1 - celebrate * 0.7) + chase * celebrate * 1.15;
+          }
+          const b = lights * tw * (1.0 + celebrate * 0.45);
+          tmpC.setRGB(1.0 * b, 0.68 * b, 0.32 * b);
+          colAttr.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
         }
-        const b = lights * tw * (1.0 + celebrate * 0.45);
-        tmpC.setRGB(1.0 * b, 0.68 * b, 0.32 * b);
-        colAttr.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
+        colAttr.needsUpdate = true;
+        set.glowMat.opacity = lights > 0.001 ? Math.min(1, 0.2 + lights * 0.72) : 0;
       }
-      colAttr.needsUpdate = true;
-      bulbGlowMat.opacity = lights > 0.001 ? Math.min(1, 0.2 + lights * 0.72) : 0;
 
-      // 引导虚线
+      // 引导虚线（正反两面屋顶）
       if (guideVisible && !state.hasPiped) {
         guideMat.opacity = 0.52 + 0.24 * Math.sin(t * 2.4);
         guidePoints.visible = true;
+        guidePointsBack.visible = true;
       } else {
         guidePoints.visible = false;
+        guidePointsBack.visible = false;
       }
 
       // 房屋窗户
       paneMat.emissiveIntensity = 0.06 + windows * 2.0 + celebrate * 0.35;
       roundPaneMat.emissiveIntensity = 0.08 + windows * 2.3 + celebrate * 0.45;
       windowLight.intensity = windows * 10 + celebrate * 2.5;
+      windowLightBack.intensity = windows * 8 + celebrate * 2;
       M.wreath.emissiveIntensity = windows * 0.55 + celebrate * 0.35;
       M.pine.emissiveIntensity = windows * 0.35 + celebrate * 0.3;
 
@@ -7912,8 +8018,8 @@ void main() {
         starAnchor.getWorldPosition(tmpV);
         starHalo.position.set(tmpV.x, tmpV.y + 0.12, tmpV.z);
         starHalo.visible = true;
-        starHalo.material.opacity = 0.12 + celebrate * 0.3 + Math.max(0, Math.min(1, (state.starReveal || 0))) * 0.18;
-        const hs = 0.8 + celebrate * 0.46 * starPulse;
+        starHalo.material.opacity = 0.1 + celebrate * 0.3 + Math.max(0, Math.min(1, (state.starReveal || 0))) * 0.18;
+        const hs = 0.76 + celebrate * 0.46 * starPulse;
         starHalo.scale.set(hs, hs, 1);
       } else {
         starHalo.visible = false;
@@ -8032,7 +8138,8 @@ void main() {
       turntable,
       roofPlane,
       roofProxy,
-      roofProxyWide,
+      roofBackPlane,
+      roofBackProxy,
       BOUND_W,
       BOUND_H,
       bag,
@@ -8066,7 +8173,8 @@ void main() {
   'use strict';
 
   const PITCH = 40 * Math.PI / 180;
-  const ROOF_NORMAL_LOCAL = new THREE.Vector3(0, Math.cos(PITCH), Math.sin(PITCH));
+  const FRONT_NORMAL_LOCAL = new THREE.Vector3(0, Math.cos(PITCH), Math.sin(PITCH));
+  const BACK_NORMAL_LOCAL = new THREE.Vector3(0, Math.cos(PITCH), -Math.sin(PITCH));
   const SEC = 9;
   const W0 = 0.125;
   const H0 = 0.066;
@@ -8268,6 +8376,8 @@ void main() {
   function createIcingSystem({ rig, textures, scene }) {
     const inkGroup = new THREE.Group();
     rig.roofPlane.add(inkGroup);
+    const inkGroupBack = new THREE.Group();
+    rig.roofBackPlane.add(inkGroupBack);
 
     const iceMat = new THREE.MeshPhysicalMaterial({
       color: 0xfff2df,
@@ -8314,7 +8424,7 @@ void main() {
       mintSide: new THREE.MeshStandardMaterial({ color: 0xf7e9d6, roughness: 0.3, metalness: 0, envMapIntensity: 0.85 }),
       mintTop: new THREE.MeshStandardMaterial({ map: textures.peppermint, roughness: 0.24, metalness: 0, envMapIntensity: 0.9 }),
       pearl: new THREE.MeshStandardMaterial({ color: 0xffcc5e, roughness: 0.18, metalness: 0.92, envMapIntensity: 1.2, emissive: 0x3a2000, emissiveIntensity: 0.35 }),
-      star: new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.2, metalness: 0.82, envMapIntensity: 1.25, emissive: 0xffaf2e, emissiveIntensity: 0.42 })
+      star: new THREE.MeshStandardMaterial({ color: 0xffc84f, roughness: 0.3, metalness: 0.62, envMapIntensity: 1.0, emissive: 0xff9c28, emissiveIntensity: 0.32 })
     };
 
     // 悬停半透明糖果预览
@@ -8329,7 +8439,23 @@ void main() {
     };
     let preview = null;
     const Y_AXIS = new THREE.Vector3(0, 1, 0);
-    const STAR_EULER = new THREE.Euler(-0.5, 0, 0);
+    const Q_Y_PI = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, Math.PI);
+
+    function normalFor(side) {
+      return side === 'back' ? BACK_NORMAL_LOCAL : FRONT_NORMAL_LOCAL;
+    }
+
+    // 金星朝向：正面朝 +Z 后仰贴合坡面；背面绕 Y 转 180°
+    function orientStar(group, side, tilt) {
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.5, 0, tilt));
+      if (side === 'back') q.premultiply(Q_Y_PI);
+      group.quaternion.copy(q);
+    }
+
+    function starPlacement(pt, side) {
+      const n = normalFor(side);
+      return pt.clone().addScaledVector(n, 0.03).add(new THREE.Vector3(0, 0.195, side === 'back' ? 0.02 : -0.02));
+    }
 
     // ---------------- 状态 ----------------
     let currentStroke = null;
@@ -8347,18 +8473,31 @@ void main() {
 
     function hitRoof(raycaster) {
       rig.roofPlane.updateWorldMatrix(true, false);
+      rig.roofBackPlane.updateWorldMatrix(true, false);
       rig.house.updateWorldMatrix(true, false);
-      const hits = raycaster.intersectObject(rig.roofProxy, false);
+      rig.roofProxy.updateWorldMatrix(false, false);
+      rig.roofBackProxy.updateWorldMatrix(false, false);
+      const hits = raycaster.intersectObjects([rig.roofProxy, rig.roofBackProxy], false);
       if (!hits.length) return null;
-      const hit = hits[0];
-      const local = rig.roofPlane.worldToLocal(hit.point.clone());
-      if (Math.abs(local.x) > B.w || Math.abs(local.y) > B.h) return null;
-      const normalWorld = ROOF_NORMAL_LOCAL.clone().transformDirection(rig.house.matrixWorld).normalize();
-      return {
-        world: hit.point.clone(),
-        local: { x: local.x, y: local.y },
-        normalWorld
-      };
+      for (const hit of hits) {
+        const isBack = hit.object === rig.roofBackProxy;
+        const side = isBack ? 'back' : 'front';
+        const normalLocal = normalFor(side);
+        const normalWorld = normalLocal.clone().transformDirection(rig.house.matrixWorld).normalize();
+        // 只接受朝向镜头的那一面屋顶，避免从正面误穿到背面
+        if (normalWorld.dot(raycaster.ray.direction) > -0.12) continue;
+        const plane = isBack ? rig.roofBackPlane : rig.roofPlane;
+        const local = plane.worldToLocal(hit.point.clone());
+        if (Math.abs(local.x) > B.w || Math.abs(local.y) > B.h) continue;
+        return {
+          side,
+          world: hit.point.clone(),
+          local: { x: local.x, y: local.y },
+          normalWorld,
+          normalLocal
+        };
+      }
+      return null;
     }
 
     function clampLocal(x, y) {
@@ -8372,14 +8511,18 @@ void main() {
     function beginStroke(hit) {
       if (currentStroke) endStroke();
       const p = clampLocal(hit.local.x, hit.local.y);
-      currentStroke = new Stroke(inkGroup, iceMat, p.x, p.y);
+      const group = hit.side === 'back' ? inkGroupBack : inkGroup;
+      currentStroke = new Stroke(group, iceMat, p.x, p.y);
+      currentStroke.side = hit.side;
       return true;
     }
 
     function extendStroke(hit) {
-      if (!currentStroke || !hit) return;
+      if (!currentStroke || !hit) return false;
+      if (hit.side !== currentStroke.side) return false;
       const p = clampLocal(hit.local.x, hit.local.y);
       currentStroke.addPoint(p.x, p.y);
+      return true;
     }
 
     function endStroke() {
@@ -8478,12 +8621,14 @@ void main() {
         preview = { kind, group, mesh };
       }
       const pt = rig.house.worldToLocal(hit.world.clone());
+      const side = hit.side || 'front';
+      const n = normalFor(side);
       if (kind === 'star') {
-        preview.group.quaternion.setFromEuler(STAR_EULER);
-        preview.group.position.copy(pt).addScaledVector(ROOF_NORMAL_LOCAL, 0.03).add(new THREE.Vector3(0, 0.195, -0.02));
+        orientStar(preview.group, side, 0);
+        preview.group.position.copy(starPlacement(pt, side));
       } else {
-        preview.group.quaternion.setFromUnitVectors(Y_AXIS, ROOF_NORMAL_LOCAL);
-        preview.group.position.copy(pt).addScaledVector(ROOF_NORMAL_LOCAL, 0.012);
+        preview.group.quaternion.setFromUnitVectors(Y_AXIS, n);
+        preview.group.position.copy(pt).addScaledVector(n, 0.012);
       }
       preview.group.visible = true;
     }
@@ -8496,12 +8641,15 @@ void main() {
       const info = getCandyInfo(kind);
       const now = performance.now() / 1000;
       hideCandyPreview();
+      const side = hit.side || 'front';
 
       if (kind === 'star') {
         const pt = rig.house.worldToLocal(hit.world.clone());
         if (starCandy) {
-          // 移动已放好的金星
-          starCandy.group.position.copy(pt).addScaledVector(ROOF_NORMAL_LOCAL, 0.03).add(new THREE.Vector3(0, 0.195, -0.02));
+          // 移动已放好的金星（可跨正反两面）
+          starCandy.group.position.copy(starPlacement(pt, side));
+          orientStar(starCandy.group, side, starCandy.tilt);
+          starCandy.side = side;
           starCandy.born = now;
           const w = starCandy.group.getWorldPosition(new THREE.Vector3());
           spawnBurst(w, info.burst, 16, 0.9);
@@ -8509,14 +8657,14 @@ void main() {
           return starCandy;
         }
         const group = new THREE.Group();
-        group.position.copy(pt).addScaledVector(ROOF_NORMAL_LOCAL, 0.03).add(new THREE.Vector3(0, 0.195, -0.02));
-        group.rotation.x = -0.5;
-        group.rotation.z = (Math.random() - 0.5) * 0.14;
+        group.position.copy(starPlacement(pt, side));
+        const tilt = (Math.random() - 0.5) * 0.14;
+        orientStar(group, side, tilt);
         const mesh = buildCandyMesh('star');
         group.add(mesh);
         group.scale.setScalar(0.01);
         rig.house.add(group);
-        const candy = { kind, group, mesh, born: now };
+        const candy = { kind, group, mesh, born: now, side, tilt };
         starCandy = candy;
         candies.push(candy);
         stack.push({ type: 'candy', candy });
@@ -8530,9 +8678,10 @@ void main() {
       if (candies.filter((c) => c.kind !== 'star').length >= MAX_CANDIES) return null;
 
       const pt = rig.house.worldToLocal(hit.world.clone());
+      const n = normalFor(side);
       const group = new THREE.Group();
-      group.position.copy(pt).addScaledVector(ROOF_NORMAL_LOCAL, 0.008);
-      group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ROOF_NORMAL_LOCAL);
+      group.position.copy(pt).addScaledVector(n, 0.008);
+      group.quaternion.setFromUnitVectors(Y_AXIS, n);
       const inner = new THREE.Group();
       inner.rotation.y = Math.random() * Math.PI * 2;
       const mesh = buildCandyMesh(kind);
@@ -8541,7 +8690,7 @@ void main() {
       group.add(inner);
       group.scale.setScalar(0.01);
       rig.house.add(group);
-      const candy = { kind, group, mesh, born: now };
+      const candy = { kind, group, mesh, born: now, side };
       candies.push(candy);
       stack.push({ type: 'candy', candy });
       const w = group.getWorldPosition(new THREE.Vector3());
@@ -8595,12 +8744,19 @@ void main() {
     function getStats() {
       let nonStar = 0;
       for (const c of candies) if (c.kind !== 'star') nonStar++;
+      const sides = { front: 0, back: 0 };
+      for (const it of stack) {
+        const side = it.type === 'stroke' ? it.stroke.side : it.candy.side;
+        if (side === 'back') sides.back++;
+        else sides.front++;
+      }
       return {
         icing: committedIcing + (currentStroke ? currentStroke.length : 0),
         candies: nonStar,
         starPlaced: !!starCandy,
         strokes: stack.reduce((n, it) => n + (it.type === 'stroke' ? 1 : 0), 0),
-        actions: stack.length
+        actions: stack.length,
+        sides
       };
     }
 
@@ -8615,11 +8771,11 @@ void main() {
       if (starCandy) {
         const cel = state.celebrate || 0;
         const reveal = state.starReveal || 0;
-        mats.star.emissiveIntensity = 0.45 + reveal * 0.6 + cel * (0.78 + 0.22 * Math.sin(elapsed * 3.4));
-        mats.star.color.setRGB(1.0, 0.82 + cel * 0.06, 0.4 + cel * 0.12);
+        mats.star.emissiveIntensity = 0.32 + reveal * 0.5 + cel * (0.62 + 0.18 * Math.sin(elapsed * 3.4));
+        mats.star.color.setRGB(1.0, 0.78 + cel * 0.08, 0.32 + cel * 0.12);
       } else {
-        mats.star.emissiveIntensity = 0.42;
-        mats.star.color.setRGB(1.0, 0.82, 0.4);
+        mats.star.emissiveIntensity = 0.32;
+        mats.star.color.setRGB(1.0, 0.78, 0.32);
       }
       iceMat.emissiveIntensity = 0.02 + (state.celebrate || 0) * (0.14 + 0.05 * Math.sin(elapsed * 2.6));
 
@@ -8653,6 +8809,7 @@ void main() {
 
     return {
       inkGroup,
+      inkGroupBack,
       iceMat,
       mats,
       hitRoof,
@@ -8711,6 +8868,7 @@ void main() {
   const iconAudioOn = document.getElementById('icon-audio-on');
   const iconAudioOff = document.getElementById('icon-audio-off');
   const btnCam = document.getElementById('btn-cam');
+  const btnFlip = document.getElementById('btn-flip');
   const btnClean = document.getElementById('btn-clean');
   const btnCleanExit = document.getElementById('btn-clean-exit');
   const btnUndo = document.getElementById('btn-undo');
@@ -8817,6 +8975,7 @@ void main() {
 
   const state = {
     tool: 'pipe',
+    facing: 'front',
     stage: 0,
     lights: 0,
     windows: 0,
@@ -8835,6 +8994,7 @@ void main() {
   let celebrateDelay = -1;
   let uiRevealTimer = 0;
   let turntableAngle = 0;
+  let turntableTarget = 0;
   let hintFlashTimer = null;
 
   // ---------------- 镜头 ----------------
@@ -8951,6 +9111,7 @@ void main() {
     audio.setLayer(3);
     audio.playFanfare();
     showToast(TOASTS[3], 2800);
+    btnFlip.disabled = true;
     rig.setBagSqueeze(false);
     audio.setPiping(false, 0);
     document.body.classList.add('is-celebrating');
@@ -8971,6 +9132,7 @@ void main() {
 
   function resetAll() {
     audio.unlock();
+    if (pointer.mode === 'pipe') finishPipeStroke();
     icing.reset();
     state.celebrating = false;
     state.stage = 0;
@@ -8978,6 +9140,10 @@ void main() {
     state.hasPiped = false;
     celebrateDelay = -1;
     uiRevealTimer = 0;
+    // 归位到正面：取最近的等价转角，避免绕远路
+    turntableAngle = ((turntableAngle + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    btnFlip.disabled = false;
+    setFacing('front', false);
     audio.setLayer(0);
     audio.playReset();
     hideToast();
@@ -9049,6 +9215,29 @@ void main() {
       hintFlashTimer = null;
       toolHint.textContent = TOOL_HINTS[state.tool];
     }, 1600);
+  }
+
+  // ---------------- 转到背面 / 正面 ----------------
+  function setFacing(side, announce = true) {
+    if (state.celebrating) return;
+    const next = side === 'back' ? 'back' : 'front';
+    if (pointer.mode === 'pipe') finishPipeStroke();
+    state.facing = next;
+    turntableTarget = next === 'back' ? Math.PI : 0;
+    rig.hideBag();
+    icing.hideCandyPreview();
+    canvas.classList.remove('is-bag-hover');
+    btnFlip.classList.toggle('is-active', next === 'back');
+    btnFlip.setAttribute('aria-pressed', String(next === 'back'));
+    btnFlip.title = next === 'back' ? '转回正面装饰 (F)' : '转到背面装饰 (F)';
+    btnFlip.setAttribute('aria-label', next === 'back' ? '转回正面装饰' : '转到背面装饰');
+    if (announce) {
+      showToast(next === 'back' ? '已转到背面 · 背面屋顶也能裱花放糖' : '已转回正面', 1600);
+    }
+  }
+
+  function toggleFacing() {
+    setFacing(state.facing === 'front' ? 'back' : 'front');
   }
 
   // ---------------- 射线拾取 ----------------
@@ -9195,8 +9384,7 @@ void main() {
 
     if (pointer.mode === 'pipe') {
       const hit = getRoofHit(e.clientX, e.clientY);
-      if (hit) {
-        icing.extendStroke(hit);
+      if (hit && icing.extendStroke(hit)) {
         rig.setBagAt(hit.world, hit.normalWorld);
         const dtMs = Math.max(8, now - pointer.lastT);
         const speed = Math.min(1, (Math.hypot(dx, dy) / dtMs) * 1.35);
@@ -9317,6 +9505,11 @@ void main() {
     applyCameraPreset(false);
   });
 
+  btnFlip.addEventListener('click', () => {
+    audio.unlock();
+    toggleFacing();
+  });
+
   function setCleanMode(flag, hideExitBtn) {
     state.cleanMode = !!flag;
     document.body.classList.toggle('is-clean', state.cleanMode);
@@ -9393,7 +9586,10 @@ void main() {
     }
     const k = e.key.toLowerCase();
     if (k === 'm') btnAudio.click();
-    else if (k === 'h') setCleanMode(!state.cleanMode);
+    else if (k === 'f') {
+      audio.unlock();
+      toggleFacing();
+    } else if (k === 'h') setCleanMode(!state.cleanMode);
     else if (k === 'r') {
       camCtrl.userTouched = false;
       applyCameraPreset(false);
@@ -9479,7 +9675,7 @@ void main() {
     if (state.celebrating && !pointer.down) {
       turntableAngle += dt * 0.16 * state.celebrate;
     } else if (!state.celebrating) {
-      turntableAngle += (0 - turntableAngle) * (1 - Math.exp(-dt * 3.0));
+      turntableAngle += (turntableTarget - turntableAngle) * (1 - Math.exp(-dt * 3.4));
     }
     rig.turntable.rotation.y = turntableAngle;
 
@@ -9521,8 +9717,11 @@ void main() {
         starPlaced: s.starPlaced,
         actions: s.actions,
         tool: state.tool,
+        facing: state.facing,
         cleanMode: state.cleanMode,
         turntable: Number(turntableAngle.toFixed(3)),
+        turntableTarget: Number(turntableTarget.toFixed(3)),
+        sides: s.sides,
         fps: state.fps,
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
@@ -9545,20 +9744,24 @@ void main() {
       applyCameraPreset(false);
     },
     setBlessing: applySignature,
+    setFacing(side) {
+      setFacing(side, false);
+    },
     probe(clientX, clientY) {
       const hit = getRoofHit(clientX, clientY);
-      return hit ? { local: { x: Number(hit.local.x.toFixed(4)), y: Number(hit.local.y.toFixed(4)) }, world: hit.world.toArray().map((n) => Number(n.toFixed(4))) } : null;
+      return hit ? { side: hit.side, local: { x: Number(hit.local.x.toFixed(4)), y: Number(hit.local.y.toFixed(4)) }, world: hit.world.toArray().map((n) => Number(n.toFixed(4))) } : null;
     },
     forceCelebrate() {
       state.stage = 3;
       triggerCelebrate();
     },
-    roofToScreen(lx, ly) {
+    roofToScreen(lx, ly, side) {
       rig.turntable.updateWorldMatrix(true, true);
       camera.updateMatrixWorld();
       camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+      const plane = side === 'back' ? rig.roofBackPlane : rig.roofPlane;
       const v = new THREE.Vector3(lx, ly, 0.02);
-      rig.roofPlane.localToWorld(v);
+      plane.localToWorld(v);
       const p = v.project(camera);
       const rect = canvas.getBoundingClientRect();
       return {
