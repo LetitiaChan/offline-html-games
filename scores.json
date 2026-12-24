@@ -1,0 +1,127 @@
+{
+  "scale": {
+    "max": 100,
+    "dimensions": {
+      "visual": { "label": "视觉与美术工艺", "max": 30 },
+      "gameplay": { "label": "玩法与交互体验", "max": 25 },
+      "audio": { "label": "声景与氛围营造", "max": 15 },
+      "craft": { "label": "技术完成度与打磨", "max": 20 },
+      "creativity": { "label": "创意与独特性", "max": 10 }
+    }
+  },
+  "updatedAt": "2026-12-24",
+  "scores": [
+    {
+      "file": "月隐镜庭.html",
+      "title": "月隐 · 镜庭",
+      "category": "解谜",
+      "total": 86,
+      "breakdown": { "visual": 26, "gameplay": 21, "audio": 13, "craft": 18, "creativity": 8 },
+      "note": "实时 3D 中式月夜庭院氛围极佳，水面反射、白莲绽放与第一人称铜镜解谜完整度高，并支持移动端触控。"
+    },
+    {
+      "file": "The Last Light.html",
+      "title": "The Last Light",
+      "category": "解谜",
+      "total": 82,
+      "breakdown": { "visual": 24, "gameplay": 19, "audio": 13, "craft": 18, "creativity": 8 },
+      "note": "1938 苏格兰灯塔物证档案美学与排版极其考究，悬疑氛围克制高级，核心机制为多档照片拼图。"
+    },
+    {
+      "file": "月潮遗镜.html",
+      "title": "月潮遗镜",
+      "category": "解谜",
+      "total": 79,
+      "breakdown": { "visual": 23, "gameplay": 20, "audio": 12, "craft": 16, "creativity": 8 },
+      "note": "十一枚古镜光路解谜与三处调查点玩法扎实，静帧圣所视觉华丽，但底图偏 2D 叠层、空间纵深较弱。"
+    },
+    {
+      "file": "月泉遗庭.html",
+      "title": "月泉遗庭",
+      "category": "解谜",
+      "total": 68,
+      "breakdown": { "visual": 18, "gameplay": 18, "audio": 11, "craft": 14, "creativity": 7 },
+      "note": "885 KB 实时 3D 棱镜庭院轻量完整，但近景易过曝、几何体与材质衔接相对生硬。"
+    },
+    {
+      "file": "星穹巡礼.html",
+      "title": "星穹巡礼",
+      "category": "太空",
+      "total": 84,
+      "breakdown": { "visual": 26, "gameplay": 19, "audio": 13, "craft": 18, "creativity": 8 },
+      "note": "地球晨昏夜景与土星光环等高清行星质感出众，全局过渡运镜与实时宇宙声景沉浸感强，体积偏大。"
+    },
+    {
+      "file": "第四维站台.html",
+      "title": "第四维站台",
+      "category": "空间实验",
+      "total": 88,
+      "breakdown": { "visual": 26, "gameplay": 21, "audio": 12, "craft": 19, "creativity": 10 },
+      "note": "雨夜站台结合四维超立方体、双视角 W 轴切片与时空长虫交互教学，825 KB 内做到震撼又易懂。"
+    },
+    {
+      "file": "月光圆舞曲.html",
+      "title": "月光圆舞曲",
+      "category": "音乐盒",
+      "total": 95,
+      "breakdown": { "visual": 29, "gameplay": 24, "audio": 14, "craft": 19, "creativity": 9 },
+      "note": "精雕鎏金盒体、平面镜芭蕾倒影、可拆解机芯逐件特写、三套外观、星空演出与多端验收，综合完成度最高。"
+    },
+    {
+      "file": "月夜旋木.html",
+      "title": "月夜旋木",
+      "category": "音乐盒",
+      "total": 86,
+      "breakdown": { "visual": 27, "gameplay": 20, "audio": 14, "craft": 17, "creativity": 8 },
+      "note": "皇家蓝金旋转木马工艺品级质感与三段原创曲目非常吸睛，但交互维度偏轻且单文件体积偏大。"
+    },
+    {
+      "file": "星韵八音盒.html",
+      "title": "星韵八音盒",
+      "category": "音乐盒",
+      "total": 83,
+      "breakdown": { "visual": 22, "gameplay": 22, "audio": 13, "craft": 18, "creativity": 8 },
+      "note": "901 KB 纯程序化实现 32 齿可拨钢梳、开合滤音与真实阻力上弦，交互巧思突出，画面精致度略逊同组前二。"
+    },
+    {
+      "file": "水晶球圣诞贺卡.html",
+      "title": "水晶球圣诞贺卡",
+      "category": "圣诞贺卡",
+      "total": 89,
+      "breakdown": { "visual": 28, "gameplay": 21, "audio": 13, "craft": 19, "creativity": 8 },
+      "note": "水晶球玻璃通透度、雪景微缩模型、烫金字体与多端适配打磨极高，摇雪读卡体验自然纯净。"
+    },
+    {
+      "file": "雪铃小镇.html",
+      "title": "雪铃小镇",
+      "category": "圣诞贺卡",
+      "total": 88,
+      "breakdown": { "visual": 27, "gameplay": 21, "audio": 14, "craft": 18, "creativity": 8 },
+      "note": "明亮轻快的卡通动画画风与雪橇跟镜投递演出极具观赏性，音效联动细腻、贺卡插画精美且体量轻巧。"
+    },
+    {
+      "file": "暖焰星轮.html",
+      "title": "暖焰星轮",
+      "category": "圣诞贺卡",
+      "total": 87,
+      "breakdown": { "visual": 25, "gameplay": 23, "audio": 14, "craft": 16, "creativity": 9 },
+      "note": "德式热气旋转木塔题材新颖，四烛热气流加速、墙面驯鹿星影与四声部《平安夜》叠加的因果交互极巧。"
+    },
+    {
+      "file": "一纸雪夜-圣诞贺卡.html",
+      "title": "一纸雪夜 · 3D 立体圣诞贺卡",
+      "category": "圣诞贺卡",
+      "total": 82,
+      "breakdown": { "visual": 23, "gameplay": 21, "audio": 12, "craft": 17, "creativity": 9 },
+      "note": "立体纸艺开合弹起动画与场景小彩蛋很有仪式感，信笺质感佳，但立体物件偏低模且局部泛光稍过。"
+    },
+    {
+      "file": "圣诞雪夜贺卡.html",
+      "title": "圣诞雪夜贺卡",
+      "category": "圣诞贺卡",
+      "total": 71,
+      "breakdown": { "visual": 20, "gameplay": 18, "audio": 11, "craft": 16, "creativity": 6 },
+      "note": "具备多机位、多灯光与小火车雪夜全景，但模型和雪地较偏程序化低模、整体光影与情感交互相对朴素。"
+    }
+  ]
+}
