@@ -33,6 +33,7 @@
 | --- | --- | --- | --- | --- |
 | 星韵八音盒 Atelier Céleste | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%98%9F%E9%9F%B5%E5%85%AB%E9%9F%B3%E7%9B%92.html) · [文件](星韵八音盒.html) | 实时 3D 机械音乐盒：32 齿淬火钢音梳与真实音钉黄铜音筒联动演奏四首经典乐曲，可上发条、开合盒盖听木匣滤音、直接拨响钢齿，伴白瓷星月舞者旋转起舞。 | Antigravity / Gemini Neon (Extra High) | /single-file-html 做一个精致的八音盒 |
 | 月夜旋木 Moonlit Carousel | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%88%E5%A4%9C%E6%97%8B%E6%9C%A8.html) · [文件](月夜旋木.html) | 实时 3D 月夜旋转木马八音盒：三段原创八音盒乐曲随转盘速度切换，可拖动旋转、缩放视角，轻触发条上弦。 | Codex / GPT-6.3 Astra | $single-file-html 做一个精致的八音盒 |
+| 月光圆舞曲 Moonlight Waltz | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%88%E5%85%89%E5%9C%86%E8%88%9E%E6%9B%B2.html) · [文件](月光圆舞曲.html) | 实时 3D 上弦机械八音盒：手动上弦开盖演奏，芭蕾舞者随乐旋转；可拆解机芯细看齿轮、音筒与舞者特写，支持三种外观与星空演出。 | Codex / GPT-6.3 Astra | $single-file-html 做一个精致的八音盒 |
 
 ### 圣诞贺卡
 
