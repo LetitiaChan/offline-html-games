@@ -805,11 +805,11 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
   <!-- 首屏轻提示 -->
   <div class="launch-hint" id="launch-hint">
     <span class="hint-dot"></span>
-    按住屋顶拖动，挤出第一道糖霜花边
+    按住屋顶拖动挤糖霜 · 拖空白处旋转小屋
   </div>
 
   <!-- 当前工具提示 -->
-  <div class="tool-hint" id="tool-hint">按住拖动 · 挤出糖霜花边</div>
+  <div class="tool-hint" id="tool-hint">按住拖动挤糖霜 · 拖空白处旋转小屋</div>
 
   <!-- 阶段苏醒轻提示 -->
   <div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
@@ -8937,12 +8937,12 @@ void main() {
   // ---------------- 规则与状态 ----------------
   const TOOLS = ['pipe', 'red', 'green', 'mint', 'pearl', 'star'];
   const TOOL_HINTS = {
-    pipe: '按住拖动 · 挤出糖霜花边',
-    red: '轻点屋顶 · 放上红莓软糖',
-    green: '轻点屋顶 · 放上青松软糖',
-    mint: '轻点屋顶 · 放上薄荷漩涡糖',
-    pearl: '轻点屋顶 · 放上金糖珠',
-    star: '轻点屋顶 · 安上屋顶金星'
+    pipe: '按住拖动挤糖霜 · 拖空白处旋转小屋',
+    red: '轻点屋顶放红莓软糖 · 拖空白处旋转小屋',
+    green: '轻点屋顶放青松软糖 · 拖空白处旋转小屋',
+    mint: '轻点屋顶放薄荷漩涡糖 · 拖空白处旋转小屋',
+    pearl: '轻点屋顶放金糖珠 · 拖空白处旋转小屋',
+    star: '轻点屋顶安上屋顶金星 · 拖空白处旋转小屋'
   };
   const GOAL = { icing: 13.0, candy: 6 };
   const ICE_LIGHTS = 3.2;
@@ -9217,20 +9217,45 @@ void main() {
     }, 1600);
   }
 
-  // ---------------- 转到背面 / 正面 ----------------
+  // ---------------- 转到背面 / 正面（拖空白处自由旋转，按钮快速翻转 180°） ----------------
+  const TAU = Math.PI * 2;
+
+  function normAngle(a) {
+    return ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  }
+
+  function nearestEquivalent(angle, target) {
+    return target + Math.round((angle - target) / TAU) * TAU;
+  }
+
+  function syncFlipUi() {
+    const back = state.facing === 'back';
+    btnFlip.classList.toggle('is-active', back);
+    btnFlip.setAttribute('aria-pressed', String(back));
+    btnFlip.title = back ? '转回正面装饰 (F)' : '转到背面装饰 (F)';
+    btnFlip.setAttribute('aria-label', back ? '转回正面装饰' : '转到背面装饰');
+  }
+
+  // 手动旋转时按当前朝向同步按钮状态（不弹提示）
+  function updateFacingFromAngle() {
+    const side = Math.abs(normAngle(turntableAngle)) > Math.PI / 2 ? 'back' : 'front';
+    if (state.facing !== side) {
+      state.facing = side;
+      syncFlipUi();
+    }
+  }
+
   function setFacing(side, announce = true) {
     if (state.celebrating) return;
     const next = side === 'back' ? 'back' : 'front';
     if (pointer.mode === 'pipe') finishPipeStroke();
     state.facing = next;
-    turntableTarget = next === 'back' ? Math.PI : 0;
+    // 取与当前转角最近的等价目标，保证始终走最短路径
+    turntableTarget = nearestEquivalent(turntableAngle, next === 'back' ? Math.PI : 0);
     rig.hideBag();
     icing.hideCandyPreview();
     canvas.classList.remove('is-bag-hover');
-    btnFlip.classList.toggle('is-active', next === 'back');
-    btnFlip.setAttribute('aria-pressed', String(next === 'back'));
-    btnFlip.title = next === 'back' ? '转回正面装饰 (F)' : '转到背面装饰 (F)';
-    btnFlip.setAttribute('aria-label', next === 'back' ? '转回正面装饰' : '转到背面装饰');
+    syncFlipUi();
     if (announce) {
       showToast(next === 'back' ? '已转到背面 · 背面屋顶也能裱花放糖' : '已转回正面', 1600);
     }
@@ -9406,15 +9431,19 @@ void main() {
 
     if (!pointer.moved && totalMove > 8) {
       pointer.moved = true;
-      pointer.mode = 'orbit';
+      pointer.mode = 'spin';
       camCtrl.userTouched = true;
       canvas.classList.add('is-dragging');
       rig.hideBag();
+      icing.hideCandyPreview();
       canvas.classList.remove('is-bag-hover');
     }
-    if (pointer.mode === 'orbit') {
-      camCtrl.targetAzimuth = Math.max(-0.55, Math.min(1.1, camCtrl.targetAzimuth - dx * 0.0052));
-      camCtrl.targetPolar = Math.max(0.16, Math.min(0.84, camCtrl.targetPolar + dy * 0.0042));
+    if (pointer.mode === 'spin') {
+      // 水平拖动旋转蛋糕转台（可一路转到背面），垂直拖动微调俯仰
+      turntableAngle += dx * 0.007;
+      turntableTarget = turntableAngle;
+      camCtrl.targetPolar = Math.max(0.18, Math.min(0.8, camCtrl.targetPolar + dy * 0.0035));
+      updateFacingFromAngle();
     }
     pointer.lastT = now;
   }
@@ -9674,6 +9703,7 @@ void main() {
 
     if (state.celebrating && !pointer.down) {
       turntableAngle += dt * 0.16 * state.celebrate;
+      turntableTarget = turntableAngle;
     } else if (!state.celebrating) {
       turntableAngle += (turntableTarget - turntableAngle) * (1 - Math.exp(-dt * 3.4));
     }
