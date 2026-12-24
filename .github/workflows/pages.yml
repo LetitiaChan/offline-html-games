@@ -88,10 +88,24 @@ jobs:
               return f"{max(1, round(size / 1024))} KB"
 
           def split_title(name: str):
-              m = re.match(r"^([\u4e00-\u9fff\u3000-\u303f\uff00-\uffef·—\|\-\s0-9A-Za-z]+?)\s+([A-Z][A-Za-z0-9\s'’:\-]{2,})$", name)
+              m = re.match(r"^([\u4e00-\u9fff\u3000-\u303f\uff00-\uffef·—\|\-\s0-9A-Za-z]+?)\s+([A-Z][A-Za-z0-9\s'’:\-\u00C0-\u024F]{2,})$", name)
               if m and re.search(r"[\u4e00-\u9fff]", m.group(1)):
                   return m.group(1).rstrip(" ·—|-:|").strip(), m.group(2).strip()
               return name.strip(), ""
+
+          def split_agent_model(text: str):
+              raw = text.strip().strip("`")
+              if not raw:
+                  return "", ""
+              for sep in [" / ", " · ", " + "]:
+                  if sep in raw:
+                      a, b = raw.split(sep, 1)
+                      return a.strip(), b.strip()
+              return raw, ""
+
+          def split_table_cells(line: str):
+              parts = re.split(r"(?<!\\)\|", line.strip().strip("|"))
+              return [c.replace("\\|", "|").strip() for c in parts]
 
           readme_path = ROOT / "README.md"
           games = []
@@ -107,7 +121,7 @@ jobs:
                       continue
                   if not s.startswith("|") or s.count("|") < 4:
                       continue
-                  cells = [c.strip() for c in s.strip("|").split("|")]
+                  cells = split_table_cells(s)
                   if len(cells) < 3 or set(cells[0].replace("-", "").strip()) == set():
                       continue
                   if cells[0] == "作品":
@@ -124,6 +138,9 @@ jobs:
                   seen.add(fname)
                   p = html_files[fname]
                   main_title, sub_title = split_title(cells[0])
+                  agent_raw = cells[3] if len(cells) >= 4 else ""
+                  prompt_raw = cells[4].strip().strip("`") if len(cells) >= 5 else ""
+                  agent, model = split_agent_model(agent_raw)
                   games.append({
                       "title": main_title,
                       "subtitle": sub_title,
@@ -132,6 +149,9 @@ jobs:
                       "thumb": find_thumb(fname),
                       "category": category,
                       "desc": cells[2],
+                      "agent": agent,
+                      "model": model,
+                      "prompt": prompt_raw,
                       "size": p.stat().st_size,
                       "sizeText": format_size(p.stat().st_size),
                   })
@@ -149,6 +169,9 @@ jobs:
                   "thumb": find_thumb(fname),
                   "category": "更多作品",
                   "desc": raw_desc or "离线单文件 HTML 作品，无需安装或后端服务，点开即可在浏览器中直接体验。",
+                  "agent": "",
+                  "model": "",
+                  "prompt": "",
                   "size": p.stat().st_size,
                   "sizeText": format_size(p.stat().st_size),
               })
@@ -324,8 +347,8 @@ jobs:
               }
               .search-box {
                 position: relative;
-                flex: 1 1 220px;
-                max-width: 300px;
+                flex: 1 1 240px;
+                max-width: 320px;
               }
               .search-box input {
                 width: 100%;
@@ -499,7 +522,7 @@ jobs:
                 display: flex;
                 flex-direction: column;
                 flex: 1;
-                padding: 16px 18px 16px;
+                padding: 16px 18px 15px;
               }
               .card-title {
                 margin: 0;
@@ -515,11 +538,45 @@ jobs:
                 letter-spacing: 0.02em;
               }
               .card-desc {
-                margin: 10px 0 16px;
+                margin: 10px 0 12px;
                 font-size: 13.5px;
                 line-height: 1.62;
                 color: var(--text-muted);
                 flex: 1;
+              }
+              .card-meta {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 12px;
+              }
+              .ai-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 11.5px;
+                line-height: 1.2;
+                padding: 4px 9px;
+                border-radius: 8px;
+                background: rgba(15, 23, 42, 0.72);
+                border: 1px solid rgba(148, 163, 184, 0.2);
+                color: #cbd5e1;
+                max-width: 100%;
+              }
+              .ai-agent {
+                font-weight: 650;
+                color: var(--agent-color, #93c5fd);
+                white-space: nowrap;
+              }
+              .ai-dot {
+                opacity: 0.45;
+              }
+              .ai-model {
+                color: #cbd5e1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
               }
               .card-foot {
                 display: flex;
@@ -552,9 +609,35 @@ jobs:
                 display: inline-block;
                 transition: transform .18s ease;
               }
-              .open-new {
+              .card-actions {
                 position: relative;
                 z-index: 2;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+              }
+              .prompt-btn {
+                appearance: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                height: 30px;
+                padding: 0 10px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: rgba(15, 23, 42, 0.72);
+                color: #cbd5e1;
+                font-size: 12px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all .18s ease;
+              }
+              .prompt-btn:hover {
+                color: #fff;
+                border-color: var(--border-hover);
+                background: rgba(51, 65, 85, 0.72);
+              }
+              .open-new {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -589,6 +672,160 @@ jobs:
                 cursor: pointer;
                 font-size: 13px;
               }
+              /* ── Prompt Modal ── */
+              .modal-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background: rgba(4, 7, 15, 0.76);
+                backdrop-filter: blur(8px);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .2s ease;
+              }
+              .modal-backdrop.open {
+                opacity: 1;
+                pointer-events: auto;
+              }
+              .modal {
+                width: min(620px, 100%);
+                max-height: 86vh;
+                display: flex;
+                flex-direction: column;
+                border-radius: 18px;
+                background: #0e1629;
+                border: 1px solid rgba(165, 196, 255, 0.28);
+                box-shadow: 0 32px 80px rgba(0, 0, 0, 0.78);
+                overflow: hidden;
+                transform: translateY(10px) scale(0.98);
+                transition: transform .2s ease;
+              }
+              .modal-backdrop.open .modal {
+                transform: translateY(0) scale(1);
+              }
+              .modal-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 20px 22px 14px;
+                border-bottom: 1px solid var(--border);
+              }
+              .modal-title {
+                margin: 0;
+                font-size: 19px;
+                font-weight: 650;
+                color: #f8fafc;
+              }
+              .modal-sub {
+                margin-top: 4px;
+                font-size: 12.5px;
+                color: var(--text-muted);
+              }
+              .modal-close {
+                appearance: none;
+                width: 32px;
+                height: 32px;
+                border-radius: 9px;
+                border: 1px solid var(--border);
+                background: rgba(15, 23, 42, 0.7);
+                color: var(--text-muted);
+                font-size: 18px;
+                line-height: 1;
+                cursor: pointer;
+                flex-shrink: 0;
+              }
+              .modal-close:hover {
+                color: #fff;
+                border-color: var(--border-hover);
+              }
+              .modal-body {
+                padding: 18px 22px 20px;
+                overflow-y: auto;
+              }
+              .modal-meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 16px;
+              }
+              .meta-pill {
+                font-size: 12px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                background: rgba(30, 41, 69, 0.75);
+                border: 1px solid rgba(148, 163, 184, 0.24);
+                color: #e2e8f0;
+              }
+              .meta-pill strong {
+                color: var(--accent);
+                font-weight: 600;
+                margin-right: 4px;
+              }
+              .prompt-label {
+                font-size: 12px;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--text-dim);
+                margin-bottom: 8px;
+              }
+              .prompt-box {
+                margin: 0;
+                padding: 14px 16px;
+                border-radius: 12px;
+                background: rgba(7, 11, 20, 0.85);
+                border: 1px solid rgba(148, 163, 184, 0.18);
+                color: #e2e8f0;
+                font-size: 13.5px;
+                line-height: 1.7;
+                white-space: pre-wrap;
+                word-break: break-word;
+                font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", "PingFang SC", "Microsoft YaHei", monospace;
+              }
+              .modal-foot {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                padding: 14px 22px;
+                border-top: 1px solid var(--border);
+                background: rgba(7, 11, 20, 0.45);
+              }
+              .btn-copy {
+                appearance: none;
+                padding: 8px 14px;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                background: rgba(30, 41, 69, 0.7);
+                color: #e2e8f0;
+                font-size: 13px;
+                cursor: pointer;
+                transition: all .18s ease;
+              }
+              .btn-copy:hover {
+                border-color: var(--border-hover);
+                color: #fff;
+              }
+              .btn-play-modal {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 16px;
+                border-radius: 10px;
+                background: #dbe8ff;
+                color: #0b1220;
+                font-size: 13px;
+                font-weight: 650;
+                text-decoration: none;
+                transition: background .18s ease;
+              }
+              .btn-play-modal:hover {
+                background: #ffffff;
+              }
               footer {
                 margin-top: 48px;
                 padding-top: 22px;
@@ -616,7 +853,7 @@ jobs:
                 <div>
                   <div class="brand-eyebrow"><span class="dot"></span>Single-File Interactive Collection</div>
                   <h1>Offline HTML Games</h1>
-                  <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行。</p>
+                  <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行，并附每部作品的创作 Agent、模型与原始 Prompt。</p>
                 </div>
                 <div class="hero-side">
                   <div class="stats" id="stats"></div>
@@ -631,7 +868,7 @@ jobs:
                 <div class="tabs" id="tabs" role="tablist" aria-label="作品分类"></div>
                 <div class="search-box">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                  <input id="search" type="text" placeholder="搜索作品名或简介… (按 / 聚焦)" autocomplete="off" />
+                  <input id="search" type="text" placeholder="搜索作品、模型或 Prompt… (按 / 聚焦)" autocomplete="off" />
                   <button id="clearSearch" class="search-clear" type="button" aria-label="清空搜索">×</button>
                 </div>
               </div>
@@ -644,6 +881,27 @@ jobs:
               </footer>
             </div>
 
+            <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+              <div class="modal">
+                <div class="modal-head">
+                  <div>
+                    <h3 class="modal-title" id="modalTitle"></h3>
+                    <div class="modal-sub" id="modalSub"></div>
+                  </div>
+                  <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+                </div>
+                <div class="modal-body">
+                  <div class="modal-meta" id="modalMeta"></div>
+                  <div class="prompt-label">原始 Prompt</div>
+                  <pre class="prompt-box" id="modalPrompt"></pre>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn-copy" id="modalCopy" type="button">复制 Prompt</button>
+                  <a class="btn-play-modal" id="modalPlay" href="#">立即游玩 →</a>
+                </div>
+              </div>
+            </div>
+
             <script id="gallery-data" type="application/json">__GALLERY_DATA__</script>
             <script>
               const DATA = JSON.parse(document.getElementById("gallery-data").textContent);
@@ -651,18 +909,35 @@ jobs:
                 "解谜": { glow: "linear-gradient(135deg, #1d4ed8, #4338ca)", fg: "#bfdbfe" },
                 "太空": { glow: "linear-gradient(135deg, #7e22ce, #c2410c)", fg: "#e9d5ff" },
                 "空间实验": { glow: "linear-gradient(135deg, #0369a1, #6d28d9)", fg: "#bae6fd" },
+                "音乐盒": { glow: "linear-gradient(135deg, #92400e, #881337)", fg: "#fde68a" },
                 "圣诞贺卡": { glow: "linear-gradient(135deg, #047857, #b45309)", fg: "#fde68a" }
+              };
+              const AGENT_COLORS = {
+                "TClaude": "#f59e0b",
+                "Codex": "#34d399",
+                "Antigravity": "#a78bfa",
+                "Claude Code": "#fb923c"
               };
               const DEFAULT_THEME = { glow: "linear-gradient(135deg, #0f766e, #1d4ed8)", fg: "#99f6e4" };
 
               let activeCategory = "全部";
               let query = "";
+              let activePromptText = "";
 
               const statsEl = document.getElementById("stats");
               const tabsEl = document.getElementById("tabs");
               const contentEl = document.getElementById("content");
               const searchEl = document.getElementById("search");
               const clearBtn = document.getElementById("clearSearch");
+
+              const modalBackdrop = document.getElementById("promptModal");
+              const modalTitle = document.getElementById("modalTitle");
+              const modalSub = document.getElementById("modalSub");
+              const modalMeta = document.getElementById("modalMeta");
+              const modalPrompt = document.getElementById("modalPrompt");
+              const modalCopy = document.getElementById("modalCopy");
+              const modalPlay = document.getElementById("modalPlay");
+              const modalClose = document.getElementById("modalClose");
 
               function esc(s) {
                 return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -694,11 +969,74 @@ jobs:
                 });
               }
 
+              function openPromptModal(game) {
+                activePromptText = game.prompt || "暂无记录";
+                modalTitle.textContent = game.title;
+                modalSub.textContent = game.subtitle || game.file;
+                const pills = [];
+                if (game.agent) pills.push(`<span class="meta-pill"><strong>Agent</strong>${esc(game.agent)}</span>`);
+                if (game.model) pills.push(`<span class="meta-pill"><strong>Model</strong>${esc(game.model)}</span>`);
+                pills.push(`<span class="meta-pill"><strong>分类</strong>${esc(game.category)}</span>`);
+                pills.push(`<span class="meta-pill"><strong>体积</strong>${esc(game.sizeText)}</span>`);
+                modalMeta.innerHTML = pills.join("");
+                modalPrompt.textContent = activePromptText;
+                modalPlay.href = game.href;
+                modalCopy.textContent = "复制 Prompt";
+                modalBackdrop.classList.add("open");
+                modalBackdrop.setAttribute("aria-hidden", "false");
+                modalClose.focus();
+              }
+
+              function closePromptModal() {
+                modalBackdrop.classList.remove("open");
+                modalBackdrop.setAttribute("aria-hidden", "true");
+              }
+
+              modalClose.addEventListener("click", closePromptModal);
+              modalBackdrop.addEventListener("click", e => {
+                if (e.target === modalBackdrop) closePromptModal();
+              });
+              modalCopy.addEventListener("click", async () => {
+                try {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(activePromptText);
+                  } else {
+                    const ta = document.createElement("textarea");
+                    ta.value = activePromptText;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(ta);
+                  }
+                  modalCopy.textContent = "已复制 ✓";
+                  setTimeout(() => { modalCopy.textContent = "复制 Prompt"; }, 1600);
+                } catch (_) {
+                  modalCopy.textContent = "请手动选择复制";
+                }
+              });
+
               function cardHTML(g) {
+                const idx = DATA.games.indexOf(g);
                 const t = THEMES[g.category] || DEFAULT_THEME;
+                const agentColor = AGENT_COLORS[g.agent] || "#93c5fd";
                 const media = g.thumb
                   ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 预览截图" loading="lazy" decoding="async" />`
                   : `<div class="card-fallback">${esc(g.title)}</div>`;
+                const meta = (g.agent || g.model) ? `
+                  <div class="card-meta">
+                    <span class="ai-chip" style="--agent-color:${agentColor}" title="${esc([g.agent, g.model].filter(Boolean).join(" / "))}">
+                      ${g.agent ? `<span class="ai-agent">${esc(g.agent)}</span>` : ""}
+                      ${g.agent && g.model ? `<span class="ai-dot">·</span>` : ""}
+                      ${g.model ? `<span class="ai-model">${esc(g.model)}</span>` : ""}
+                    </span>
+                  </div>
+                ` : "";
+                const promptBtn = g.prompt ? `
+                  <button class="prompt-btn" type="button" data-prompt-idx="${idx}" title="查看原始 Prompt 与创作信息">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Prompt
+                  </button>
+                ` : "";
                 return `
                   <article class="card" style="--card-glow:${t.glow};--badge-fg:${t.fg}">
                     <div class="card-media">
@@ -712,11 +1050,15 @@ jobs:
                       <h3 class="card-title">${esc(g.title)}</h3>
                       ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
                       <p class="card-desc">${esc(g.desc)}</p>
+                      ${meta}
                       <div class="card-foot">
                         <a class="play-cta" href="${esc(g.href)}">直接开始 <span class="arrow">→</span></a>
-                        <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                        </a>
+                        <div class="card-actions">
+                          ${promptBtn}
+                          <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -728,7 +1070,7 @@ jobs:
                 const filtered = DATA.games.filter(g => {
                   if (activeCategory !== "全部" && g.category !== activeCategory) return false;
                   if (!q) return true;
-                  return [g.title, g.subtitle, g.desc, g.file, g.category].join(" ").toLowerCase().includes(q);
+                  return [g.title, g.subtitle, g.desc, g.file, g.category, g.agent, g.model, g.prompt].join(" ").toLowerCase().includes(q);
                 });
 
                 if (!filtered.length) {
@@ -767,6 +1109,15 @@ jobs:
                 } else {
                   contentEl.innerHTML = `<div class="grid">${filtered.map(cardHTML).join("")}</div>`;
                 }
+
+                contentEl.querySelectorAll(".prompt-btn").forEach(btn => {
+                  btn.addEventListener("click", e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const game = DATA.games[Number(btn.dataset.promptIdx)];
+                    if (game) openPromptModal(game);
+                  });
+                });
               }
 
               searchEl.addEventListener("input", () => {
@@ -782,11 +1133,15 @@ jobs:
                 renderGrid();
               });
               document.addEventListener("keydown", e => {
-                if (e.key === "/" && document.activeElement !== searchEl) {
+                if (e.key === "Escape") {
+                  if (modalBackdrop.classList.contains("open")) {
+                    closePromptModal();
+                  } else if (document.activeElement === searchEl) {
+                    searchEl.blur();
+                  }
+                } else if (e.key === "/" && document.activeElement !== searchEl && !modalBackdrop.classList.contains("open")) {
                   e.preventDefault();
                   searchEl.focus();
-                } else if (e.key === "Escape" && document.activeElement === searchEl) {
-                  searchEl.blur();
                 }
               });
 

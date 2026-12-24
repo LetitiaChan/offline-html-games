@@ -157,8 +157,8 @@
     }
     .search-box {
       position: relative;
-      flex: 1 1 220px;
-      max-width: 300px;
+      flex: 1 1 240px;
+      max-width: 320px;
     }
     .search-box input {
       width: 100%;
@@ -332,7 +332,7 @@
       display: flex;
       flex-direction: column;
       flex: 1;
-      padding: 16px 18px 16px;
+      padding: 16px 18px 15px;
     }
     .card-title {
       margin: 0;
@@ -348,11 +348,45 @@
       letter-spacing: 0.02em;
     }
     .card-desc {
-      margin: 10px 0 16px;
+      margin: 10px 0 12px;
       font-size: 13.5px;
       line-height: 1.62;
       color: var(--text-muted);
       flex: 1;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .ai-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.2;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      max-width: 100%;
+    }
+    .ai-agent {
+      font-weight: 650;
+      color: var(--agent-color, #93c5fd);
+      white-space: nowrap;
+    }
+    .ai-dot {
+      opacity: 0.45;
+    }
+    .ai-model {
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .card-foot {
       display: flex;
@@ -385,9 +419,35 @@
       display: inline-block;
       transition: transform .18s ease;
     }
-    .open-new {
+    .card-actions {
       position: relative;
       z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .prompt-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .prompt-btn:hover {
+      color: #fff;
+      border-color: var(--border-hover);
+      background: rgba(51, 65, 85, 0.72);
+    }
+    .open-new {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -422,6 +482,160 @@
       cursor: pointer;
       font-size: 13px;
     }
+    /* ── Prompt Modal ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 7, 15, 0.76);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      width: min(620px, 100%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      background: #0e1629;
+      border: 1px solid rgba(165, 196, 255, 0.28);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      transform: translateY(10px) scale(0.98);
+      transition: transform .2s ease;
+    }
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 650;
+      color: #f8fafc;
+    }
+    .modal-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .modal-close {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover {
+      color: #fff;
+      border-color: var(--border-hover);
+    }
+    .modal-body {
+      padding: 18px 22px 20px;
+      overflow-y: auto;
+    }
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .meta-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 69, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+    }
+    .meta-pill strong {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .prompt-label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .prompt-box {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", "PingFang SC", "Microsoft YaHei", monospace;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.45);
+    }
+    .btn-copy {
+      appearance: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 69, 0.7);
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .btn-copy:hover {
+      border-color: var(--border-hover);
+      color: #fff;
+    }
+    .btn-play-modal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: #dbe8ff;
+      color: #0b1220;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background .18s ease;
+    }
+    .btn-play-modal:hover {
+      background: #ffffff;
+    }
     footer {
       margin-top: 48px;
       padding-top: 22px;
@@ -449,7 +663,7 @@
       <div>
         <div class="brand-eyebrow"><span class="dot"></span>Single-File Interactive Collection</div>
         <h1>Offline HTML Games</h1>
-        <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行。</p>
+        <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行，并附每部作品的创作 Agent、模型与原始 Prompt。</p>
       </div>
       <div class="hero-side">
         <div class="stats" id="stats"></div>
@@ -464,7 +678,7 @@
       <div class="tabs" id="tabs" role="tablist" aria-label="作品分类"></div>
       <div class="search-box">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="search" type="text" placeholder="搜索作品名或简介… (按 / 聚焦)" autocomplete="off" />
+        <input id="search" type="text" placeholder="搜索作品、模型或 Prompt… (按 / 聚焦)" autocomplete="off" />
         <button id="clearSearch" class="search-clear" type="button" aria-label="清空搜索">×</button>
       </div>
     </div>
@@ -477,25 +691,63 @@
     </footer>
   </div>
 
-  <script id="gallery-data" type="application/json">{"games": [{"title": "月潮遗镜", "subtitle": "Moontide Reliquary", "file": "月潮遗镜.html", "href": "%E6%9C%88%E6%BD%AE%E9%81%97%E9%95%9C.html", "thumb": "thumbnails/%E6%9C%88%E6%BD%AE%E9%81%97%E9%95%9C.webp", "category": "解谜", "desc": "单房间电影级光影解谜：观察三处调查点拼出光路，让月光穿过十一枚古镜，依次唤醒三枚月印。", "size": 1073692, "sizeText": "1.02 MB"}, {"title": "月隐 · 镜庭", "subtitle": "The Mirror Garden", "file": "月隐镜庭.html", "href": "%E6%9C%88%E9%9A%90%E9%95%9C%E5%BA%AD.html", "thumb": "thumbnails/%E6%9C%88%E9%9A%90%E9%95%9C%E5%BA%AD.webp", "category": "解谜", "desc": "月光解谜：转动庭院里的三面青铜古镜，把月光一程一程引向沉睡的白莲。", "size": 4918493, "sizeText": "4.69 MB"}, {"title": "月泉遗庭", "subtitle": "The Moonwell", "file": "月泉遗庭.html", "href": "%E6%9C%88%E6%B3%89%E9%81%97%E5%BA%AD.html", "thumb": "thumbnails/%E6%9C%88%E6%B3%89%E9%81%97%E5%BA%AD.webp", "category": "解谜", "desc": "实时 3D 庭院解谜：循碑文星序，转动三枚月相棱镜，让流光依次点亮三盏莲灯。", "size": 906478, "sizeText": "885 KB"}, {"title": "The Last Light", "subtitle": "", "file": "The Last Light.html", "href": "The%20Last%20Light.html", "thumb": "thumbnails/The%20Last%20Light.webp", "category": "解谜", "desc": "1938 年书桌上的单场景拼图探案：把失踪看守人留下的唯一一张照片一块块拼回去。", "size": 2190254, "sizeText": "2.09 MB"}, {"title": "星穹巡礼", "subtitle": "Solar Odyssey", "file": "星穹巡礼.html", "href": "%E6%98%9F%E7%A9%B9%E5%B7%A1%E7%A4%BC.html", "thumb": "thumbnails/%E6%98%9F%E7%A9%B9%E5%B7%A1%E7%A4%BC.webp", "category": "太空", "desc": "从太阳出发依次掠过八大行星、最后回望整个太阳系的单文件 3D 巡游。", "size": 7608718, "sizeText": "7.26 MB"}, {"title": "第四维站台", "subtitle": "PLATFORM IV", "file": "第四维站台.html", "href": "%E7%AC%AC%E5%9B%9B%E7%BB%B4%E7%AB%99%E5%8F%B0.html", "thumb": "thumbnails/%E7%AC%AC%E5%9B%9B%E7%BB%B4%E7%AB%99%E5%8F%B0.webp", "category": "空间实验", "desc": "实时 3D 四维空间视觉短片：沿第四条空间轴 W 移出三维视角，观察四维球穿越三维的切片与站台在四维旋转中的投影。", "size": 844408, "sizeText": "825 KB"}, {"title": "圣诞雪夜贺卡", "subtitle": "", "file": "圣诞雪夜贺卡.html", "href": "%E5%9C%A3%E8%AF%9E%E9%9B%AA%E5%A4%9C%E8%B4%BA%E5%8D%A1.html", "thumb": "thumbnails/%E5%9C%A3%E8%AF%9E%E9%9B%AA%E5%A4%9C%E8%B4%BA%E5%8D%A1.webp", "category": "圣诞贺卡", "desc": "3D 圣诞贺卡场景：可自由旋转视角、切换灯光氛围与视角，配有八音盒音乐。", "size": 939771, "sizeText": "918 KB"}, {"title": "水晶球圣诞贺卡", "subtitle": "", "file": "水晶球圣诞贺卡.html", "href": "%E6%B0%B4%E6%99%B6%E7%90%83%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.html", "thumb": "thumbnails/%E6%B0%B4%E6%99%B6%E7%90%83%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.webp", "category": "圣诞贺卡", "desc": "拖动水晶球旋转雪景、轻触摇落积雪，点「开启祝福」阅读贺卡，可播放音乐盒版《平安夜》。", "size": 1311785, "sizeText": "1.25 MB"}, {"title": "一纸雪夜 · 3D 立体圣诞贺卡", "subtitle": "", "file": "一纸雪夜-圣诞贺卡.html", "href": "%E4%B8%80%E7%BA%B8%E9%9B%AA%E5%A4%9C-%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.html", "thumb": "thumbnails/%E4%B8%80%E7%BA%B8%E9%9B%AA%E5%A4%9C-%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.webp", "category": "圣诞贺卡", "desc": "会自己立起来的立体纸艺圣诞贺卡：翻开封面，山丘、圣诞树、木屋、雪人、礼盒从折缝里一层层弹起。", "size": 1049222, "sizeText": "1.00 MB"}, {"title": "雪铃小镇", "subtitle": "", "file": "雪铃小镇.html", "href": "%E9%9B%AA%E9%93%83%E5%B0%8F%E9%95%87.html", "thumb": "thumbnails/%E9%9B%AA%E9%93%83%E5%B0%8F%E9%95%87.webp", "category": "圣诞贺卡", "desc": "跟随雪橇飞过雪夜小镇的实时 3D 场景，点击房屋或底部信封打开贺卡。", "size": 994323, "sizeText": "971 KB"}], "categories": ["解谜", "太空", "空间实验", "圣诞贺卡"], "totalMB": 20.8}</script>
+  <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="prompt-label">原始 Prompt</div>
+        <pre class="prompt-box" id="modalPrompt"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-copy" id="modalCopy" type="button">复制 Prompt</button>
+        <a class="btn-play-modal" id="modalPlay" href="#">立即游玩 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script id="gallery-data" type="application/json">{"games": [{"title": "月潮遗镜", "subtitle": "Moontide Reliquary", "file": "月潮遗镜.html", "href": "%E6%9C%88%E6%BD%AE%E9%81%97%E9%95%9C.html", "thumb": "thumbnails/%E6%9C%88%E6%BD%AE%E9%81%97%E9%95%9C.webp", "category": "解谜", "desc": "单房间电影级光影解谜：观察三处调查点拼出光路，让月光穿过十一枚古镜，依次唤醒三枚月印。", "agent": "TClaude", "model": "DeepSeek V4.1 Flash", "prompt": "做一个唯美的解谜游戏。 You should make me a beautiful puzzle game. Make sure it’s packed with intricate details, and the graphics should rival those of a AAA title. It can be on a smaller scale (like a mini-level), but other than that, it needs to have stunningly realistic visuals.", "size": 1073692, "sizeText": "1.02 MB"}, {"title": "月隐 · 镜庭", "subtitle": "The Mirror Garden", "file": "月隐镜庭.html", "href": "%E6%9C%88%E9%9A%90%E9%95%9C%E5%BA%AD.html", "thumb": "thumbnails/%E6%9C%88%E9%9A%90%E9%95%9C%E5%BA%AD.webp", "category": "解谜", "desc": "月光解谜：转动庭院里的三面青铜古镜，把月光一程一程引向沉睡的白莲。", "agent": "TClaude", "model": "DeepSeek V4.1 Flash（含 HY4 精修）", "prompt": "做一个唯美的解谜游戏。 You should make me a beautiful puzzle game. Make sure it’s packed with intricate details, and the graphics should rival those of a AAA title. It can be on a smaller scale (like a mini-level), but other than that, it needs to have stunningly realistic visuals.（后续多轮场景材质、动态水流、莲花与渲染性能优化）", "size": 4918493, "sizeText": "4.69 MB"}, {"title": "月泉遗庭", "subtitle": "The Moonwell", "file": "月泉遗庭.html", "href": "%E6%9C%88%E6%B3%89%E9%81%97%E5%BA%AD.html", "thumb": "thumbnails/%E6%9C%88%E6%B3%89%E9%81%97%E5%BA%AD.webp", "category": "解谜", "desc": "实时 3D 庭院解谜：循碑文星序，转动三枚月相棱镜，让流光依次点亮三盏莲灯。", "agent": "TClaude", "model": "HY4", "prompt": "做一个唯美的3D解谜游戏。 You should make me a beautiful puzzle game. Make sure it’s packed with intricate details, and the graphics should rival those of a AAA title. It can be on a smaller scale (like a mini-level), but other than that, it needs to have stunningly realistic visuals.（后续追问棱镜机位、水面、远山与柱廊打磨）", "size": 906478, "sizeText": "885 KB"}, {"title": "The Last Light", "subtitle": "", "file": "The Last Light.html", "href": "The%20Last%20Light.html", "thumb": "thumbnails/The%20Last%20Light.webp", "category": "解谜", "desc": "1938 年书桌上的单场景拼图探案：把失踪看守人留下的唯一一张照片一块块拼回去。", "agent": "TClaude", "model": "DeepSeek V4.1 Flash", "prompt": "You know what? You should make me a beautiful puzzle game. Make sure it’s packed with intricate details, and the graphics should rival those of a AAA title. It can be on a smaller scale (like a mini-level), but other than that, it needs to have stunningly realistic visuals.（后追问：打成html）", "size": 2190254, "sizeText": "2.09 MB"}, {"title": "星穹巡礼", "subtitle": "Solar Odyssey", "file": "星穹巡礼.html", "href": "%E6%98%9F%E7%A9%B9%E5%B7%A1%E7%A4%BC.html", "thumb": "thumbnails/%E6%98%9F%E7%A9%B9%E5%B7%A1%E7%A4%BC.webp", "category": "太空", "desc": "从太阳出发依次掠过八大行星、最后回望整个太阳系的单文件 3D 巡游。", "agent": "TClaude", "model": "DeepSeek V4.1 Flash", "prompt": "/threejs 生成一个html游戏，太阳系的天体运动，在主要星球间运镜展示，3A品质，新建游戏目录（后续追问：镜头切换先过渡到全局视角再追踪目标、高清贴图、倍速调节、太阳遮挡修复与手机适配）", "size": 7608718, "sizeText": "7.26 MB"}, {"title": "第四维站台", "subtitle": "PLATFORM IV", "file": "第四维站台.html", "href": "%E7%AC%AC%E5%9B%9B%E7%BB%B4%E7%AB%99%E5%8F%B0.html", "thumb": "thumbnails/%E7%AC%AC%E5%9B%9B%E7%BB%B4%E7%AB%99%E5%8F%B0.webp", "category": "空间实验", "desc": "实时 3D 四维空间视觉短片：沿第四条空间轴 W 移出三维视角，观察四维球穿越三维的切片与站台在四维旋转中的投影。", "agent": "Codex", "model": "GPT-6.3 Astra", "prompt": "用一个html视频效果 模拟四维空间看到的世界，要有人类活动，要直观震撼,新建对应目录（后续追问：补充四维球穿越现实的四维视角，以及带运动轨迹的时空长虫）", "size": 844408, "sizeText": "825 KB"}, {"title": "星韵八音盒", "subtitle": "Atelier Céleste", "file": "星韵八音盒.html", "href": "%E6%98%9F%E9%9F%B5%E5%85%AB%E9%9F%B3%E7%9B%92.html", "thumb": "thumbnails/%E6%98%9F%E9%9F%B5%E5%85%AB%E9%9F%B3%E7%9B%92.webp", "category": "音乐盒", "desc": "实时 3D 机械音乐盒：32 齿淬火钢音梳与真实音钉黄铜音筒联动演奏四首经典乐曲，可上发条、开合盒盖听木匣滤音、直接拨响钢齿，伴白瓷星月舞者旋转起舞。", "agent": "Antigravity", "model": "Gemini Neon (Extra High)", "prompt": "/single-file-html 做一个精致的八音盒，新建对应目录", "size": 923128, "sizeText": "901 KB"}, {"title": "圣诞雪夜贺卡", "subtitle": "", "file": "圣诞雪夜贺卡.html", "href": "%E5%9C%A3%E8%AF%9E%E9%9B%AA%E5%A4%9C%E8%B4%BA%E5%8D%A1.html", "thumb": "thumbnails/%E5%9C%A3%E8%AF%9E%E9%9B%AA%E5%A4%9C%E8%B4%BA%E5%8D%A1.webp", "category": "圣诞贺卡", "desc": "3D 圣诞贺卡场景：可自由旋转视角、切换灯光氛围与视角，配有八音盒音乐。", "agent": "Antigravity", "model": "Gemini 4 Neon (Extra High)", "prompt": "/single-file-html 做一个圣诞快乐贺卡，3D版本，3A品质", "size": 939771, "sizeText": "918 KB"}, {"title": "水晶球圣诞贺卡", "subtitle": "", "file": "水晶球圣诞贺卡.html", "href": "%E6%B0%B4%E6%99%B6%E7%90%83%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.html", "thumb": "thumbnails/%E6%B0%B4%E6%99%B6%E7%90%83%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.webp", "category": "圣诞贺卡", "desc": "拖动水晶球旋转雪景、轻触摇落积雪，点「开启祝福」阅读贺卡，可播放音乐盒版《平安夜》。", "agent": "Codex", "model": "GPT-6.3 Astra", "prompt": "$single-file-html 做一个圣诞快乐贺卡，3D版本，3A品质", "size": 1311785, "sizeText": "1.25 MB"}, {"title": "一纸雪夜 · 3D 立体圣诞贺卡", "subtitle": "", "file": "一纸雪夜-圣诞贺卡.html", "href": "%E4%B8%80%E7%BA%B8%E9%9B%AA%E5%A4%9C-%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.html", "thumb": "thumbnails/%E4%B8%80%E7%BA%B8%E9%9B%AA%E5%A4%9C-%E5%9C%A3%E8%AF%9E%E8%B4%BA%E5%8D%A1.webp", "category": "圣诞贺卡", "desc": "会自己立起来的立体纸艺圣诞贺卡：翻开封面，山丘、圣诞树、木屋、雪人、礼盒从折缝里一层层弹起。", "agent": "TClaude", "model": "DeepSeek V4.1 Flash", "prompt": "/single-file-html 做一个圣诞快乐贺卡，3D版本，3A品", "size": 1049222, "sizeText": "1.00 MB"}, {"title": "雪铃小镇", "subtitle": "", "file": "雪铃小镇.html", "href": "%E9%9B%AA%E9%93%83%E5%B0%8F%E9%95%87.html", "thumb": "thumbnails/%E9%9B%AA%E9%93%83%E5%B0%8F%E9%95%87.webp", "category": "圣诞贺卡", "desc": "跟随雪橇飞过雪夜小镇的实时 3D 场景，点击房屋或底部信封打开贺卡。", "agent": "Codex", "model": "GPT-6.3 Astra", "prompt": "一个3D场景，卡通动画风格，轻快明亮的色彩，白天的下雪的小镇，圣诞老人乘坐雪橇划过天空，飞到房屋顶烟囱里投递礼物盒，然后飞走。 点击房屋，打开精美的圣诞快乐贺卡。 圣诞快乐经典bgm，圣诞老人加动作音效。 新建对应文件夹，最后的输出 打包成单html文件（追问：需要镜头跟随，3A品质）", "size": 994323, "sizeText": "971 KB"}], "categories": ["解谜", "太空", "空间实验", "音乐盒", "圣诞贺卡"], "totalMB": 21.7}</script>
   <script>
     const DATA = JSON.parse(document.getElementById("gallery-data").textContent);
     const THEMES = {
       "解谜": { glow: "linear-gradient(135deg, #1d4ed8, #4338ca)", fg: "#bfdbfe" },
       "太空": { glow: "linear-gradient(135deg, #7e22ce, #c2410c)", fg: "#e9d5ff" },
       "空间实验": { glow: "linear-gradient(135deg, #0369a1, #6d28d9)", fg: "#bae6fd" },
+      "音乐盒": { glow: "linear-gradient(135deg, #92400e, #881337)", fg: "#fde68a" },
       "圣诞贺卡": { glow: "linear-gradient(135deg, #047857, #b45309)", fg: "#fde68a" }
+    };
+    const AGENT_COLORS = {
+      "TClaude": "#f59e0b",
+      "Codex": "#34d399",
+      "Antigravity": "#a78bfa",
+      "Claude Code": "#fb923c"
     };
     const DEFAULT_THEME = { glow: "linear-gradient(135deg, #0f766e, #1d4ed8)", fg: "#99f6e4" };
 
     let activeCategory = "全部";
     let query = "";
+    let activePromptText = "";
 
     const statsEl = document.getElementById("stats");
     const tabsEl = document.getElementById("tabs");
     const contentEl = document.getElementById("content");
     const searchEl = document.getElementById("search");
     const clearBtn = document.getElementById("clearSearch");
+
+    const modalBackdrop = document.getElementById("promptModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSub = document.getElementById("modalSub");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalPrompt = document.getElementById("modalPrompt");
+    const modalCopy = document.getElementById("modalCopy");
+    const modalPlay = document.getElementById("modalPlay");
+    const modalClose = document.getElementById("modalClose");
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -527,11 +779,74 @@
       });
     }
 
+    function openPromptModal(game) {
+      activePromptText = game.prompt || "暂无记录";
+      modalTitle.textContent = game.title;
+      modalSub.textContent = game.subtitle || game.file;
+      const pills = [];
+      if (game.agent) pills.push(`<span class="meta-pill"><strong>Agent</strong>${esc(game.agent)}</span>`);
+      if (game.model) pills.push(`<span class="meta-pill"><strong>Model</strong>${esc(game.model)}</span>`);
+      pills.push(`<span class="meta-pill"><strong>分类</strong>${esc(game.category)}</span>`);
+      pills.push(`<span class="meta-pill"><strong>体积</strong>${esc(game.sizeText)}</span>`);
+      modalMeta.innerHTML = pills.join("");
+      modalPrompt.textContent = activePromptText;
+      modalPlay.href = game.href;
+      modalCopy.textContent = "复制 Prompt";
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      modalClose.focus();
+    }
+
+    function closePromptModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    modalClose.addEventListener("click", closePromptModal);
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) closePromptModal();
+    });
+    modalCopy.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(activePromptText);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = activePromptText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        modalCopy.textContent = "已复制 ✓";
+        setTimeout(() => { modalCopy.textContent = "复制 Prompt"; }, 1600);
+      } catch (_) {
+        modalCopy.textContent = "请手动选择复制";
+      }
+    });
+
     function cardHTML(g) {
+      const idx = DATA.games.indexOf(g);
       const t = THEMES[g.category] || DEFAULT_THEME;
+      const agentColor = AGENT_COLORS[g.agent] || "#93c5fd";
       const media = g.thumb
         ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 预览截图" loading="lazy" decoding="async" />`
         : `<div class="card-fallback">${esc(g.title)}</div>`;
+      const meta = (g.agent || g.model) ? `
+        <div class="card-meta">
+          <span class="ai-chip" style="--agent-color:${agentColor}" title="${esc([g.agent, g.model].filter(Boolean).join(" / "))}">
+            ${g.agent ? `<span class="ai-agent">${esc(g.agent)}</span>` : ""}
+            ${g.agent && g.model ? `<span class="ai-dot">·</span>` : ""}
+            ${g.model ? `<span class="ai-model">${esc(g.model)}</span>` : ""}
+          </span>
+        </div>
+      ` : "";
+      const promptBtn = g.prompt ? `
+        <button class="prompt-btn" type="button" data-prompt-idx="${idx}" title="查看原始 Prompt 与创作信息">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Prompt
+        </button>
+      ` : "";
       return `
         <article class="card" style="--card-glow:${t.glow};--badge-fg:${t.fg}">
           <div class="card-media">
@@ -545,11 +860,15 @@
             <h3 class="card-title">${esc(g.title)}</h3>
             ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
             <p class="card-desc">${esc(g.desc)}</p>
+            ${meta}
             <div class="card-foot">
               <a class="play-cta" href="${esc(g.href)}">直接开始 <span class="arrow">→</span></a>
-              <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </a>
+              <div class="card-actions">
+                ${promptBtn}
+                <a class="open-new" href="${esc(g.href)}" target="_blank" rel="noopener" title="在新标签页打开" aria-label="在新标签页打开 ${esc(g.title)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+              </div>
             </div>
           </div>
         </article>
@@ -561,7 +880,7 @@
       const filtered = DATA.games.filter(g => {
         if (activeCategory !== "全部" && g.category !== activeCategory) return false;
         if (!q) return true;
-        return [g.title, g.subtitle, g.desc, g.file, g.category].join(" ").toLowerCase().includes(q);
+        return [g.title, g.subtitle, g.desc, g.file, g.category, g.agent, g.model, g.prompt].join(" ").toLowerCase().includes(q);
       });
 
       if (!filtered.length) {
@@ -600,6 +919,15 @@
       } else {
         contentEl.innerHTML = `<div class="grid">${filtered.map(cardHTML).join("")}</div>`;
       }
+
+      contentEl.querySelectorAll(".prompt-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const game = DATA.games[Number(btn.dataset.promptIdx)];
+          if (game) openPromptModal(game);
+        });
+      });
     }
 
     searchEl.addEventListener("input", () => {
@@ -615,11 +943,15 @@
       renderGrid();
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "/" && document.activeElement !== searchEl) {
+      if (e.key === "Escape") {
+        if (modalBackdrop.classList.contains("open")) {
+          closePromptModal();
+        } else if (document.activeElement === searchEl) {
+          searchEl.blur();
+        }
+      } else if (e.key === "/" && document.activeElement !== searchEl && !modalBackdrop.classList.contains("open")) {
         e.preventDefault();
         searchEl.focus();
-      } else if (e.key === "Escape" && document.activeElement === searchEl) {
-        searchEl.blur();
       }
     });
 
