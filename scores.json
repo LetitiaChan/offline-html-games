@@ -9,7 +9,7 @@
       "creativity": { "label": "创意与独特性", "max": 10 }
     }
   },
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "scores": [
     {
       "file": "月隐镜庭.html",
@@ -138,6 +138,14 @@
       "total": 71,
       "breakdown": { "visual": 20, "gameplay": 18, "audio": 11, "craft": 16, "creativity": 6 },
       "note": "具备多机位、多灯光与小火车雪夜全景，但模型和雪地较偏程序化低模、整体光影与情感交互相对朴素。"
+    },
+    {
+      "file": "星璇八音盒.html",
+      "title": "星璇八音盒",
+      "category": "音乐盒",
+      "total": 90,
+      "breakdown": { "visual": 26, "gameplay": 23, "audio": 14, "craft": 18, "creativity": 9 },
+      "note": "巴黎宫廷 Polyphon 圆片八音盒：镂空黄铜琴谱盘与 36 齿扇形蓝钢梳逐钉拨奏同步精准，可换盘归架、拂盘扫弦并在盘面上亲手打钉作曲试听；玑镂珐琅与红宝石机芯工艺出色、音色清亮，外观漆面换色较克制。"
     }
   ]
 }
