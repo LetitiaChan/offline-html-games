@@ -167,6 +167,10 @@ body.muted #b-sound .w { display: none; }
 </div>
 
 <div id="boot"><span>生火</span></div>
+<noscript>
+  <style>#boot{display:none!important}#nojs{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#050a16;color:#f3e6cf;font-size:18px;line-height:1.9;text-align:center;letter-spacing:.04em;z-index:99}</style>
+  <div id="nojs"><p>当前预览器禁用了脚本（例如 iOS 微信或「文件」直接打开本地 HTML），看不到这棵树。<br>请改用浏览器访问在线链接，或用支持脚本的本地 HTML 应用打开。</p></div>
+</noscript>
 <div id="fail" hidden><p>这台设备的浏览器没能打开 WebGL 2，看不到这棵树。<br>换一个新一点的浏览器再试试。</p></div>
 
 <script>
@@ -4686,13 +4690,32 @@ void main() {
   const bakes = [];
   /** 启动收口：场景、后期、烘焙的着色器一次并行编译，然后把贴图画出来。 */
   IB.prepare = async function (renderer, scene, camera, extra) {
+    const gl = renderer.getContext();
     const s = new THREE.Scene();
     for (const m of [...bakes.map((b) => b[0]), ...extra]) {
       const q = new THREE.Mesh(quad.geometry, m);
       q.frustumCulled = false;
       s.add(q);
     }
-    await Promise.all([renderer.compileAsync(s, quadCam), renderer.compileAsync(scene, camera)]);
+    let done = false;
+    let timerId = 0;
+    try {
+      await Promise.race([
+        Promise.all([renderer.compileAsync(s, quadCam), renderer.compileAsync(scene, camera)]),
+        new Promise((resolve) => {
+          const start = performance.now();
+          const check = () => {
+            if (done || gl.isContextLost() || performance.now() - start > 8000) resolve();
+            else timerId = setTimeout(check, 250);
+          };
+          timerId = setTimeout(check, 250);
+        })
+      ]);
+    } finally {
+      done = true;
+      clearTimeout(timerId);
+    }
+    if (gl.isContextLost()) throw new Error('WebGL context lost during shader compile');
     for (const [m, rt] of bakes) {
       IB.drawQuad(renderer, m, rt);
       m.dispose();
@@ -5966,15 +5989,19 @@ void main() {
         g.textAlign = 'left';
         g.textBaseline = 'alphabetic';
         const m = g.measureText(ch);
-        const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-        const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+        const lb = Number.isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0;
+        const rb = Number.isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width;
+        const ab = Number.isFinite(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : GN * 0.78;
+        const db = Number.isFinite(m.actualBoundingBoxDescent) ? m.actualBoundingBoxDescent : GN * 0.08;
+        const w = lb + rb || m.width || GN * 0.6;
+        const h = ab + db || GN * 0.84;
         const sx = (GN * 0.74) / w, sy = (GN * 0.84) / h;
         // 两个「2」不许长得一模一样
         const tilt = [0.03, 0, -0.045, 0.02][i];
         g.translate(GN / 2, GN / 2);
         g.rotate(tilt);
         g.scale(sx * (i === 2 ? 0.96 : 1), sy);
-        g.fillText(ch, m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2);
+        g.fillText(ch, lb - w / 2, ab - h / 2);
         const im = g.getImageData(0, 0, GN, GN).data;
         const a = new Float64Array(GN * GN), b = new Float64Array(GN * GN);
         const inside = [];
@@ -5993,6 +6020,7 @@ void main() {
             data[y * GN * 4 + i * GN + x] = IB.clamp(Math.round((0.5 + sd * 2) * 255), 0, 255);
           }
         const list = [];
+        if (inside.length === 0) inside.push(((GN >> 1) * GN) + (GN >> 1));
         for (let k = 0; k < 900; k++) {
           const id = inside[(R() * inside.length) | 0];
           list.push([((id % GN) + R()) / GN - 0.5, (Math.floor(id / GN) + R()) / GN - 0.5]);
@@ -6018,14 +6046,19 @@ void main() {
   /* ── 平面倒影 ─────────────────────────────────────────── */
 
   IB.Mirror = class {
-    constructor() {
+    constructor(renderer) {
       this.h = 0;
       this.cam = new THREE.PerspectiveCamera();
       this.matrix = new THREE.Matrix4();
+      const gl = renderer && renderer.getContext();
+      const hasFloat = !!(gl && gl.getExtension('EXT_color_buffer_float'));
+      const hasHalf = hasFloat || !!(gl && gl.getExtension('EXT_color_buffer_half_float'));
+      const type = hasHalf ? THREE.HalfFloatType : THREE.UnsignedByteType;
+      const mip = hasFloat || !hasHalf;
       this.rt = new THREE.WebGLRenderTarget(4, 4, {
-        type: THREE.HalfFloatType,
-        generateMipmaps: true,
-        minFilter: THREE.LinearMipmapLinearFilter,
+        type,
+        generateMipmaps: mip,
+        minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter,
         magFilter: THREE.LinearFilter
       });
       this._r = new THREE.Matrix4();
@@ -6884,7 +6917,7 @@ void main() {
       this.shared = {};
       this.group = new THREE.Group();
       this.digits = new IB.Digits();
-      this.mirror = new IB.Mirror();
+      this.mirror = new IB.Mirror(renderer);
       this.ground = buildGround(renderer, this.digits, this.mirror, this.shared);
       this.wall = buildWall(renderer);
       this.town = buildTown();
@@ -7007,10 +7040,14 @@ void main() {
       g.scale(0.66, 1);
       g.font = '330px "IB Brush"';
       const m = g.measureText(ch);
-      const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      const lb = Number.isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0;
+      const rb = Number.isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width;
+      const ab = Number.isFinite(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : 260;
+      const db = Number.isFinite(m.actualBoundingBoxDescent) ? m.actualBoundingBoxDescent : 40;
+      const w = lb + rb || m.width || 300, h = ab + db || 300;
       const k = 318 / Math.max(w, h);
       g.scale(k, k);
-      g.fillText(ch, m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2);
+      g.fillText(ch, lb - w / 2, ab - h / 2);
       g.restore();
     }
     const t = new THREE.CanvasTexture(c);
@@ -8114,8 +8151,13 @@ void main() {
   IB.Post = class {
     constructor(renderer, samples) {
       this.r = renderer;
-      const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-      this.scene = new THREE.WebGLRenderTarget(4, 4, { ...o, samples });
+      const gl = renderer.getContext();
+      const canHalfFloat = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+      const type = canHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType;
+      const maxSamples = gl.getParameter(gl.MAX_SAMPLES) || 0;
+      const safeSamples = Math.min(samples, maxSamples);
+      const o = { type, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+      this.scene = new THREE.WebGLRenderTarget(4, 4, { ...o, samples: safeSamples });
       this.N = 7;
       this.mips = Array.from({ length: this.N }, () => new THREE.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }));
       const mk = (f, u, add) =>
@@ -8501,21 +8543,49 @@ void main() {
   for (let s = -17; s <= 19; s += 1) JOBS.push(['z' + s, () => pluck(hz(s), 2.7, ZH)]);
   for (let s = 2; s <= 24; s += 1) JOBS.push(['p' + s, () => pluck(hz(s), 1.2, PP)]);
   for (const s of [-24, -22, -19, -17, -12, -10, -7, -5]) JOBS.push(['r' + s, () => pluck(hz(s), 2.4, RU)]);
+  const RAW = {};
+  let canCtor = typeof AudioBuffer === 'function';
+  function toAudioBuffer(chs) {
+    let b = null;
+    if (canCtor) {
+      try {
+        b = new AudioBuffer({ length: chs[0].length, sampleRate: SR, numberOfChannels: chs.length });
+      } catch (e) {
+        canCtor = false;
+      }
+    }
+    if (!b && ctx) b = ctx.createBuffer(chs.length, chs[0].length, SR);
+    if (!b) return null;
+    chs.forEach((c, i) => {
+      if (b.copyToChannel) b.copyToChannel(c, i);
+      else b.getChannelData(i).set(c);
+    });
+    return b;
+  }
   function need(name) {
     const e = LIB[name];
     if (e) return e;
-    const j = JOBS.find((q) => q[0] === name);
-    if (!j) return null;
-    const chs = j[1]();
-    const b = new AudioBuffer({ length: chs[0].length, sampleRate: SR, numberOfChannels: chs.length });
-    chs.forEach((c, i) => b.copyToChannel(c, i));
+    let chs = RAW[name];
+    if (!chs) {
+      const j = JOBS.find((q) => q[0] === name);
+      if (!j) return null;
+      chs = j[1]();
+    }
+    const b = toAudioBuffer(chs);
+    if (!b) {
+      RAW[name] = chs;
+      return null;
+    }
+    delete RAW[name];
     return (LIB[name] = b);
   }
   let job = 0;
   function warm() {
-    const t = performance.now();
-    while (job < JOBS.length && performance.now() - t < 7) need(JOBS[job++][0]);
-    if (job < JOBS.length) setTimeout(warm, 34);
+    try {
+      const t = performance.now();
+      while (job < JOBS.length && performance.now() - t < 7) need(JOBS[job++][0]);
+      if (job < JOBS.length) setTimeout(warm, 34);
+    } catch (e) { /* 音频预热异常不阻断画面启动 */ }
   }
 
   /* ── 实时部分 ─────────────────────────────────────────── */
@@ -10176,34 +10246,40 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
   async function boot() {
     const canvas = document.getElementById('stage');
     try {
-      await Promise.all([document.fonts.load('80px "IB Brush"', '新年快乐2027铁树开花丁未一勺水千四盏红灯照万家'), document.fonts.load('20px "IB Kai"', '愿今年开花')]);
+      if (document.fonts && document.fonts.load) {
+        await Promise.race([
+          Promise.all([
+            document.fonts.load('80px "IB Brush"', '新年快乐2027铁树开花丁未一勺水千四盏红灯照万家'),
+            document.fonts.load('20px "IB Kai"', '愿今年开花')
+          ]),
+          new Promise((r) => setTimeout(r, 2500))
+        ]);
+      }
     } catch (e) { /* 字体没就绪就用系统楷体顶上 */ }
     await new Promise((r) => setTimeout(r, 30));
-    let app;
     try {
-      app = new App(canvas);
+      const app = new App(canvas);
+      IB.ui.init(app);
+      app.step(0.016);
+      await IB.prepare(app.r, app.scene, app.cam, [app.post.down, app.post.up, app.post.final]);
+      if (params.has('prof')) console.log('# compiled', Math.round(performance.now()));
+      // 藏在「生火」后面先画两帧：把倒影和枝影那几条路也热一遍
+      app.world.flashA.shadow.needsUpdate = true;
+      app.world.shared.ground.uPit.value[5].set(0, -40, 0.01, app.now);
+      app.draw();
+      app.draw();
+      app.world.shared.ground.uPit.value[5].w = -99;
+      if (params.has('prof')) console.log('# first draw', Math.round(performance.now()));
+      window.__IB = app;
+      app.loop();
+      document.getElementById('boot').classList.add('off');
+      setTimeout(() => (document.getElementById('boot').hidden = true), 1600);
+      IB.ui.intro(false);
     } catch (e) {
       document.getElementById('boot').hidden = true;
       document.getElementById('fail').hidden = false;
       console.error(e);
-      return;
     }
-    IB.ui.init(app);
-    app.step(0.016);
-    await IB.prepare(app.r, app.scene, app.cam, [app.post.down, app.post.up, app.post.final]);
-    if (params.has('prof')) console.log('# compiled', Math.round(performance.now()));
-    // 藏在「生火」后面先画两帧：把倒影和枝影那几条路也热一遍
-    app.world.flashA.shadow.needsUpdate = true;
-    app.world.shared.ground.uPit.value[5].set(0, -40, 0.01, app.now);
-    app.draw();
-    app.draw();
-    app.world.shared.ground.uPit.value[5].w = -99;
-    if (params.has('prof')) console.log('# first draw', Math.round(performance.now()));
-    window.__IB = app;
-    app.loop();
-    document.getElementById('boot').classList.add('off');
-    setTimeout(() => (document.getElementById('boot').hidden = true), 1600);
-    IB.ui.intro(false);
   }
   boot();
 })();
