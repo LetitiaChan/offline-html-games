@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -30,6 +32,7 @@ jobs:
           import json
           import re
           import shutil
+          import subprocess
           import textwrap
           import urllib.parse
           from pathlib import Path
@@ -190,10 +193,16 @@ jobs:
               })
 
           total_mb = sum(g["size"] for g in games) / (1024 * 1024)
-          categories = []
+          # Checkout timestamps are identical on Pages. Only changes to the
+          # playable files count. Tied categories keep their README order.
+          latest = {}
           for g in games:
-              if g["category"] not in categories:
-                  categories.append(g["category"])
+              stamp = subprocess.check_output(
+                  ["git", "log", "-1", "--format=%ct", "--", g["file"]], text=True
+              ).strip()
+              cat = g["category"]
+              latest[cat] = max(latest.get(cat, 0), int(stamp or 0))
+          categories = sorted(latest, key=latest.get, reverse=True)
 
           score_map = {}
           scores_path = ROOT / "scores.json"
@@ -205,19 +214,11 @@ jobs:
                   if isinstance(fname, str) and isinstance(total, (int, float)):
                       score_map[fname] = float(total)
 
-          if score_map:
-              sorted_games = []
-              for cat in categories:
-                  cat_items = [g for g in games if g["category"] == cat]
-                  cat_items.sort(
-                      key=lambda g: (
-                          g["file"] in score_map,
-                          score_map.get(g["file"], float("-inf")),
-                      ),
-                      reverse=True,
-                  )
-                  sorted_games.extend(cat_items)
-              games = sorted_games
+          category_order = {cat: i for i, cat in enumerate(categories)}
+          games.sort(key=lambda g: (
+              category_order[g["category"]],
+              -score_map.get(g["file"], float("-inf")),
+          ))
 
           data_json = json.dumps(
               {"games": games, "categories": categories, "totalMB": round(total_mb, 1)},

@@ -27,320 +27,32 @@
   "updatedAt": "2026-12-26",
   "scores": [
     {
-      "file": "月隐镜庭.html",
-      "title": "月隐 · 镜庭",
-      "category": "解谜",
-      "total": 86,
+      "file": "糖画新年.html",
+      "title": "糖画新年",
+      "category": "新年贺卡",
+      "total": 93,
       "breakdown": {
-        "visual": 26,
-        "gameplay": 21,
-        "audio": 13,
-        "craft": 18,
-        "creativity": 8
-      },
-      "note": "实时 3D 中式月夜庭院氛围极佳，水面反射、白莲绽放与第一人称铜镜解谜完整度高，并支持移动端触控。"
-    },
-    {
-      "file": "The Last Light.html",
-      "title": "The Last Light",
-      "category": "解谜",
-      "total": 82,
-      "breakdown": {
-        "visual": 24,
-        "gameplay": 19,
-        "audio": 13,
-        "craft": 18,
-        "creativity": 8
-      },
-      "note": "1938 苏格兰灯塔物证档案美学与排版极其考究，悬疑氛围克制高级，核心机制为多档照片拼图。"
-    },
-    {
-      "file": "月潮遗镜.html",
-      "title": "月潮遗镜",
-      "category": "解谜",
-      "total": 79,
-      "breakdown": {
-        "visual": 23,
-        "gameplay": 20,
-        "audio": 12,
-        "craft": 16,
-        "creativity": 8
-      },
-      "note": "十一枚古镜光路解谜与三处调查点玩法扎实，静帧圣所视觉华丽，但底图偏 2D 叠层、空间纵深较弱。"
-    },
-    {
-      "file": "月泉遗庭.html",
-      "title": "月泉遗庭",
-      "category": "解谜",
-      "total": 68,
-      "breakdown": {
-        "visual": 18,
-        "gameplay": 18,
-        "audio": 11,
-        "craft": 14,
-        "creativity": 7
-      },
-      "note": "885 KB 实时 3D 棱镜庭院轻量完整，但近景易过曝、几何体与材质衔接相对生硬。"
-    },
-    {
-      "file": "星穹巡礼.html",
-      "title": "星穹巡礼",
-      "category": "太空",
-      "total": 84,
-      "breakdown": {
-        "visual": 26,
-        "gameplay": 19,
-        "audio": 13,
-        "craft": 18,
-        "creativity": 8
-      },
-      "note": "地球晨昏夜景与土星光环等高清行星质感出众，全局过渡运镜与实时宇宙声景沉浸感强，体积偏大。"
-    },
-    {
-      "file": "第四维站台.html",
-      "title": "第四维站台",
-      "category": "空间实验",
-      "total": 88,
-      "breakdown": {
-        "visual": 26,
-        "gameplay": 21,
-        "audio": 12,
-        "craft": 19,
-        "creativity": 10
-      },
-      "note": "雨夜站台结合四维超立方体、双视角 W 轴切片与时空长虫交互教学，825 KB 内做到震撼又易懂。"
-    },
-    {
-      "file": "月光圆舞曲.html",
-      "title": "月光圆舞曲",
-      "category": "音乐盒",
-      "total": 95,
-      "breakdown": {
-        "visual": 29,
+        "visual": 27,
         "gameplay": 24,
         "audio": 14,
-        "craft": 19,
-        "creativity": 9
-      },
-      "note": "精雕鎏金盒体、平面镜芭蕾倒影、可拆解机芯逐件特写、三套外观、星空演出与多端验收，综合完成度最高。"
-    },
-    {
-      "file": "月夜旋木.html",
-      "title": "月夜旋木",
-      "category": "音乐盒",
-      "total": 86,
-      "breakdown": {
-        "visual": 27,
-        "gameplay": 20,
-        "audio": 14,
-        "craft": 17,
-        "creativity": 8
-      },
-      "note": "皇家蓝金旋转木马工艺品级质感与三段原创曲目非常吸睛，但交互维度偏轻且单文件体积偏大。"
-    },
-    {
-      "file": "星璇八音盒.html",
-      "title": "星璇八音盒",
-      "category": "音乐盒",
-      "total": 85,
-      "breakdown": {
-        "visual": 23,
-        "gameplay": 23,
-        "audio": 13,
-        "craft": 17,
-        "creativity": 9
-      },
-      "note": "Polyphon 圆片八音盒题材新颖：镂空黄铜琴谱盘与 36 齿蓝钢梳逐钉同步、立架换盘归槽与盘面打钉编曲试听交互扎实，971 KB 纯 Web Audio 合成完整度高；但合盖珐琅偏平、多处金属高光与泛光过曝、桌面蜡烛布景较单薄且底部提示栏略显拥挤，画面精致度不及同组前二。"
-    },
-    {
-      "file": "星韵八音盒.html",
-      "title": "星韵八音盒",
-      "category": "音乐盒",
-      "total": 83,
-      "breakdown": {
-        "visual": 22,
-        "gameplay": 22,
-        "audio": 13,
         "craft": 18,
-        "creativity": 8
+        "creativity": 10
       },
-      "note": "901 KB 纯程序化实现 32 齿可拨钢梳、开合滤音与真实阻力上弦，交互巧思突出，画面精致度略逊同组前二。"
-    },
-    {
-      "file": "水晶球圣诞贺卡.html",
-      "title": "水晶球圣诞贺卡",
-      "category": "圣诞贺卡",
-      "total": 89,
-      "breakdown": {
-        "visual": 28,
-        "gameplay": 21,
-        "audio": 13,
-        "craft": 19,
-        "creativity": 8
-      },
-      "note": "水晶球玻璃通透度、雪景微缩模型、烫金字体与多端适配打磨极高，摇雪读卡体验自然纯净。"
-    },
-    {
-      "file": "糖霜小屋.html",
-      "title": "糖霜小屋",
-      "category": "圣诞贺卡",
-      "total": 89,
-      "breakdown": {
-        "visual": 26,
-        "gameplay": 23,
-        "audio": 13,
-        "craft": 18,
-        "creativity": 9
-      },
-      "note": "暖金烘焙厨房里的姜饼屋裱花互动：正反两面屋顶都能自由挤出带棱纹的 3D 糖霜花边、摆上糖果与屋顶金星（拖空白处可自由旋转到背面，也可一键翻转吸附；后门、后窗、灯串与糖霜松树布景同样完整），随装饰逐层亮起灯串、窗光、肉桂蒸汽并加入四层《铃儿响叮当》八音盒，最后小屋旋转现出圣诞祝福；手绘因果链新颖、多端适配完整，暖色整体对比仍有提升空间。"
-    },
-    {
-      "file": "雪铃小镇.html",
-      "title": "雪铃小镇",
-      "category": "圣诞贺卡",
-      "total": 88,
-      "breakdown": {
-        "visual": 27,
-        "gameplay": 21,
-        "audio": 14,
-        "craft": 18,
-        "creativity": 8
-      },
-      "note": "明亮轻快的卡通动画画风与雪橇跟镜投递演出极具观赏性，音效联动细腻、贺卡插画精美且体量轻巧。"
-    },
-    {
-      "file": "暖焰星轮.html",
-      "title": "暖焰星轮",
-      "category": "圣诞贺卡",
-      "total": 87,
-      "breakdown": {
-        "visual": 25,
-        "gameplay": 23,
-        "audio": 14,
-        "craft": 16,
-        "creativity": 9
-      },
-      "note": "德式热气旋转木塔题材新颖，四烛热气流加速、墙面驯鹿星影与四声部《平安夜》叠加的因果交互极巧。"
-    },
-    {
-      "file": "圣诞特快.html",
-      "title": "圣诞特快",
-      "category": "圣诞贺卡",
-      "total": 86,
-      "breakdown": {
-        "visual": 27,
-        "gameplay": 19,
-        "audio": 14,
-        "craft": 18,
-        "creativity": 8
-      },
-      "note": "红漆车头、黄铜连杆和雪夜村庄细节丰富，汽笛、车轮声与到站点星的配乐衔接自然。可写祝词、落款并导出横竖版贺卡，行程中互动以鸣笛和暂停为主。"
-    },
-    {
-      "file": "一纸雪夜-圣诞贺卡.html",
-      "title": "一纸雪夜 · 3D 立体圣诞贺卡",
-      "category": "圣诞贺卡",
-      "total": 82,
-      "breakdown": {
-        "visual": 23,
-        "gameplay": 21,
-        "audio": 12,
-        "craft": 17,
-        "creativity": 9
-      },
-      "note": "立体纸艺开合弹起动画与场景小彩蛋很有仪式感，信笺质感佳，但立体物件偏低模且局部泛光稍过。"
-    },
-    {
-      "file": "圣诞雪夜贺卡.html",
-      "title": "圣诞雪夜贺卡",
-      "category": "圣诞贺卡",
-      "total": 71,
-      "breakdown": {
-        "visual": 20,
-        "gameplay": 18,
-        "audio": 11,
-        "craft": 16,
-        "creativity": 6
-      },
-      "note": "具备多机位、多灯光与小火车雪夜全景，但模型和雪地较偏程序化低模、整体光影与情感交互相对朴素。"
+      "note": "从照稿浇线到举糖透光，再到咬碎自己画的糖，动作前后有因果。举起时羊身内的红灯分走部分视线。"
     },
     {
       "file": "岁律2027.html",
       "title": "岁律 · 2027",
       "category": "新年贺卡",
-      "total": 94,
-      "breakdown": {
-        "visual": 29,
-        "gameplay": 23,
-        "audio": 14,
-        "craft": 19,
-        "creativity": 9
-      },
-      "note": "冬夜观星露台上的实时 3D 鎏金机械跨年座钟：皇家掐丝鎏金雕花箱体与宝瓶柱头、镂空骨架齿轮与月相罗马盘、等高烫金 2026→2027 真实 3D 翻历牌、双层星莲浑天冠，配合环湾雪山、双塔悬索灯桥、海雾灯塔与实时映射 9 点弯曲丝带烟火彩色光柱的丝绒海湾水景，958 KB 离线完成度与美术工艺极高。"
-    },
-    {
-      "file": "星海礼花台.html",
-      "title": "星海礼花台",
-      "category": "新年贺卡",
-      "total": 93,
-      "breakdown": {
-        "visual": 28,
-        "gameplay": 23,
-        "audio": 14,
-        "craft": 19,
-        "creativity": 9
-      },
-      "note": "海湾石雕露台上的剖面礼花弹装填工坊与四联 2·0·2·7 景泰蓝掐丝珐琅黄铜礼炮：自定义 GLSL3 物理波浪海面实时映射新月银波、四跨金拱与 6 路烟花碎波光柱，配清透 Fresnel 吹制玻璃防风灯焰、侧翻天鹅绒弹盖托座、1024 实时阴影、双层海岸远山与岬角灯塔；2.4 万粒子星芒衍射连续色温丝线烟花与四声部《友谊地久天长》因果链扎实，936 KB 多端离线完成度极高。"
-    },
-    {
-      "file": "花火迎新-2027.html",
-      "title": "花火迎新 · 2027",
-      "category": "新年贺卡",
-      "total": 91,
-      "breakdown": { "visual": 28, "gameplay": 22, "audio": 13, "craft": 19, "creativity": 9 },
-      "note": "金色题字与雪夜水镇呼应，横竖屏分别取景。山脊挡住近地火星，波纹映出焰色，连点时主烟花不再被伴花淹没。手绘轨迹可随祝福导出。视角固定，贺图只保留最后一笔。"
-    },
-    {
-      "file": "织光2027.html",
-      "title": "织光 · 2027",
-      "category": "新年贺卡",
-      "total": 89,
-      "breakdown": {
-        "visual": 26,
-        "gameplay": 23,
-        "audio": 13,
-        "craft": 18,
-        "creativity": 9
-      },
-      "note": "午夜蓝丝绒与暖木绣框工艺细腻，29 段针脚均由独立斜向缎面细丝组成；拖动、轻点与键盘都能完成 2·0·2·7，中断不丢针脚，逐组亮灯与最终烟火反馈完整。76.9 KB 零素材单文件含合成声景、手机适配和可署名 1600×1000 贺卡，画面为固定静物视角，空间层次不及同组 3D 作品。"
-    },
-    {
-      "file": "灯影走马.html",
-      "title": "灯影走马",
-      "category": "新年贺卡",
-      "total": 87,
-      "breakdown": {
-        "visual": 26,
-        "gameplay": 22,
-        "audio": 12,
-        "craft": 18,
-        "creativity": 9
-      },
-      "note": "剪下的形状经烛火投影变成满屋光斑是最大的亮点，走马灯自转与光影完整；剪纸态画面偏素，声音为现合成，窄屏已适配。"
-    },
-    {
-      "file": "糖画新年.html",
-      "title": "糖画新年",
-      "category": "新年贺卡",
       "total": 92,
       "breakdown": {
-        "visual": 27,
-        "gameplay": 23,
-        "audio": 14,
-        "craft": 19,
+        "visual": 28,
+        "gameplay": 22,
+        "audio": 15,
+        "craft": 18,
         "creativity": 9
       },
-      "note": "非遗糖画题材在同题座钟与烟花中独树一帜：高斯厚度场琥珀糖条具圆润法线高光、白霜薄边与透射色衰减，铜铲剥离后石板残糖消失、糖画举到红灯笼下真折射透光并投下镂空糖影；吹粉、插签、咬糖牙印与断糖连通崩落环环相扣，五声古筝与脆糖音效细腻，支持手绘、示范中途接手、多底稿与 1920×1080 红笺贺卡。"
+      "note": "风灯、海湾与翻页钟按倒数推进，棘轮声与翻页声各有落点。零点烟花靠近星冠时略挤。"
     },
     {
       "file": "铁树开花.html",
@@ -349,12 +61,306 @@
       "total": 92,
       "breakdown": {
         "visual": 28,
-        "gameplay": 22,
-        "audio": 13,
-        "craft": 19,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 17,
         "creativity": 10
       },
-      "note": "把民俗打铁花收成一个动作：甩一勺铁水，枯树开花、灯笼亮字、火星烫雪成数字，收尾时「2027」由化雪石板里的金树倒影写成，因果链与题材扣得很紧；火星弧线、枝影与倒影光影扎实，横竖屏各有布局，断网验收 25 条全过，1.70 MB 零素材。不足：匠人与羊近看造型偏简，玩法集中在“甩”这一个动作，合成配乐未经人耳试听，真机帧率待验证。"
+      "note": "蓄力、抛勺、树上爆花与雪地留字接成一串，枯树变花树是最有辨识度的一刻。亮峰会短暂淹没灯字。"
+    },
+    {
+      "file": "花火迎新-2027.html",
+      "title": "花火迎新 · 2027",
+      "category": "新年贺卡",
+      "total": 89,
+      "breakdown": {
+        "visual": 29,
+        "gameplay": 21,
+        "audio": 12,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "猫尾、雪檐与河灯为手绘烟花留出整片天空，笔迹能带进贺卡。靠近题字作画时回显会分散视线。"
+    },
+    {
+      "file": "星海礼花台.html",
+      "title": "星海礼花台",
+      "category": "新年贺卡",
+      "total": 86,
+      "breakdown": {
+        "visual": 23,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 17,
+        "creativity": 9
+      },
+      "note": "装珠、合壳和齐射有清楚的动作与声音对应。亮天衬白色烟花时年份对比偏低，收尾面板遮住了末位下段。"
+    },
+    {
+      "file": "织光2027.html",
+      "title": "织光 · 2027",
+      "category": "新年贺卡",
+      "total": 81,
+      "breakdown": {
+        "visual": 25,
+        "gameplay": 19,
+        "audio": 11,
+        "craft": 18,
+        "creativity": 8
+      },
+      "note": "针脚逐段替换暗线，缎面反光和绣框很协调。待绣路径偏淡，反复推进时变化较集中在数字内部。"
+    },
+    {
+      "file": "灯影走马.html",
+      "title": "灯影走马",
+      "category": "新年贺卡",
+      "total": 80,
+      "breakdown": {
+        "visual": 22,
+        "gameplay": 21,
+        "audio": 12,
+        "craft": 16,
+        "creativity": 9
+      },
+      "note": "剪下的鱼形变成转动的墙影，纸面和灯罩之间的关系好懂。投影较大，鱼形经过墙角时容易分散。"
+    },
+    {
+      "file": "月光圆舞曲.html",
+      "title": "月光圆舞曲",
+      "category": "音乐盒",
+      "total": 91,
+      "breakdown": {
+        "visual": 29,
+        "gameplay": 22,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "蓝金盒盖的圆框接住升起的舞者，钥匙、机芯与特写互相呼应。全景对白裙动作的表现稍弱。"
+    },
+    {
+      "file": "星璇八音盒.html",
+      "title": "星璇八音盒",
+      "category": "音乐盒",
+      "total": 91,
+      "breakdown": {
+        "visual": 25,
+        "gameplay": 24,
+        "audio": 15,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "换盘、装钉、扫弦与合盖滤音都围绕同一件乐器，编辑结果能保存。全景里金钮、备盘与正在演奏的主盘争亮。"
+    },
+    {
+      "file": "星韵八音盒.html",
+      "title": "星韵八音盒",
+      "category": "音乐盒",
+      "total": 87,
+      "breakdown": {
+        "visual": 24,
+        "gameplay": 23,
+        "audio": 15,
+        "craft": 17,
+        "creativity": 8
+      },
+      "note": "开合盒盖、拨动钢齿和切换音筒都有对应声音，机芯可直接把玩。全景中舞者较小，底栏挤占注意力。"
+    },
+    {
+      "file": "月夜旋木.html",
+      "title": "月夜旋木",
+      "category": "音乐盒",
+      "total": 83,
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 19,
+        "audio": 13,
+        "craft": 17,
+        "creativity": 8
+      },
+      "note": "转速与曲目联动，月牙和金边把旋木轮廓收得很干净。部分角度前后木马重叠，可改变的状态较少。"
+    },
+    {
+      "file": "糖霜小屋.html",
+      "title": "糖霜小屋",
+      "category": "圣诞贺卡",
+      "total": 91,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "两面屋顶都能裱花，糖果落点、透窗和蒸汽让进度看得见。最亮时屋檐灯会冲淡附近的糖霜纹路。"
+    },
+    {
+      "file": "暖焰星轮.html",
+      "title": "暖焰星轮",
+      "category": "圣诞贺卡",
+      "total": 91,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 22,
+        "audio": 15,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "烛光逐层带出风轮和墙上剪影，划火、木轴与钟琴各有声响。未点火时细木柱偏暗，第一眼较难认全塔身。"
+    },
+    {
+      "file": "圣诞特快.html",
+      "title": "圣诞特快",
+      "category": "圣诞贺卡",
+      "total": 88,
+      "breakdown": {
+        "visual": 28,
+        "gameplay": 20,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "斜向红车头、烟柱与亮星把出发和抵达串起来，能鸣笛并保存贺卡。途中玩家能改变的画面较少。"
+    },
+    {
+      "file": "一纸雪夜-圣诞贺卡.html",
+      "title": "一纸雪夜 · 3D 立体圣诞贺卡",
+      "category": "圣诞贺卡",
+      "total": 87,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 20,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "纸页、月亮和折起的雪坡分层出现，木屋与礼盒还能单独触发。树星亮起时与左页题字争夺视线。"
+    },
+    {
+      "file": "水晶球圣诞贺卡.html",
+      "title": "水晶球圣诞贺卡",
+      "category": "圣诞贺卡",
+      "total": 84,
+      "breakdown": {
+        "visual": 28,
+        "gameplay": 18,
+        "audio": 12,
+        "craft": 18,
+        "creativity": 8
+      },
+      "note": "玻璃弧光、树顶星与书写体形成稳定双焦点，旋转和摇雪容易理解。开信后雪景和正文的联系变弱。"
+    },
+    {
+      "file": "雪铃小镇.html",
+      "title": "雪铃小镇",
+      "category": "圣诞贺卡",
+      "total": 80,
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 17,
+        "audio": 12,
+        "craft": 17,
+        "creativity": 8
+      },
+      "note": "白昼雪山衬出红雪橇，飞行场景和卡片插画共享小镇主题。主要操作集中在打开祝福，路线变化由场景安排。"
+    },
+    {
+      "file": "圣诞雪夜贺卡.html",
+      "title": "圣诞雪夜贺卡",
+      "category": "圣诞贺卡",
+      "total": 77,
+      "breakdown": {
+        "visual": 23,
+        "gameplay": 19,
+        "audio": 11,
+        "craft": 17,
+        "creativity": 7
+      },
+      "note": "环树列车和多机位适合自由观赏，祝福可编辑。底部控件较密，许愿亮峰会短暂冲淡树身装饰。"
+    },
+    {
+      "file": "第四维站台.html",
+      "title": "第四维站台",
+      "category": "空间实验",
+      "total": 86,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 19,
+        "audio": 12,
+        "craft": 18,
+        "creativity": 10
+      },
+      "note": "红衣乘客给抽象切片提供了尺度，分段跳转便于对照。列车转成剖面时亮线密集，球的边界容易丢失。"
+    },
+    {
+      "file": "The Last Light.html",
+      "title": "The Last Light",
+      "category": "解谜",
+      "total": 90,
+      "breakdown": {
+        "visual": 28,
+        "gameplay": 22,
+        "audio": 14,
+        "craft": 18,
+        "creativity": 8
+      },
+      "note": "灯塔照片从海岸转入案头，散片、吸附与提示各有声音。右侧参照图略抢浅色碎片的视线。"
+    },
+    {
+      "file": "月隐镜庭.html",
+      "title": "月隐 · 镜庭",
+      "category": "解谜",
+      "total": 89,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 21,
+        "audio": 14,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "月洞、池面与古镜让引光动作有了方向，风水声与铜铃增加层次。推进时白莲短暂叠在亮月上。"
+    },
+    {
+      "file": "月潮遗镜.html",
+      "title": "月潮遗镜",
+      "category": "解谜",
+      "total": 86,
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 22,
+        "audio": 12,
+        "craft": 18,
+        "creativity": 8
+      },
+      "note": "石厅倒影和月印相呼应，线索、转镜与提示形成推理过程。初次入场时可转动的镜环容易混入墙纹。"
+    },
+    {
+      "file": "月泉遗庭.html",
+      "title": "月泉遗庭",
+      "category": "解谜",
+      "total": 76,
+      "breakdown": {
+        "visual": 23,
+        "gameplay": 19,
+        "audio": 11,
+        "craft": 16,
+        "creativity": 7
+      },
+      "note": "浮庭、碑文与三色莲灯给出了探索顺序。俯视时石拱与通道相叠，第一处可操作棱镜不够突出。"
+    },
+    {
+      "file": "星穹巡礼.html",
+      "title": "星穹巡礼",
+      "category": "太空",
+      "total": 81,
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 17,
+        "audio": 12,
+        "craft": 18,
+        "creativity": 8
+      },
+      "note": "日面、地球昼夜线与土星环的远近对照清楚。速度和暂停便于观察，远景切换时较难追踪下一站。"
     }
   ]
 }
