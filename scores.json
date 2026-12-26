@@ -2,21 +2,42 @@
   "scale": {
     "max": 100,
     "dimensions": {
-      "visual": { "label": "视觉与美术工艺", "max": 30 },
-      "gameplay": { "label": "玩法与交互体验", "max": 25 },
-      "audio": { "label": "声景与氛围营造", "max": 15 },
-      "craft": { "label": "技术完成度与打磨", "max": 20 },
-      "creativity": { "label": "创意与独特性", "max": 10 }
+      "visual": {
+        "label": "视觉与美术工艺",
+        "max": 30
+      },
+      "gameplay": {
+        "label": "玩法与交互体验",
+        "max": 25
+      },
+      "audio": {
+        "label": "声景与氛围营造",
+        "max": 15
+      },
+      "craft": {
+        "label": "技术完成度与打磨",
+        "max": 20
+      },
+      "creativity": {
+        "label": "创意与独特性",
+        "max": 10
+      }
     }
   },
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "scores": [
     {
       "file": "月隐镜庭.html",
       "title": "月隐 · 镜庭",
       "category": "解谜",
       "total": 86,
-      "breakdown": { "visual": 26, "gameplay": 21, "audio": 13, "craft": 18, "creativity": 8 },
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 21,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 8
+      },
       "note": "实时 3D 中式月夜庭院氛围极佳，水面反射、白莲绽放与第一人称铜镜解谜完整度高，并支持移动端触控。"
     },
     {
@@ -24,7 +45,13 @@
       "title": "The Last Light",
       "category": "解谜",
       "total": 82,
-      "breakdown": { "visual": 24, "gameplay": 19, "audio": 13, "craft": 18, "creativity": 8 },
+      "breakdown": {
+        "visual": 24,
+        "gameplay": 19,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 8
+      },
       "note": "1938 苏格兰灯塔物证档案美学与排版极其考究，悬疑氛围克制高级，核心机制为多档照片拼图。"
     },
     {
@@ -32,7 +59,13 @@
       "title": "月潮遗镜",
       "category": "解谜",
       "total": 79,
-      "breakdown": { "visual": 23, "gameplay": 20, "audio": 12, "craft": 16, "creativity": 8 },
+      "breakdown": {
+        "visual": 23,
+        "gameplay": 20,
+        "audio": 12,
+        "craft": 16,
+        "creativity": 8
+      },
       "note": "十一枚古镜光路解谜与三处调查点玩法扎实，静帧圣所视觉华丽，但底图偏 2D 叠层、空间纵深较弱。"
     },
     {
@@ -40,7 +73,13 @@
       "title": "月泉遗庭",
       "category": "解谜",
       "total": 68,
-      "breakdown": { "visual": 18, "gameplay": 18, "audio": 11, "craft": 14, "creativity": 7 },
+      "breakdown": {
+        "visual": 18,
+        "gameplay": 18,
+        "audio": 11,
+        "craft": 14,
+        "creativity": 7
+      },
       "note": "885 KB 实时 3D 棱镜庭院轻量完整，但近景易过曝、几何体与材质衔接相对生硬。"
     },
     {
@@ -48,7 +87,13 @@
       "title": "星穹巡礼",
       "category": "太空",
       "total": 84,
-      "breakdown": { "visual": 26, "gameplay": 19, "audio": 13, "craft": 18, "creativity": 8 },
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 19,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 8
+      },
       "note": "地球晨昏夜景与土星光环等高清行星质感出众，全局过渡运镜与实时宇宙声景沉浸感强，体积偏大。"
     },
     {
@@ -56,7 +101,13 @@
       "title": "第四维站台",
       "category": "空间实验",
       "total": 88,
-      "breakdown": { "visual": 26, "gameplay": 21, "audio": 12, "craft": 19, "creativity": 10 },
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 21,
+        "audio": 12,
+        "craft": 19,
+        "creativity": 10
+      },
       "note": "雨夜站台结合四维超立方体、双视角 W 轴切片与时空长虫交互教学，825 KB 内做到震撼又易懂。"
     },
     {
@@ -64,7 +115,13 @@
       "title": "月光圆舞曲",
       "category": "音乐盒",
       "total": 95,
-      "breakdown": { "visual": 29, "gameplay": 24, "audio": 14, "craft": 19, "creativity": 9 },
+      "breakdown": {
+        "visual": 29,
+        "gameplay": 24,
+        "audio": 14,
+        "craft": 19,
+        "creativity": 9
+      },
       "note": "精雕鎏金盒体、平面镜芭蕾倒影、可拆解机芯逐件特写、三套外观、星空演出与多端验收，综合完成度最高。"
     },
     {
@@ -72,7 +129,13 @@
       "title": "月夜旋木",
       "category": "音乐盒",
       "total": 86,
-      "breakdown": { "visual": 27, "gameplay": 20, "audio": 14, "craft": 17, "creativity": 8 },
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 20,
+        "audio": 14,
+        "craft": 17,
+        "creativity": 8
+      },
       "note": "皇家蓝金旋转木马工艺品级质感与三段原创曲目非常吸睛，但交互维度偏轻且单文件体积偏大。"
     },
     {
@@ -80,7 +143,13 @@
       "title": "星璇八音盒",
       "category": "音乐盒",
       "total": 85,
-      "breakdown": { "visual": 23, "gameplay": 23, "audio": 13, "craft": 17, "creativity": 9 },
+      "breakdown": {
+        "visual": 23,
+        "gameplay": 23,
+        "audio": 13,
+        "craft": 17,
+        "creativity": 9
+      },
       "note": "Polyphon 圆片八音盒题材新颖：镂空黄铜琴谱盘与 36 齿蓝钢梳逐钉同步、立架换盘归槽与盘面打钉编曲试听交互扎实，971 KB 纯 Web Audio 合成完整度高；但合盖珐琅偏平、多处金属高光与泛光过曝、桌面蜡烛布景较单薄且底部提示栏略显拥挤，画面精致度不及同组前二。"
     },
     {
@@ -88,7 +157,13 @@
       "title": "星韵八音盒",
       "category": "音乐盒",
       "total": 83,
-      "breakdown": { "visual": 22, "gameplay": 22, "audio": 13, "craft": 18, "creativity": 8 },
+      "breakdown": {
+        "visual": 22,
+        "gameplay": 22,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 8
+      },
       "note": "901 KB 纯程序化实现 32 齿可拨钢梳、开合滤音与真实阻力上弦，交互巧思突出，画面精致度略逊同组前二。"
     },
     {
@@ -96,7 +171,13 @@
       "title": "水晶球圣诞贺卡",
       "category": "圣诞贺卡",
       "total": 89,
-      "breakdown": { "visual": 28, "gameplay": 21, "audio": 13, "craft": 19, "creativity": 8 },
+      "breakdown": {
+        "visual": 28,
+        "gameplay": 21,
+        "audio": 13,
+        "craft": 19,
+        "creativity": 8
+      },
       "note": "水晶球玻璃通透度、雪景微缩模型、烫金字体与多端适配打磨极高，摇雪读卡体验自然纯净。"
     },
     {
@@ -104,7 +185,13 @@
       "title": "糖霜小屋",
       "category": "圣诞贺卡",
       "total": 89,
-      "breakdown": { "visual": 26, "gameplay": 23, "audio": 13, "craft": 18, "creativity": 9 },
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 23,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 9
+      },
       "note": "暖金烘焙厨房里的姜饼屋裱花互动：正反两面屋顶都能自由挤出带棱纹的 3D 糖霜花边、摆上糖果与屋顶金星（拖空白处可自由旋转到背面，也可一键翻转吸附；后门、后窗、灯串与糖霜松树布景同样完整），随装饰逐层亮起灯串、窗光、肉桂蒸汽并加入四层《铃儿响叮当》八音盒，最后小屋旋转现出圣诞祝福；手绘因果链新颖、多端适配完整，暖色整体对比仍有提升空间。"
     },
     {
@@ -112,7 +199,13 @@
       "title": "雪铃小镇",
       "category": "圣诞贺卡",
       "total": 88,
-      "breakdown": { "visual": 27, "gameplay": 21, "audio": 14, "craft": 18, "creativity": 8 },
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 21,
+        "audio": 14,
+        "craft": 18,
+        "creativity": 8
+      },
       "note": "明亮轻快的卡通动画画风与雪橇跟镜投递演出极具观赏性，音效联动细腻、贺卡插画精美且体量轻巧。"
     },
     {
@@ -120,7 +213,13 @@
       "title": "暖焰星轮",
       "category": "圣诞贺卡",
       "total": 87,
-      "breakdown": { "visual": 25, "gameplay": 23, "audio": 14, "craft": 16, "creativity": 9 },
+      "breakdown": {
+        "visual": 25,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 16,
+        "creativity": 9
+      },
       "note": "德式热气旋转木塔题材新颖，四烛热气流加速、墙面驯鹿星影与四声部《平安夜》叠加的因果交互极巧。"
     },
     {
@@ -128,7 +227,13 @@
       "title": "圣诞特快",
       "category": "圣诞贺卡",
       "total": 86,
-      "breakdown": { "visual": 27, "gameplay": 19, "audio": 14, "craft": 18, "creativity": 8 },
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 19,
+        "audio": 14,
+        "craft": 18,
+        "creativity": 8
+      },
       "note": "红漆车头、黄铜连杆和雪夜村庄细节丰富，汽笛、车轮声与到站点星的配乐衔接自然。可写祝词、落款并导出横竖版贺卡，行程中互动以鸣笛和暂停为主。"
     },
     {
@@ -136,7 +241,13 @@
       "title": "一纸雪夜 · 3D 立体圣诞贺卡",
       "category": "圣诞贺卡",
       "total": 82,
-      "breakdown": { "visual": 23, "gameplay": 21, "audio": 12, "craft": 17, "creativity": 9 },
+      "breakdown": {
+        "visual": 23,
+        "gameplay": 21,
+        "audio": 12,
+        "craft": 17,
+        "creativity": 9
+      },
       "note": "立体纸艺开合弹起动画与场景小彩蛋很有仪式感，信笺质感佳，但立体物件偏低模且局部泛光稍过。"
     },
     {
@@ -144,8 +255,84 @@
       "title": "圣诞雪夜贺卡",
       "category": "圣诞贺卡",
       "total": 71,
-      "breakdown": { "visual": 20, "gameplay": 18, "audio": 11, "craft": 16, "creativity": 6 },
+      "breakdown": {
+        "visual": 20,
+        "gameplay": 18,
+        "audio": 11,
+        "craft": 16,
+        "creativity": 6
+      },
       "note": "具备多机位、多灯光与小火车雪夜全景，但模型和雪地较偏程序化低模、整体光影与情感交互相对朴素。"
+    },
+    {
+      "file": "岁律2027.html",
+      "title": "岁律 · 2027",
+      "category": "新年贺卡",
+      "total": 93,
+      "breakdown": {
+        "visual": 28,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 19,
+        "creativity": 9
+      },
+      "note": "冬夜观星露台上的实时 3D 鎏金机械跨年座钟：镂空骨架齿轮与象牙罗马盘、等高烫金 2026→2027 真实 3D 翻历牌、绽放星莲与实时映射 8 路烟火彩色光柱的丝绒海湾水景视觉工艺出众；拨过最后五格逐级点亮风灯、城市、孔明灯直至零点鸣钟翻历放烟火，完全可逆并支持点空放烟火、镌刻黄铜铭牌与导出 16:9 烫金贺卡，924 KB 离线完成度极高。"
+    },
+    {
+      "file": "星海礼花台.html",
+      "title": "星海礼花台",
+      "category": "新年贺卡",
+      "total": 90,
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "海湾露台上的剖面礼花弹装填工坊与四联 2·0·2·7 弹簧黄铜礼炮：滑动嵌五色星珠、合盖抛物线入膛与燧石拉杆半程回弹手感扎实，四种三维烟花花型、四跨拱桥逐跨亮灯瀑布与四声部《友谊地久天长》因果链完整，多端视口适配干净；远景城市天际线偏剪影化，默认视角下翻开的牛皮纸上盖轻擦首跨桥拱边缘。"
+    },
+    {
+      "file": "花火迎新-2027.html",
+      "title": "花火迎新 · 2027",
+      "category": "新年贺卡",
+      "total": 89,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 21,
+        "audio": 13,
+        "craft": 19,
+        "creativity": 9
+      },
+      "note": "横竖两套水镇插画、金色题字与手绘火花相互呼应，笔迹能在祝词旁重现并带入导出图。原创配乐和分层爆裂声温和，水光有回应。场景以固定视角为主，图案限于最近一笔。"
+    },
+    {
+      "file": "剪春.html",
+      "title": "剪春",
+      "category": "新年贺卡",
+      "total": 89,
+      "breakdown": {
+        "visual": 26,
+        "gameplay": 23,
+        "audio": 13,
+        "craft": 18,
+        "creativity": 9
+      },
+      "note": "暖灯木案上的非遗团花剪纸：按住折纸拖动，铜剪落刀写入同一张折纸画布，展开时扇区按折纸的旋转与镜像对称依次旋开成窗花；贴到雪夜木窗后透光，配春联、灯笼、远山飘雪与可署名 1920×1080 烫金贺卡。照样剪、换瓣换色换图样与折返再剪可反复把玩，桌面静物与窗景细节相对朴素。"
+    },
+    {
+      "file": "糖画新年.html",
+      "title": "糖画新年",
+      "category": "新年贺卡",
+      "total": 92,
+      "breakdown": {
+        "visual": 27,
+        "gameplay": 23,
+        "audio": 14,
+        "craft": 19,
+        "creativity": 9
+      },
+      "note": "非遗糖画题材在同题座钟与烟花中独树一帜：高斯厚度场琥珀糖条具圆润法线高光、白霜薄边与透射色衰减，铜铲剥离后石板残糖消失、糖画举到红灯笼下真折射透光并投下镂空糖影；吹粉、插签、咬糖牙印与断糖连通崩落环环相扣，五声古筝与脆糖音效细腻，支持手绘、示范中途接手、多底稿与 1920×1080 红笺贺卡。"
     }
   ]
 }
