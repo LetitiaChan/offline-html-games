@@ -205,14 +205,31 @@ jobs:
           categories = sorted(latest, key=latest.get, reverse=True)
 
           score_map = {}
+          score_detail_map = {}
+          score_scale = None
+          score_updated_at = ""
           scores_path = ROOT / "scores.json"
           if scores_path.exists():
               scores_raw = json.loads(scores_path.read_text(encoding="utf-8"))
+              if isinstance(scores_raw.get("scale"), dict):
+                  score_scale = scores_raw["scale"]
+              if isinstance(scores_raw.get("updatedAt"), str):
+                  score_updated_at = scores_raw["updatedAt"]
               for entry in scores_raw.get("scores", []):
                   fname = entry.get("file")
                   total = entry.get("total")
                   if isinstance(fname, str) and isinstance(total, (int, float)):
                       score_map[fname] = float(total)
+                      score_detail_map[fname] = {
+                          "total": total,
+                          "breakdown": entry.get("breakdown") if isinstance(entry.get("breakdown"), dict) else {},
+                          "note": entry.get("note") if isinstance(entry.get("note"), str) else "",
+                      }
+
+          for g in games:
+              detail = score_detail_map.get(g["file"])
+              if detail:
+                  g["score"] = detail
 
           category_order = {cat: i for i, cat in enumerate(categories)}
           games.sort(key=lambda g: (
@@ -220,8 +237,18 @@ jobs:
               -score_map.get(g["file"], float("-inf")),
           ))
 
+          payload = {
+              "games": games,
+              "categories": categories,
+              "totalMB": round(total_mb, 1),
+          }
+          if score_scale:
+              payload["scoreScale"] = score_scale
+          if score_updated_at:
+              payload["scoreUpdatedAt"] = score_updated_at
+
           data_json = json.dumps(
-              {"games": games, "categories": categories, "totalMB": round(total_mb, 1)},
+              payload,
               ensure_ascii=False,
           ).replace("</", "<\\/")
 
@@ -562,6 +589,16 @@ jobs:
                 flex: 1;
                 padding: 16px 18px 15px;
               }
+              .card-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 10px;
+              }
+              .card-title-wrap {
+                min-width: 0;
+                flex: 1;
+              }
               .card-title {
                 margin: 0;
                 font-size: 18px;
@@ -574,6 +611,76 @@ jobs:
                 font-size: 12px;
                 color: var(--text-dim);
                 letter-spacing: 0.02em;
+              }
+              .score-btn {
+                position: relative;
+                z-index: 2;
+                flex-shrink: 0;
+                appearance: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 4px 9px 4px 8px;
+                border-radius: 10px;
+                border: 1px solid var(--score-border, rgba(148, 163, 184, 0.28));
+                background: var(--score-bg, rgba(148, 163, 184, 0.1));
+                color: var(--score-fg, #e2e8f0);
+                font-size: 12.5px;
+                font-weight: 650;
+                line-height: 1.2;
+                font-variant-numeric: tabular-nums;
+                cursor: pointer;
+                transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+              }
+              .score-btn:hover {
+                transform: translateY(-1px);
+                border-color: var(--score-border-hover, rgba(191, 219, 254, 0.6));
+                background: var(--score-bg-hover, rgba(148, 163, 184, 0.2));
+                box-shadow: 0 6px 18px -8px var(--score-glow, rgba(140, 180, 255, 0.45));
+              }
+              .score-btn:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 2px;
+              }
+              .score-btn .score-star {
+                width: 12px;
+                height: 12px;
+                flex-shrink: 0;
+                opacity: 0.92;
+              }
+              .score-btn .score-chevron {
+                width: 11px;
+                height: 11px;
+                opacity: 0.62;
+                transition: transform .18s ease, opacity .18s ease;
+              }
+              .score-btn:hover .score-chevron {
+                transform: translateX(2px);
+                opacity: 1;
+              }
+              .score-tier-gold {
+                --score-fg: #fde68a;
+                --score-bg: rgba(251, 191, 36, 0.12);
+                --score-bg-hover: rgba(251, 191, 36, 0.22);
+                --score-border: rgba(251, 191, 36, 0.34);
+                --score-border-hover: rgba(253, 224, 71, 0.68);
+                --score-glow: rgba(251, 191, 36, 0.55);
+              }
+              .score-tier-high {
+                --score-fg: #93c5fd;
+                --score-bg: rgba(96, 165, 250, 0.12);
+                --score-bg-hover: rgba(96, 165, 250, 0.22);
+                --score-border: rgba(147, 197, 253, 0.3);
+                --score-border-hover: rgba(191, 219, 254, 0.62);
+                --score-glow: rgba(96, 165, 250, 0.5);
+              }
+              .score-tier-mid {
+                --score-fg: #cbd5e1;
+                --score-bg: rgba(148, 163, 184, 0.1);
+                --score-bg-hover: rgba(148, 163, 184, 0.2);
+                --score-border: rgba(148, 163, 184, 0.26);
+                --score-border-hover: rgba(203, 213, 225, 0.5);
+                --score-glow: rgba(148, 163, 184, 0.35);
               }
               .card-desc {
                 margin: 10px 0 12px;
@@ -814,6 +921,130 @@ jobs:
                 font-weight: 600;
                 margin-right: 4px;
               }
+              .meta-pill-btn {
+                appearance: none;
+                cursor: pointer;
+                font-family: inherit;
+                transition: border-color .18s ease, background .18s ease, color .18s ease;
+              }
+              .meta-pill-btn:hover {
+                border-color: var(--border-hover);
+                background: rgba(51, 65, 85, 0.82);
+                color: #fff;
+              }
+              /* ── Score Modal ── */
+              .score-summary {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                padding: 16px 18px;
+                margin-bottom: 18px;
+                border-radius: 14px;
+                background:
+                  radial-gradient(24rem 12rem at 0% 50%, var(--score-bg, rgba(96, 165, 250, 0.14)), transparent 70%),
+                  rgba(7, 11, 20, 0.72);
+                border: 1px solid var(--score-border, rgba(148, 163, 184, 0.22));
+              }
+              .score-hero {
+                display: flex;
+                align-items: baseline;
+                gap: 6px;
+              }
+              .score-total {
+                font-size: 40px;
+                font-weight: 750;
+                line-height: 1;
+                letter-spacing: -0.03em;
+                color: var(--score-fg, #e2e8f0);
+                font-variant-numeric: tabular-nums;
+              }
+              .score-max {
+                font-size: 14px;
+                color: var(--text-dim);
+                font-variant-numeric: tabular-nums;
+              }
+              .score-summary-side {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 6px;
+                min-width: 0;
+              }
+              .score-summary-pills {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 6px;
+              }
+              .score-updated {
+                font-size: 11.5px;
+                color: var(--text-dim);
+              }
+              .score-dims {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-bottom: 18px;
+              }
+              .score-dim-row {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+              }
+              .score-dim-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                gap: 10px;
+                font-size: 13px;
+              }
+              .score-dim-label {
+                color: #e2e8f0;
+                font-weight: 500;
+              }
+              .score-dim-val {
+                color: #f8fafc;
+                font-weight: 650;
+                font-variant-numeric: tabular-nums;
+              }
+              .score-dim-val span {
+                color: var(--text-dim);
+                font-weight: 500;
+              }
+              .score-bar {
+                height: 7px;
+                border-radius: 999px;
+                background: rgba(148, 163, 184, 0.14);
+                overflow: hidden;
+              }
+              .score-bar-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #60a5fa, #a78bfa);
+                transition: width .35s cubic-bezier(0.22, 1, 0.36, 1);
+              }
+              .score-bar-fill.is-top {
+                background: linear-gradient(90deg, #f59e0b, #fde68a);
+              }
+              .score-note-box {
+                margin: 0;
+                padding: 14px 16px;
+                border-radius: 12px;
+                background: rgba(7, 11, 20, 0.8);
+                border: 1px solid rgba(148, 163, 184, 0.18);
+                border-left: 3px solid var(--score-fg, var(--accent));
+                color: #dbe6f5;
+                font-size: 13.5px;
+                line-height: 1.75;
+                white-space: pre-wrap;
+                word-break: break-word;
+              }
+              @media (max-width: 640px) {
+                .score-summary-side { align-items: flex-start; }
+                .score-summary-pills { justify-content: flex-start; }
+              }
               .prompt-label {
                 font-size: 12px;
                 letter-spacing: 0.08em;
@@ -901,7 +1132,7 @@ jobs:
                 <div>
                   <div class="brand-eyebrow"><span class="dot"></span>Single-File Interactive Collection</div>
                   <h1>Offline HTML Games</h1>
-                  <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行，并附每部作品的创作 Agent、模型、Effort 与原始 Prompt。</p>
+                  <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行，并附每部作品的评分评语、创作 Agent、模型、Effort 与原始 Prompt。</p>
                 </div>
                 <div class="hero-side">
                   <div class="stats" id="stats"></div>
@@ -950,9 +1181,50 @@ jobs:
               </div>
             </div>
 
+            <div class="modal-backdrop" id="scoreModal" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle" aria-hidden="true">
+              <div class="modal">
+                <div class="modal-head">
+                  <div>
+                    <h3 class="modal-title" id="scoreModalTitle"></h3>
+                    <div class="modal-sub" id="scoreModalSub"></div>
+                  </div>
+                  <button class="modal-close" id="scoreModalClose" type="button" aria-label="关闭">×</button>
+                </div>
+                <div class="modal-body">
+                  <div class="score-summary" id="scoreSummary">
+                    <div class="score-hero">
+                      <span class="score-total" id="scoreModalTotal"></span>
+                      <span class="score-max" id="scoreModalMax"></span>
+                    </div>
+                    <div class="score-summary-side">
+                      <div class="score-summary-pills" id="scoreModalPills"></div>
+                      <div class="score-updated" id="scoreModalUpdated"></div>
+                    </div>
+                  </div>
+                  <div class="prompt-label">详细维度评分</div>
+                  <div class="score-dims" id="scoreModalDims"></div>
+                  <div class="prompt-label">评语</div>
+                  <p class="score-note-box" id="scoreModalNote"></p>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn-copy" id="scoreModalPromptBtn" type="button">查看 Prompt</button>
+                  <a class="btn-play-modal" id="scoreModalPlay" href="#">立即游玩 →</a>
+                </div>
+              </div>
+            </div>
+
             <script id="gallery-data" type="application/json">__GALLERY_DATA__</script>
             <script>
               const DATA = JSON.parse(document.getElementById("gallery-data").textContent);
+              const CAT_RANK = new Map((DATA.categories || []).map((c, i) => [c, i]));
+              DATA.games.sort((a, b) => {
+                const ca = CAT_RANK.has(a.category) ? CAT_RANK.get(a.category) : 9999;
+                const cb = CAT_RANK.has(b.category) ? CAT_RANK.get(b.category) : 9999;
+                if (ca !== cb) return ca - cb;
+                const sa = a.score && typeof a.score.total === "number" ? a.score.total : -Infinity;
+                const sb = b.score && typeof b.score.total === "number" ? b.score.total : -Infinity;
+                return sb - sa;
+              });
               const THEMES = {
                 "解谜": { glow: "linear-gradient(135deg, #1d4ed8, #4338ca)", fg: "#bfdbfe" },
                 "太空": { glow: "linear-gradient(135deg, #7e22ce, #c2410c)", fg: "#e9d5ff" },
@@ -971,6 +1243,8 @@ jobs:
               let activeCategory = "全部";
               let query = "";
               let activePromptText = "";
+              let activePromptGame = null;
+              let activeScoreGame = null;
 
               const statsEl = document.getElementById("stats");
               const tabsEl = document.getElementById("tabs");
@@ -986,6 +1260,27 @@ jobs:
               const modalCopy = document.getElementById("modalCopy");
               const modalPlay = document.getElementById("modalPlay");
               const modalClose = document.getElementById("modalClose");
+
+              const scoreBackdrop = document.getElementById("scoreModal");
+              const scoreModalTitle = document.getElementById("scoreModalTitle");
+              const scoreModalSub = document.getElementById("scoreModalSub");
+              const scoreSummary = document.getElementById("scoreSummary");
+              const scoreModalTotal = document.getElementById("scoreModalTotal");
+              const scoreModalMax = document.getElementById("scoreModalMax");
+              const scoreModalPills = document.getElementById("scoreModalPills");
+              const scoreModalUpdated = document.getElementById("scoreModalUpdated");
+              const scoreModalDims = document.getElementById("scoreModalDims");
+              const scoreModalNote = document.getElementById("scoreModalNote");
+              const scoreModalPromptBtn = document.getElementById("scoreModalPromptBtn");
+              const scoreModalPlay = document.getElementById("scoreModalPlay");
+              const scoreModalClose = document.getElementById("scoreModalClose");
+
+              function getScoreTier(total, max) {
+                const ratio = max > 0 ? total / max : 0;
+                if (ratio >= 0.92) return "score-tier-gold";
+                if (ratio >= 0.86) return "score-tier-high";
+                return "score-tier-mid";
+              }
 
               function esc(s) {
                 return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -1018,16 +1313,26 @@ jobs:
               }
 
               function openPromptModal(game) {
+                closeScoreModal();
+                activePromptGame = game;
                 activePromptText = game.prompt || "暂无记录";
                 modalTitle.textContent = game.title;
                 modalSub.textContent = game.subtitle || game.file;
+                const scaleMax = (DATA.scoreScale && DATA.scoreScale.max) || 100;
                 const pills = [];
+                if (game.score && typeof game.score.total === "number") {
+                  pills.push(`<button class="meta-pill meta-pill-btn" type="button" id="modalOpenScore" title="查看详细维度评分与评语"><strong>评分</strong>${esc(game.score.total)} / ${esc(scaleMax)}</button>`);
+                }
                 if (game.agent) pills.push(`<span class="meta-pill"><strong>Agent</strong>${esc(game.agent)}</span>`);
                 if (game.model) pills.push(`<span class="meta-pill"><strong>Model</strong>${esc(game.model)}</span>`);
                 if (game.effort) pills.push(`<span class="meta-pill"><strong>Effort</strong>${esc(game.effort)}</span>`);
                 pills.push(`<span class="meta-pill"><strong>分类</strong>${esc(game.category)}</span>`);
                 pills.push(`<span class="meta-pill"><strong>体积</strong>${esc(game.sizeText)}</span>`);
                 modalMeta.innerHTML = pills.join("");
+                const openScoreBtn = document.getElementById("modalOpenScore");
+                if (openScoreBtn) {
+                  openScoreBtn.addEventListener("click", () => openScoreModal(game));
+                }
                 modalPrompt.textContent = activePromptText;
                 modalPlay.href = game.href;
                 modalCopy.textContent = "复制 Prompt";
@@ -1041,9 +1346,88 @@ jobs:
                 modalBackdrop.setAttribute("aria-hidden", "true");
               }
 
+              function openScoreModal(game) {
+                if (!game.score) return;
+                closePromptModal();
+                activeScoreGame = game;
+                const sc = game.score;
+                const scale = DATA.scoreScale || {};
+                const scaleMax = Number(scale.max) || 100;
+                const dims = scale.dimensions || {};
+                const tier = getScoreTier(sc.total, scaleMax);
+
+                scoreModalTitle.textContent = game.title;
+                scoreModalSub.textContent = game.subtitle || game.file;
+                scoreSummary.className = `score-summary ${tier}`;
+                scoreModalTotal.textContent = sc.total;
+                scoreModalMax.textContent = `/ ${scaleMax}`;
+
+                const pills = [];
+                pills.push(`<span class="meta-pill"><strong>分类</strong>${esc(game.category)}</span>`);
+                if (game.agent) pills.push(`<span class="meta-pill"><strong>Agent</strong>${esc(game.agent)}</span>`);
+                if (game.model) pills.push(`<span class="meta-pill"><strong>Model</strong>${esc(game.model)}</span>`);
+                scoreModalPills.innerHTML = pills.join("");
+                scoreModalUpdated.textContent = DATA.scoreUpdatedAt ? `评分更新于 ${DATA.scoreUpdatedAt}` : "";
+                scoreModalUpdated.style.display = DATA.scoreUpdatedAt ? "" : "none";
+
+                const breakdown = sc.breakdown || {};
+                const dimEntries = [];
+                const seenKeys = new Set();
+                for (const [k, def] of Object.entries(dims)) {
+                  if (Object.prototype.hasOwnProperty.call(breakdown, k)) {
+                    dimEntries.push({
+                      label: (def && def.label) || k,
+                      val: Number(breakdown[k]) || 0,
+                      max: Number(def && def.max) || 0,
+                    });
+                    seenKeys.add(k);
+                  }
+                }
+                for (const [k, v] of Object.entries(breakdown)) {
+                  if (!seenKeys.has(k)) {
+                    dimEntries.push({ label: k, val: Number(v) || 0, max: 0 });
+                  }
+                }
+
+                scoreModalDims.innerHTML = dimEntries.map(d => {
+                  const pct = d.max > 0 ? Math.max(0, Math.min(100, (d.val / d.max) * 100)) : 0;
+                  const isTop = d.max > 0 && pct >= 92;
+                  return `
+                    <div class="score-dim-row">
+                      <div class="score-dim-head">
+                        <span class="score-dim-label">${esc(d.label)}</span>
+                        <span class="score-dim-val">${esc(d.val)}${d.max > 0 ? ` <span>/ ${esc(d.max)}</span>` : ""}</span>
+                      </div>
+                      ${d.max > 0 ? `<div class="score-bar"><div class="score-bar-fill ${isTop ? "is-top" : ""}" style="width:${pct.toFixed(1)}%"></div></div>` : ""}
+                    </div>
+                  `;
+                }).join("");
+
+                scoreModalNote.className = `score-note-box ${tier}`;
+                scoreModalNote.textContent = sc.note || "暂无评语";
+                scoreModalPromptBtn.style.visibility = game.prompt ? "visible" : "hidden";
+                scoreModalPlay.href = game.href;
+
+                scoreBackdrop.classList.add("open");
+                scoreBackdrop.setAttribute("aria-hidden", "false");
+                scoreModalClose.focus();
+              }
+
+              function closeScoreModal() {
+                scoreBackdrop.classList.remove("open");
+                scoreBackdrop.setAttribute("aria-hidden", "true");
+              }
+
               modalClose.addEventListener("click", closePromptModal);
               modalBackdrop.addEventListener("click", e => {
                 if (e.target === modalBackdrop) closePromptModal();
+              });
+              scoreModalClose.addEventListener("click", closeScoreModal);
+              scoreBackdrop.addEventListener("click", e => {
+                if (e.target === scoreBackdrop) closeScoreModal();
+              });
+              scoreModalPromptBtn.addEventListener("click", () => {
+                if (activeScoreGame && activeScoreGame.prompt) openPromptModal(activeScoreGame);
               });
               modalCopy.addEventListener("click", async () => {
                 try {
@@ -1088,6 +1472,14 @@ jobs:
                     Prompt
                   </button>
                 ` : "";
+                const scaleMax = (DATA.scoreScale && DATA.scoreScale.max) || 100;
+                const scoreBtn = (g.score && typeof g.score.total === "number") ? `
+                  <button class="score-btn ${getScoreTier(g.score.total, scaleMax)}" type="button" data-score-idx="${idx}" title="查看详细维度评分与评语" aria-label="查看 ${esc(g.title)} 详细评分：${esc(g.score.total)} 分">
+                    <svg class="score-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg>
+                    <span>${esc(g.score.total)}</span>
+                    <svg class="score-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                ` : "";
                 return `
                   <article class="card" style="--card-glow:${t.glow};--badge-fg:${t.fg}">
                     <div class="card-media">
@@ -1098,8 +1490,13 @@ jobs:
                       </div>
                     </div>
                     <div class="card-body">
-                      <h3 class="card-title">${esc(g.title)}</h3>
-                      ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
+                      <div class="card-head">
+                        <div class="card-title-wrap">
+                          <h3 class="card-title">${esc(g.title)}</h3>
+                          ${g.subtitle ? `<div class="card-sub">${esc(g.subtitle)}</div>` : ""}
+                        </div>
+                        ${scoreBtn}
+                      </div>
                       <p class="card-desc">${esc(g.desc)}</p>
                       ${meta}
                       <div class="card-foot">
@@ -1169,6 +1566,14 @@ jobs:
                     if (game) openPromptModal(game);
                   });
                 });
+                contentEl.querySelectorAll(".score-btn").forEach(btn => {
+                  btn.addEventListener("click", e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const game = DATA.games[Number(btn.dataset.scoreIdx)];
+                    if (game) openScoreModal(game);
+                  });
+                });
               }
 
               searchEl.addEventListener("input", () => {
@@ -1184,13 +1589,16 @@ jobs:
                 renderGrid();
               });
               document.addEventListener("keydown", e => {
+                const anyModalOpen = modalBackdrop.classList.contains("open") || scoreBackdrop.classList.contains("open");
                 if (e.key === "Escape") {
-                  if (modalBackdrop.classList.contains("open")) {
+                  if (scoreBackdrop.classList.contains("open")) {
+                    closeScoreModal();
+                  } else if (modalBackdrop.classList.contains("open")) {
                     closePromptModal();
                   } else if (document.activeElement === searchEl) {
                     searchEl.blur();
                   }
-                } else if (e.key === "/" && document.activeElement !== searchEl && !modalBackdrop.classList.contains("open")) {
+                } else if (e.key === "/" && document.activeElement !== searchEl && !anyModalOpen) {
                   e.preventDefault();
                   searchEl.focus();
                 }
