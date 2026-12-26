@@ -96,12 +96,23 @@ jobs:
           def split_agent_model(text: str):
               raw = text.strip().strip("`")
               if not raw:
-                  return "", ""
-              for sep in [" / ", " · ", " + "]:
-                  if sep in raw:
-                      a, b = raw.split(sep, 1)
-                      return a.strip(), b.strip()
-              return raw, ""
+                  return "", "", ""
+              parts = [p.strip() for p in re.split(r"\s*[·+]\s*|\s+/\s+", raw) if p.strip()]
+              if len(parts) >= 3:
+                  agent, model = parts[0], parts[1]
+                  effort = " / ".join(parts[2:])
+              elif len(parts) == 2:
+                  agent, model, effort = parts[0], parts[1], ""
+              else:
+                  agent, model, effort = raw, "", ""
+              m = re.match(r"^(.*?)\s*\(([^()]+)\)\s*$", model)
+              if m and m.group(2).strip().lower() in ("low", "medium", "high", "extra high", "xhigh", "max"):
+                  model = m.group(1).strip()
+                  if not effort:
+                      effort = m.group(2).strip()
+              if agent.lower() == "tclaude":
+                  agent = "Claude Code"
+              return agent, model, effort
 
           def split_table_cells(line: str):
               parts = re.split(r"(?<!\\)\|", line.strip().strip("|"))
@@ -140,7 +151,7 @@ jobs:
                   main_title, sub_title = split_title(cells[0])
                   agent_raw = cells[3] if len(cells) >= 4 else ""
                   prompt_raw = cells[4].strip().strip("`") if len(cells) >= 5 else ""
-                  agent, model = split_agent_model(agent_raw)
+                  agent, model, effort = split_agent_model(agent_raw)
                   games.append({
                       "title": main_title,
                       "subtitle": sub_title,
@@ -151,6 +162,7 @@ jobs:
                       "desc": cells[2],
                       "agent": agent,
                       "model": model,
+                      "effort": effort,
                       "prompt": prompt_raw,
                       "size": p.stat().st_size,
                       "sizeText": format_size(p.stat().st_size),
@@ -171,6 +183,7 @@ jobs:
                   "desc": raw_desc or "离线单文件 HTML 作品，无需安装或后端服务，点开即可在浏览器中直接体验。",
                   "agent": "",
                   "model": "",
+                  "effort": "",
                   "prompt": "",
                   "size": p.stat().st_size,
                   "sizeText": format_size(p.stat().st_size),
@@ -602,6 +615,16 @@ jobs:
                 text-overflow: ellipsis;
                 white-space: nowrap;
               }
+              .ai-effort {
+                padding: 1px 5px;
+                border-radius: 4px;
+                background: rgba(148, 163, 184, 0.16);
+                color: #e2e8f0;
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+                white-space: nowrap;
+              }
               .card-foot {
                 display: flex;
                 justify-content: space-between;
@@ -877,7 +900,7 @@ jobs:
                 <div>
                   <div class="brand-eyebrow"><span class="dot"></span>Single-File Interactive Collection</div>
                   <h1>Offline HTML Games</h1>
-                  <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行，并附每部作品的创作 Agent、模型与原始 Prompt。</p>
+                  <p class="lead">每一部作品都是零外部依赖的单个 HTML 文件。点击任意卡片即可在浏览器中直接游玩，也可以下载后离线双击运行，并附每部作品的创作 Agent、模型、Effort 与原始 Prompt。</p>
                 </div>
                 <div class="hero-side">
                   <div class="stats" id="stats"></div>
@@ -934,13 +957,13 @@ jobs:
                 "太空": { glow: "linear-gradient(135deg, #7e22ce, #c2410c)", fg: "#e9d5ff" },
                 "空间实验": { glow: "linear-gradient(135deg, #0369a1, #6d28d9)", fg: "#bae6fd" },
                 "音乐盒": { glow: "linear-gradient(135deg, #92400e, #881337)", fg: "#fde68a" },
-                "圣诞贺卡": { glow: "linear-gradient(135deg, #047857, #b45309)", fg: "#fde68a" }
+                "圣诞贺卡": { glow: "linear-gradient(135deg, #047857, #b45309)", fg: "#fde68a" },
+                "新年贺卡": { glow: "linear-gradient(135deg, #991b1b, #b45309)", fg: "#fde68a" }
               };
               const AGENT_COLORS = {
-                "TClaude": "#f59e0b",
+                "Claude Code": "#fb923c",
                 "Codex": "#34d399",
-                "Antigravity": "#a78bfa",
-                "Claude Code": "#fb923c"
+                "Antigravity": "#a78bfa"
               };
               const DEFAULT_THEME = { glow: "linear-gradient(135deg, #0f766e, #1d4ed8)", fg: "#99f6e4" };
 
@@ -1000,6 +1023,7 @@ jobs:
                 const pills = [];
                 if (game.agent) pills.push(`<span class="meta-pill"><strong>Agent</strong>${esc(game.agent)}</span>`);
                 if (game.model) pills.push(`<span class="meta-pill"><strong>Model</strong>${esc(game.model)}</span>`);
+                if (game.effort) pills.push(`<span class="meta-pill"><strong>Effort</strong>${esc(game.effort)}</span>`);
                 pills.push(`<span class="meta-pill"><strong>分类</strong>${esc(game.category)}</span>`);
                 pills.push(`<span class="meta-pill"><strong>体积</strong>${esc(game.sizeText)}</span>`);
                 modalMeta.innerHTML = pills.join("");
@@ -1046,12 +1070,14 @@ jobs:
                 const media = g.thumb
                   ? `<img src="${esc(g.thumb)}" alt="${esc(g.title)} 预览截图" loading="lazy" decoding="async" />`
                   : `<div class="card-fallback">${esc(g.title)}</div>`;
-                const meta = (g.agent || g.model) ? `
+                const meta = (g.agent || g.model || g.effort) ? `
                   <div class="card-meta">
-                    <span class="ai-chip" style="--agent-color:${agentColor}" title="${esc([g.agent, g.model].filter(Boolean).join(" / "))}">
+                    <span class="ai-chip" style="--agent-color:${agentColor}" title="${esc([g.agent, g.model, g.effort].filter(Boolean).join(" / "))}">
                       ${g.agent ? `<span class="ai-agent">${esc(g.agent)}</span>` : ""}
-                      ${g.agent && g.model ? `<span class="ai-dot">·</span>` : ""}
+                      ${g.agent && (g.model || g.effort) ? `<span class="ai-dot">·</span>` : ""}
                       ${g.model ? `<span class="ai-model">${esc(g.model)}</span>` : ""}
+                      ${g.model && g.effort ? `<span class="ai-dot">·</span>` : ""}
+                      ${g.effort ? `<span class="ai-effort">${esc(g.effort)}</span>` : ""}
                     </span>
                   </div>
                 ` : "";
@@ -1094,7 +1120,7 @@ jobs:
                 const filtered = DATA.games.filter(g => {
                   if (activeCategory !== "全部" && g.category !== activeCategory) return false;
                   if (!q) return true;
-                  return [g.title, g.subtitle, g.desc, g.file, g.category, g.agent, g.model, g.prompt].join(" ").toLowerCase().includes(q);
+                  return [g.title, g.subtitle, g.desc, g.file, g.category, g.agent, g.model, g.effort, g.prompt].join(" ").toLowerCase().includes(q);
                 });
 
                 if (!filtered.length) {
