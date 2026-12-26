@@ -7337,12 +7337,38 @@ void main() {
     return out;
   }
 
+  /** 布料：深色衣服在雪夜里靠一圈轮廓光立住剪影。 */
+  function clothMaterial(rim, rough) {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `
+        float nv = clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+        outgoingLight += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse*.6)*pow(1. - nv, 2.6)*${rim.toFixed(2)};
+        #include <opaque_fragment>`);
+    };
+    return m;
+  }
+
+  /** 布褶：沿法线推出顺着垂向的褶，褶谷压暗。fy 越小褶越长。 */
+  function drape(geo, k, amp, fy, c) {
+    const p = geo.attributes.position, n = geo.attributes.normal, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const f = IB.fbm3(x * 11 + k, y * fy, z * 11, 3) - 0.5;
+      p.setXYZ(i, x + n.getX(i) * f * amp, y, z + n.getZ(i) * f * amp);
+      const s = IB.clamp(0.78 + f * 1.5, 0.45, 1.15);
+      col.set([c[0] * s, c[1] * s, c[2] * s], i * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return IB.smoothNormals(geo);
+  }
+
   IB.Smith = class {
     constructor() {
       const g = (this.group = new THREE.Group());
-      const W = woolMaterial();
-      const HIDE = [0.60, 0.515, 0.40];
-      const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+      const COAT = [0.034, 0.035, 0.044];
+      const coat = clothMaterial(0.9, 0.86);
+      const cloth = clothMaterial(0.55, 0.8);
       const mesh = (geo, mat) => {
         const m = new THREE.Mesh(geo, mat);
         m.castShadow = true;
@@ -7350,15 +7376,48 @@ void main() {
         return m;
       };
 
-      // 反穿的羊皮袄：上身、下摆、两只袖子
-      this.torso = mesh(wool(loft([[-0.1, 0.165, 0.205], [0.02, 0.165, 0.2], [0.16, 0.178, 0.222], [0.3, 0.182, 0.245], [0.4, 0.158, 0.235], [0.47, 0.12, 0.17], [0.53, 0.10, 0.11], [0.57, 0.105, 0.112], [0.60, 0.07, 0.075]], 84, 7), 0.047, 0.024, 3, HIDE), W);
-      this.skirt = mesh(wool(loft([[0.06, 0.16, 0.2], [-0.06, 0.182, 0.222], [-0.2, 0.205, 0.246], [-0.34, 0.225, 0.268], [-0.40, 0.222, 0.265], [-0.405, 0.15, 0.18]], 84, 7), 0.047, 0.024, 8, HIDE), W);
-      const sleeveU = [[-0.03, 0.05, 0.05], [0.02, 0.092, 0.092], [0.14, 0.088, 0.088], [0.31, 0.074, 0.074], [0.335, 0.05, 0.05]];
-      const sleeveL = [[-0.03, 0.05, 0.05], [0.01, 0.074, 0.074], [0.14, 0.068, 0.068], [0.225, 0.074, 0.074], [0.24, 0.045, 0.045]];
-      this.armU = [mesh(wool(limb(sleeveU, 40, 6), 0.045, 0.02, 1, HIDE), W), mesh(wool(limb(sleeveU, 40, 6), 0.045, 0.02, 5, HIDE), W)];
-      this.armL = [mesh(wool(limb(sleeveL, 40, 6), 0.045, 0.018, 2, HIDE), W), mesh(wool(limb(sleeveL, 40, 6), 0.045, 0.018, 6, HIDE), W)];
+      // 黑色长褂：上身（门襟一排铜扣）、前开衩的过膝下摆、两只袖子
+      const body = drape(loft([[-0.1, 0.152, 0.188], [0.02, 0.152, 0.186], [0.16, 0.162, 0.205], [0.3, 0.168, 0.226], [0.4, 0.148, 0.218], [0.47, 0.11, 0.158], [0.53, 0.082, 0.088], [0.57, 0.086, 0.09], [0.60, 0.06, 0.064]], 64, 5), 3, 0.014, 6, COAT);
+      {
+        const p = body.attributes.position, c = body.attributes.color;
+        for (let i = 0; i < p.count; i++) {
+          const a = Math.atan2(p.getZ(i), p.getX(i)), y = p.getY(i);
+          const seam = Math.exp(-Math.pow((a - 0.13) / 0.025, 2)) * (1 - IB.smooth(0.42, 0.5, y));
+          c.setXYZ(i, c.getX(i) * (1 - seam * 0.6), c.getY(i) * (1 - seam * 0.6), c.getZ(i) * (1 - seam * 0.6));
+        }
+      }
+      const buttons = [[0.07, 0.156], [0.17, 0.165], [0.27, 0.17], [0.36, 0.161]].map(([y, r]) => {
+        const b = new THREE.SphereGeometry(0.011, 8, 6);
+        b.scale(0.6, 1, 1);
+        b.translate(r + 0.004, y, -0.004);
+        return IB.tint(b, 0.5, 0.34, 0.13);
+      });
+      this.torso = mesh(IB.merge([body, ...buttons]), coat);
+      const hem = drape(loft([[0.06, 0.148, 0.186], [-0.06, 0.162, 0.202], [-0.2, 0.18, 0.224], [-0.34, 0.2, 0.246], [-0.42, 0.21, 0.256], [-0.428, 0.15, 0.18]], 64, 5), 8, 0.03, 3, COAT);
+      {
+        // 前衩从腰下开起，越往下开得越大，跁步时前腿从这里迈出去
+        const p = hem.attributes.position, idx = hem.index.array, keep = [];
+        for (let i = 0; i < idx.length; i += 3) {
+          let x = 0, y = 0, z = 0;
+          for (let k = 0; k < 3; k++) {
+            x += p.getX(idx[i + k]);
+            y += p.getY(idx[i + k]);
+            z += p.getZ(idx[i + k]);
+          }
+          const a = Math.abs(Math.atan2(z, x)), w = IB.smooth(-0.06, -0.42, y / 3) * 0.42;
+          if (a > w || y / 3 > -0.06) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+        }
+        hem.setIndex(keep);
+      }
+      const coat2 = clothMaterial(0.9, 0.86);
+      coat2.side = THREE.DoubleSide;
+      this.skirt = mesh(hem, coat2);
+      const sleeveU = [[-0.03, 0.05, 0.05], [0.02, 0.082, 0.082], [0.14, 0.078, 0.078], [0.31, 0.066, 0.066], [0.335, 0.046, 0.046]];
+      const sleeveL = [[-0.03, 0.046, 0.046], [0.01, 0.066, 0.066], [0.14, 0.061, 0.061], [0.215, 0.068, 0.068], [0.235, 0.06, 0.06], [0.245, 0.04, 0.04]];
+      this.armU = [0, 1].map((k) => mesh(drape(limb(sleeveU, 22, 5), 1 + k * 4, 0.012, 9, COAT), coat));
+      this.armL = [0, 1].map((k) => mesh(drape(limb(sleeveL, 22, 5), 2 + k * 4, 0.01, 9, COAT), coat));
 
-      const dark = [0.022, 0.024, 0.034], boot = [0.018, 0.014, 0.012], leather = [0.095, 0.052, 0.028];
+      const dark = [0.022, 0.023, 0.03], boot = [0.02, 0.016, 0.014], leather = [0.05, 0.034, 0.026];
       const fold = (geo, k) => {
         const p = geo.attributes.position, n = geo.attributes.normal;
         for (let i = 0; i < p.count; i++) {
@@ -7367,15 +7426,15 @@ void main() {
         }
         return IB.smoothNormals(geo);
       };
-      const thigh = () => IB.tint(fold(limb([[-0.04, 0.06, 0.06], [0.02, 0.1, 0.1], [0.2, 0.092, 0.092], [0.43, 0.075, 0.075], [0.46, 0.05, 0.05]], 20, 5), 2), ...dark);
+      const thigh = () => IB.tint(fold(limb([[-0.04, 0.06, 0.06], [0.02, 0.095, 0.095], [0.2, 0.088, 0.088], [0.43, 0.072, 0.072], [0.46, 0.05, 0.05]], 20, 5), 2), ...dark);
       const shin = () => {
-        // 裹腿：一圈圈缠上去
-        const a = limb([[-0.03, 0.05, 0.05], [0.02, 0.078, 0.078], [0.2, 0.071, 0.071], [0.4, 0.056, 0.056]], 20, 12);
+        // 长筒靴：膝下翻一道靴口，筒身几道压出来的软褶
+        const a = limb([[-0.03, 0.06, 0.06], [0.0, 0.083, 0.083], [0.05, 0.081, 0.081], [0.075, 0.07, 0.07], [0.2, 0.066, 0.066], [0.4, 0.057, 0.057]], 20, 8);
         const p = a.attributes.position, c = new Float32Array(p.count * 3);
         for (let i = 0; i < p.count; i++) {
-          const w = Math.abs(((p.getY(i) * 15 + Math.atan2(p.getZ(i), p.getX(i)) / 6.283 + 9) % 1) - 0.5) * 2;
-          const k = 0.55 + 0.5 * IB.smooth(0.1, 0.5, w);
-          c.set([0.07 * k, 0.066 * k, 0.064 * k], i * 3);
+          const y = p.getY(i), cuff = 1 - IB.smooth(0.05, 0.08, y);
+          const k = (0.85 + 0.3 * IB.fbm3(p.getX(i) * 30, y * 8, p.getZ(i) * 30, 2)) * (1 + cuff * 0.6) * (1 - 0.25 * Math.exp(-Math.pow((y - 0.3) / 0.02, 2)));
+          c.set([boot[0] * k * 1.6, boot[1] * k * 1.6, boot[2] * k * 1.6], i * 3);
         }
         a.setAttribute('color', new THREE.BufferAttribute(c, 3));
         return a;
@@ -7399,51 +7458,60 @@ void main() {
       };
       this.hands = [mesh(glove(), cloth), mesh(glove(), cloth)];
 
-      // 红腰带，带尾会飘
-      const sash = [];
-      const belt = new THREE.TorusGeometry(0.2, 0.02, 14, 90);
+      // 宽牛皮腰带，正前方一枚铜扣
+      const belt = new THREE.TorusGeometry(0.2, 0.018, 12, 90);
       belt.rotateX(Math.PI / 2);
-      belt.scale(0.93, 2.5, 1.12);
-      const bp = belt.attributes.position;
+      belt.scale(0.86, 2.1, 1.04);
+      const bp = belt.attributes.position, bc = new Float32Array(bp.count * 3);
       for (let i = 0; i < bp.count; i++) {
-        const a = Math.atan2(bp.getZ(i), bp.getX(i));
-        const f = Math.sin(bp.getY(i) * 260 + Math.sin(a * 3) * 1.6) * 0.0045 + (IB.fbm3(Math.cos(a) * 6, bp.getY(i) * 40, Math.sin(a) * 6, 3) - 0.5) * 0.012;
+        const a = Math.atan2(bp.getZ(i), bp.getX(i)), y = bp.getY(i);
+        const f = (IB.fbm3(Math.cos(a) * 5, y * 30, Math.sin(a) * 5, 2) - 0.5) * 0.006;
         bp.setX(i, bp.getX(i) + Math.cos(a) * f);
         bp.setZ(i, bp.getZ(i) + Math.sin(a) * f);
+        // 上下两道缝线压暗，中间磨得发亮
+        const edge = Math.exp(-Math.pow((Math.abs(y) - 0.026) / 0.004, 2));
+        const k = (0.9 + 0.25 * IB.fbm3(a * 9, y * 60, 3, 2)) * (1 - edge * 0.45);
+        bc.set([0.2 * k, 0.105 * k, 0.05 * k], i * 3);
       }
+      belt.setAttribute('color', new THREE.BufferAttribute(bc, 3));
       IB.smoothNormals(belt);
-      sash.push(IB.tint(belt, 0.42, 0.018, 0.012));
-      const knot = new THREE.SphereGeometry(0.036, 12, 8);
-      knot.translate(-0.17, 0, 0.12);
-      sash.push(IB.tint(knot, 0.46, 0.02, 0.013));
-      this.belt = mesh(IB.merge(sash), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }));
-      const tailG = new THREE.PlaneGeometry(0.06, 0.4, 2, 12).translate(0, -0.2, 0);
-      this.tailU = { value: 0 };
-      const tailM = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.44, 0.02, 0.013), roughness: 0.55, side: THREE.DoubleSide });
-      tailM.onBeforeCompile = (sh) => {
-        sh.uniforms.uTime = IB.U.uTime;
-        sh.uniforms.uGust = IB.U.uGust;
-        sh.uniforms.uSw = this.tailU;
-        sh.vertexShader = 'uniform float uTime, uGust, uSw;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-          float k = -position.y/.4; transformed.z += (sin(uTime*3.1 - k*5.)*.035*uGust + uSw*.22*k)*k; transformed.x += sin(uTime*2.3 - k*4. + 1.)*.03*k*uGust - uSw*.12*k;`);
-      };
-      this.tails = [0, 1].map((i) => {
-        const m = new THREE.Mesh(tailG, tailM);
-        g.add(m);
-        m.userData.o = new V3(-0.18, -0.02, 0.1 + i * 0.05);
-        m.userData.r = i ? 0.5 : 0.15;
-        return m;
-      });
+      const buckle = new THREE.TorusGeometry(0.03, 0.007, 8, 4);
+      buckle.rotateZ(Math.PI / 4);
+      buckle.rotateY(Math.PI / 2);
+      buckle.scale(1, 1.15, 0.95);
+      buckle.translate(0.193, 0, 0);
+      this.belt = mesh(IB.merge([belt, IB.tint(buckle, 0.62, 0.42, 0.16)]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }));
+      this.swingV = 0;
 
-      // 头：不画脸，围巾裹住下半边，草帽压低
+      // 红披风：领口裹住脖子，搭过肩头垂到小腿
+      this.buildCape();
+      g.add(this.cape);
+
+      // 头：黑头套裹满脸，只露一副护目镜，宽檐帽压低
       const head = (this.head = new THREE.Group());
       const skull = new THREE.SphereGeometry(0.098, 22, 16);
       skull.scale(1.02, 1.16, 0.92);
-      const sc = limb([[-0.09, 0.115, 0.115], [-0.04, 0.128, 0.126], [0.02, 0.122, 0.118], [0.045, 0.1, 0.098]], 26, 5);
-      const hs = IB.merge([IB.tint(skull, 0.055, 0.032, 0.022), IB.tint(fold(sc, 7), 0.05, 0.055, 0.075)]);
+      const sc = limb([[-0.09, 0.1, 0.1], [-0.05, 0.11, 0.108], [0.0, 0.104, 0.1], [0.03, 0.09, 0.088]], 26, 5);
+      const strap = new THREE.TorusGeometry(0.1, 0.008, 6, 40);
+      strap.rotateX(Math.PI / 2);
+      strap.scale(1.03, 1, 0.94);
+      strap.translate(0, 0.012, 0);
+      const hs = IB.merge([IB.tint(fold(skull, 4), 0.03, 0.03, 0.036), IB.tint(fold(sc, 7), 0.028, 0.028, 0.034), IB.tint(strap, 0.012, 0.011, 0.01)]);
       const hm = new THREE.Mesh(hs, cloth);
       hm.castShadow = true;
       head.add(hm);
+      const rimM = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.32, 0.23, 0.12), metalness: 0.85, roughness: 0.35 });
+      // 镜片映着炉火，远看是脸上两点暖光
+      const lensM = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.12, metalness: 0.6, emissive: new THREE.Color(0.55, 0.24, 0.07), emissiveIntensity: 0.55 });
+      for (const s of [1, -1]) {
+        const r = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0075, 8, 20), rimM);
+        r.rotation.y = Math.PI / 2 - s * 0.32;
+        r.position.set(0.1, 0.016, 0.037 * s);
+        const l = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.32), lensM);
+        l.rotation.set(0, -s * 0.32, -Math.PI / 2);
+        l.position.set(0.086, 0.016, 0.033 * s);
+        head.add(r, l);
+      }
       head.add(this.buildHat());
       g.add(head);
 
@@ -7466,8 +7534,8 @@ void main() {
 
     buildHat() {
       const rows = [], seg = 72;
-      // 尖顶宽檐，檐口微微上翻
-      const prof = [[0.005, 0.158], [0.03, 0.15], [0.07, 0.115], [0.105, 0.066], [0.118, 0.035], [0.135, 0.022], [0.2, 0.004], [0.27, -0.012], [0.315, -0.006], [0.32, -0.014], [0.27, -0.022], [0.135, 0.006], [0.1, 0.03]];
+      // 圆顶宽檐，檐口往下微垂
+      const prof = [[0.005, 0.178], [0.04, 0.174], [0.075, 0.16], [0.1, 0.135], [0.113, 0.1], [0.118, 0.065], [0.122, 0.04], [0.135, 0.028], [0.2, 0.016], [0.27, 0.0], [0.31, -0.016], [0.316, -0.026], [0.27, -0.01], [0.135, 0.016], [0.11, 0.03]];
       const P = [], UV = [], I = [];
       const R = IB.rng(4), wob = Array.from({ length: seg + 1 }, (_, i) => Math.sin((i / seg) * 6.283 * 2 + 1) * 0.012 + Math.sin((i / seg) * 6.283 * 3) * 0.007);
       prof.forEach((q, j) => {
@@ -7497,9 +7565,10 @@ void main() {
             float ring = vU.y*62. + vU.x; float rf = fract(ring);
             float br = abs(sin(vU.x*6.283*(14. + floor(ring)*2.) + mod(floor(ring), 2.)*1.57));
             float w = smoothstep(.0, .22, rf)*smoothstep(1., .78, rf)*(.55 + .45*br);
-            vec3 st = mix(vec3(.26,.160,.062), vec3(.66,.465,.205), w)*(.78 + .44*vn3(vO*vec3(40., 90., 40.)));
-            float bandk = smoothstep(.108, .112, vU.y)*smoothstep(.140, .134, vU.y)*step(.0, vO.y - .018);
-            st = mix(st, vec3(.33,.016,.010), bandk);
+            // 炉边烟熏过的旧草帽：底色深褐，辫子顶上还留一点草色
+            vec3 st = mix(vec3(.075,.05,.03), vec3(.30,.205,.105), w)*(.78 + .44*vn3(vO*vec3(40., 90., 40.)));
+            float bandk = smoothstep(.108, .113, vU.y)*smoothstep(.134, .128, vU.y)*smoothstep(.026, .032, vO.y)*smoothstep(.07, .064, vO.y);
+            st = mix(st, vec3(.035,.022,.016), bandk);
             float sn = smoothstep(.86, 1.12, vWN.y*.72 + vn3(vO*vec3(11., 11., 11.))*.55)*step(-.02, vO.y)*.6;
             diffuseColor.rgb = mix(st, vec3(.72,.78,.88), sn);`);
       };
@@ -7508,6 +7577,92 @@ void main() {
       h.rotation.z = -0.1;
       h.castShadow = true;
       return h;
+    }
+
+    buildCape() {
+      const NU = 34, NV = 22, n = (NU + 1) * (NV + 1);
+      const g = new THREE.BufferGeometry(), I = [], uv = new Float32Array(n * 2);
+      for (let j = 0; j <= NV; j++)
+        for (let i = 0; i <= NU; i++) {
+          uv.set([i / NU, j / NV], (j * (NU + 1) + i) * 2);
+          if (i < NU && j < NV) {
+            const q = j * (NU + 1) + i;
+            I.push(q, q + NU + 1, q + 1, q + 1, q + NU + 1, q + NU + 2);
+          }
+        }
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.setIndex(I);
+      // 外面正红，里子暗红；粗布纹理和下摆沾的灰
+      const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, side: THREE.DoubleSide });
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n varying vec2 vCu;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vCu = uv;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n varying vec2 vCu; ${IB.glsl.noise}`)
+          .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+            float wv = .9 + .1*sin(vCu.x*900.)*sin(vCu.y*700.) + .16*(vn3(vec3(vCu*vec2(14., 30.), 1.)) - .5);
+            vec3 cc = gl_FrontFacing ? vec3(.46, .022, .018) : vec3(.2, .01, .009);
+            cc *= 1. - .35*smoothstep(.82, 1., vCu.y);
+            cc *= 1. - .22*(.5 - .5*sin((vCu.x*2. - 1.)*1.65*6.5 + .7))*smoothstep(.16, .5, vCu.y);
+            diffuseColor.rgb = cc*wv;`)
+          .replace('#include <opaque_fragment>', `
+            float nv = clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+            outgoingLight += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse*.5)*pow(1. - nv, 2.4)*.8;
+            #include <opaque_fragment>`);
+      };
+      const c = (this.cape = new THREE.Mesh(g, m));
+      c.castShadow = true;
+      c.frustumCulled = false;
+      this.capeN = [NU, NV];
+    }
+
+    /** 披风跟着身子：领口到肩头钩在身上，以下绕肩线垂下。前倾时荡离后背，拧身时甩开滞后，起风时下摆起伏。 */
+    updateCape(now, lean) {
+      const [NU, NV] = this.capeN, attr = this.cape.geometry.attributes.position, A = attr.array;
+      const gust = IB.U.uGust.value, sw = this.swingV;
+      const phi = IB.clamp(lean, 0, 0.6) * 0.95 + 0.05;
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      const psi = IB.clamp(-sw * 0.2, -0.6, 0.6), fl = Math.min(0.12, Math.abs(sw) * 0.05);
+      const TS = 0.16, SX = 0.2, SZ = 0.29, SY = 0.43;
+      let o = 0;
+      for (let j = 0; j <= NV; j++) {
+        const t = j / NV;
+        let rx, rz, y, k = 0;
+        if (t <= TS) {
+          const s = t / TS, e = s * s * (3 - 2 * s);
+          rx = 0.108 + (SX - 0.108) * e;
+          rz = 0.118 + (SZ - 0.118) * Math.sqrt(e);
+          y = 0.6 - (0.6 - SY) * Math.pow(s, 0.8);
+        } else {
+          k = (t - TS) / (1 - TS);
+          rx = SX + 0.07 * k;
+          rz = SZ + 0.08 * k;
+          y = SY - 1.02 * k;
+        }
+        const span = 2.55 - 0.9 * IB.smooth(0, TS * 1.2, t);
+        const cy = Math.cos(psi * k), sy = Math.sin(psi * k);
+        for (let i = 0; i <= NU; i++) {
+          const a = ((i / NU) * 2 - 1) * span, ca = Math.cos(a), sa = Math.sin(a);
+          let x = -ca * rx, z = sa * rz, yy = y;
+          if (k > 0) {
+            const ax = -ca * SX, az = sa * SZ;
+            // 竖褶、风里的起伏、甩身时的外撒
+            const f = Math.sin(a * 6.5 + 0.7) * 0.034 * k * (0.6 + 0.4 * Math.sin(a * 2.3 + 1.1)) + (Math.sin(now * 3.1 - k * 5.5 + a * 2.2) * 0.022 * gust + 0.008) * k + fl * k;
+            const hem = 1 - 0.1 * Math.pow(a / span, 2) * k;
+            let ox = x - ax - ca * f - 0.03 * k * k * gust, oy = (yy - SY) * hem, oz = z - az + sa * f;
+            const rx2 = ox * cp + oy * sp, ry2 = -ox * sp + oy * cp;
+            ox = rx2 * cy + oz * sy;
+            oz = -rx2 * sy + oz * cy;
+            x = ax + ox;
+            yy = SY + ry2;
+            z = az + oz;
+          }
+          A[o++] = x;
+          A[o++] = yy;
+          A[o++] = z;
+        }
+      }
+      attr.needsUpdate = true;
+      this.cape.geometry.computeVertexNormals();
     }
 
     buildLadle() {
@@ -7620,11 +7775,10 @@ void main() {
       this.belt.rotateZ(-lean * 0.55);
       const tw = twist - (this._lt === undefined ? twist : this._lt);
       this._lt = twist;
-      this.tailU.value = IB.damp(this.tailU.value, IB.clamp((dt > 0 ? tw / dt : 0) * 0.35, -2.6, 2.6), 9, dt || 0.016);
-      for (const t of this.tails) {
-        t.position.copy(t.userData.o).applyQuaternion(this.belt.quaternion).add(this.belt.position);
-        t.rotation.set(0, twist * 0.6 + 1.2, t.userData.r * 0.2);
-      }
+      this.swingV = IB.damp(this.swingV, IB.clamp((dt > 0 ? tw / dt : 0) * 0.35, -2.6, 2.6), 9, dt || 0.016);
+      this.cape.position.copy(this.torso.position);
+      this.cape.quaternion.copy(q);
+      this.updateCape(now, lean);
 
       // 勺
       const G = _a.set(P[0], P[1] + breath, P[2]).clone();
@@ -8226,31 +8380,47 @@ void main() {
     return norm([o], 0.6);
   }
 
-  /** 羊叫：锯齿声带 + 颤 + 三个共振峰。 */
-  function bleat() {
-    const sec = 0.92, [o] = buf(sec);
-    let ph = 0;
-    const F = [[760, 90], [1280, 120], [2650, 200]].map(([f, bw]) => {
-      const r = Math.exp((-Math.PI * bw) / SR);
-      return { a: 2 * r * Math.cos((TAU * f) / SR), b: -r * r, y1: 0, y2: 0, g: 1 - r };
-    });
-    const base = 330 + rnd() * 40;
-    for (let i = 0; i < o.length; i++) {
+  /**
+   * 小羊叫。声带用谐波叠加（按 1/k^1.7 衰减，比锯齿圆润），音高提到小羊的 560 Hz 上下；
+   * 共振峰从闭嘴的「m」张开到「诶」，尾音加一段快颇音，就是「咩—诶诶」。
+   */
+  function lambCall(o, at, sec, f0, shake) {
+    const i0 = Math.round(at * SR), n = Math.min(o.length - i0, Math.round(sec * SR));
+    const W = Array.from({ length: 16 }, (_, k) => Math.pow(k + 1, -1.7));
+    const Y = [[0, 0], [0, 0], [0, 0]];
+    const vib = 12.5 + rnd() * 2.5;
+    let ph = 0, nz = 0;
+    for (let i = 0; i < n; i++) {
       const t = i / SR, u = t / sec;
-      const trem = Math.sin(TAU * 8.6 * t + Math.sin(t * 9) * 0.6);
-      const f = base * (1 + 0.10 * Math.sin(Math.PI * Math.min(1, u * 1.6)) - 0.16 * u) * (1 + 0.035 * trem);
-      ph = (ph + f / SR) % 1;
-      const src = (1 - 2 * ph) * 0.8 + (rnd() * 2 - 1) * 0.10;
-      let s = 0;
-      F.forEach((q, k) => {
-        const y = src * q.g + q.a * q.y1 + q.b * q.y2;
-        q.y2 = q.y1;
-        q.y1 = y;
-        s += y * [1, 0.75, 0.3][k];
-      });
-      const e = Math.min(1, t / 0.05) * Math.min(1, (sec - t) / 0.18);
-      o[i] = s * e * (0.62 + 0.38 * trem);
+      const quiv = IB.smooth(0.28, 0.6, u) * shake, lfo = Math.sin(TAU * vib * t);
+      const f = f0 * (0.9 + 0.17 * IB.smooth(0, 0.2, u) - 0.13 * IB.smooth(0.35, 1, u)) * (1 + 0.045 * quiv * lfo);
+      ph += (TAU * f) / SR;
+      let src = 0;
+      for (let k = 0; k < 16 && f * (k + 1) < 9000; k++) src += Math.sin(ph * (k + 1)) * W[k];
+      const w = rnd() * 2 - 1;
+      nz += (w - nz) * 0.3;
+      src += (w - nz) * 0.05;
+      const open = IB.smooth(0, 0.11, u);
+      const F = [[280 + 440 * open, 90], [1150 + 900 * open - 260 * IB.smooth(0.45, 1, u), 120], [2850, 200]];
+      let s = src * 0.06;
+      for (let k = 0; k < 3; k++) {
+        const r = Math.exp((-Math.PI * F[k][1]) / SR), q = Y[k];
+        const y = src * (1 - r) + 2 * r * Math.cos((TAU * F[k][0]) / SR) * q[0] - r * r * q[1];
+        q[1] = q[0];
+        q[0] = y;
+        s += y * [1, 0.8, 0.28][k];
+      }
+      const env = IB.smooth(0, 0.03, t) * (1 - IB.smooth(sec - 0.13, sec, t)) * (0.4 + 0.6 * open);
+      o[i0 + i] += s * env * (1 - 0.5 * quiv * (0.5 - 0.5 * lfo));
     }
+  }
+  /** 两种叫法：一声拖长的「咩～」，或者短促的「咩咩」。 */
+  function bleat(kind) {
+    const [o] = buf(0.72), f0 = 545 + rnd() * 50;
+    if (kind) {
+      lambCall(o, 0, 0.22, f0 * 1.05, 0.4);
+      lambCall(o, 0.27, 0.42, f0, 1);
+    } else lambCall(o, 0, 0.64, f0, 1);
     return norm([o], 0.7);
   }
 
@@ -8323,7 +8493,7 @@ void main() {
     ['luo', () => gong(196, 3.4, -0.028, [1, 1.47, 1.82, 2.09, 2.54, 2.97, 3.43, 3.92, 4.6, 5.3], 0.86)],
     ['xiao', () => gong(655, 1.0, 0.085, [1, 1.53, 2.08, 2.77, 3.45], 0.72)],
     ['ling', () => gong(2090, 2.2, 0, [1, 1.504, 2.67, 4.1], 0.5)],
-    ['siz', () => sizzle(2.4)], ['baa0', bleat], ['baa1', bleat]
+    ['siz', () => sizzle(2.4)], ['baa0', () => bleat(0)], ['baa1', () => bleat(1)]
   ];
   const ZH = { hard: 0.62, pos: 0.14, t60: 3.4, damp: 0.36, knock: 0.5 };
   const PP = { hard: 0.9, pos: 0.09, t60: 1.15, damp: 0.42, knock: 0.85 };
@@ -8672,7 +8842,7 @@ void main() {
       setTimeout(() => (musicEnd = 0), 100);
     },
     bleat() {
-      play(rnd() < 0.5 ? 'baa0' : 'baa1', { g: 0.5, rate: 0.94 + rnd() * 0.14, pan: 0.6, v: 0.2 });
+      play(rnd() < 0.5 ? 'baa0' : 'baa1', { g: 0.5, rate: 0.97 + rnd() * 0.1, pan: 0.6, v: 0.2 });
     },
 
     tick(dt, app) {
