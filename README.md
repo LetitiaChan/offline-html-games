@@ -49,11 +49,12 @@
 | 圣诞雪夜贺卡 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E5%9C%A3%E8%AF%9E%E9%9B%AA%E5%A4%9C%E8%B4%BA%E5%8D%A1.html) · [文件](圣诞雪夜贺卡.html) | 3D 圣诞贺卡场景：可自由旋转视角、切换灯光氛围与视角，配有八音盒音乐。 | Antigravity / Gemini 4 Neon / Extra High | /single-file-html 做一个圣诞快乐贺卡，3D版本，3A品质 |
 
 ### 新年贺卡
+| 糖画新年 Sweet 2027 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E7%B3%96%E7%94%BB%E6%96%B0%E5%B9%B4.html) · [文件](糖画新年.html) | 冬夜红灯笼下的 3D 非遗糖画：提铜勺浇金珀糖丝或看师父示范，吹粉、插签起糖举到灯下透光，还能真咬一口让断糖崩成糖渣，写祝词导出烫金新年贺卡。 | Claude Code / DeepSeek V4.1 Flash / Max | /game-art-director 2027 新年快乐 |
+| 灯影走马 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E7%81%AF%E5%BD%B1%E8%B5%B0%E9%A9%AC.html) · [文件](灯影走马.html) | 除夕夜小屋里的 3D 走马灯：在朱红洒金纸上剪下鱼、水波和梅花，卷成灯罩套上灯架点亮，剪掉的形状变成光斑投满四面墙并随灯流转；可拨灯加速、写祝福、存图。 | Claude Code / claude-minimax-m4 / Max | /game-art-director 2027 新年快乐 |
 
 | 作品 | 在线试玩 / 文件 | 简介 | Agent / Model / Effort | 原始 Prompt |
 | --- | --- | --- | --- | --- |
 | 岁律 · 2027 Chronos 2027 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E5%B2%81%E5%BE%8B2027.html) · [文件](岁律2027.html) | 冬夜观星露台上的实时 3D 鎏金机械跨年座钟：拨动星舵手轮或钟面推过 23:59:55 至零点，逐格点亮风灯、海湾灯火与孔明灯，在午夜钟鸣中见证 2026 翻页跃变为 2027、星莲绽放与映照水面的 3D 跨年烟火；支持点空放烟火、镌刻黄铜铭牌与保存 16:9 贺卡。 | Antigravity / Gemini Neon / Extra High | /game-art-director 2027 新年快乐 |
-| 糖画新年 Sweet 2027 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E7%B3%96%E7%94%BB%E6%96%B0%E5%B9%B4.html) · [文件](糖画新年.html) | 冬夜红灯笼下的 3D 非遗糖画：提铜勺浇金珀糖丝或看师父示范，吹粉、插签起糖举到灯下透光，还能真咬一口让断糖崩成糖渣，写祝词导出烫金新年贺卡。 | TClaude / Kimi K3.2 Flash | /game-art-director 2027 新年快乐 |
 | 星海礼花台 Starfire Harbor 2027 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%98%9F%E6%B5%B7%E7%A4%BC%E8%8A%B1%E5%8F%B0.html) · [文件](星海礼花台.html) | 实时 3D 跨年海湾机械礼炮与礼花弹装填工坊：在剖面半球弹壳内滑动排布五色星珠、合壳入膛并拉动黄铜燧石总掣，看刻有 2·0·2·7 的四尊弹簧礼炮连射绽放，逐跨点亮海湾拱桥金色瀑布、奏响四声部《友谊地久天长》并展露可署名新年贺卡。 | Antigravity / Gemini Carbon / High | /game-art-director 2027 新年快乐 |
 | 花火迎新 · 2027 River Sparks | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E8%8A%B1%E7%81%AB%E8%BF%8E%E6%96%B0-2027.html) · [文件](花火迎新-2027.html) | 和两只猫在雪檐上看烟花。轻点夜空放一束，或用指尖画出自己的花火。写下祝福和落款，连同笔迹一起存成 PNG 贺卡。 | Codex / GPT-6 / Max | $game-art-director 2027 新年快乐 |
 | 剪春 · Paper Spring 2027 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E5%89%AA%E6%98%A5.html) · [文件](剪春.html) | 暖灯木案上的非遗团花剪纸：按住折叠红纸拖动，铜剪落刀剪出镂空，展开时按旋转与镜像对称旋开成一朵窗花；贴上雪夜木窗透光，配春联灯笼飘雪，可写祝福并保存 1920×1080 烫金贺卡。 | Claude Code / DeepSeek V4.1 Flash / Max | /game-art-director 2027 新年快乐 |

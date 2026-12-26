@@ -5111,6 +5111,141 @@ void main() {
     return new THREE.CanvasTexture(c);
   }
 
+
+  /* 铜锅内琥珀麦芽糖液：旋涡拉丝 + 细气泡（颜色贴图与程序化法线贴图） */
+  function makeSyrupTextures() {
+    const S = 512;
+    const c = mkCanvas(S, S), ctx = c.getContext('2d');
+    const rand = rng(20271);
+    const g = ctx.createRadialGradient(S * 0.42, S * 0.42, 20, S * 0.5, S * 0.5, S * 0.56);
+    g.addColorStop(0, '#f0a224');
+    g.addColorStop(0.38, '#d27512');
+    g.addColorStop(0.72, '#a64c08');
+    g.addColorStop(1, '#6f2a04');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    // 缓慢旋涡糖丝拉纹
+    ctx.save();
+    ctx.translate(S / 2, S / 2);
+    for (let i = 0; i < 34; i++) {
+      const a0 = (i / 34) * Math.PI * 2 + rand() * 0.4;
+      const r0 = 20 + rand() * 190;
+      ctx.beginPath();
+      for (let k = 0; k <= 64; k++) {
+        const t = k / 64;
+        const a = a0 + t * (1.4 + rand() * 0.15);
+        const rr = r0 * (0.25 + t * 1.55);
+        const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,214,128,0.16)' : 'rgba(92,38,4,0.18)';
+      ctx.lineWidth = 3 + rand() * 9;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 熬煮细气泡高光小圈
+    for (let i = 0; i < 70; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 200;
+      const x = S / 2 + Math.cos(a) * r, y = S / 2 + Math.sin(a) * r;
+      const br = 1.5 + rand() * 5;
+      ctx.beginPath(); ctx.arc(x, y, br, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,236,180,' + (0.18 + rand() * 0.35) + ')';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(x - br * 0.3, y - br * 0.3, br * 0.32, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,248,220,0.35)'; ctx.fill();
+    }
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    map.center.set(0.5, 0.5);
+
+    // 程序化高度场 → 切线空间法线贴图（旋臂波纹起伏）
+    const H = new Float32Array(S * S);
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const dx = (x - S / 2) / (S / 2), dy = (y - S / 2) / (S / 2);
+        const r = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        let h = Math.sin(ang * 3 + r * 9.5) * 0.5 + Math.sin(ang * 5 - r * 14) * 0.3 + Math.sin(r * 22) * 0.2;
+        h *= Math.max(0, 1 - r * r);
+        H[y * S + x] = h;
+      }
+    }
+    const nc = mkCanvas(S, S), nctx = nc.getContext('2d');
+    const nimg = nctx.createImageData(S, S);
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const xl = H[y * S + Math.max(0, x - 1)], xr = H[y * S + Math.min(S - 1, x + 1)];
+        const yu = H[Math.max(0, y - 1) * S + x], yd = H[Math.min(S - 1, y + 1) * S + x];
+        const dx = (xr - xl) * 1.6, dy = (yd - yu) * 1.6;
+        const nz = 1.0;
+        const il = 1 / Math.hypot(dx, dy, nz);
+        const i = (y * S + x) * 4;
+        nimg.data[i] = Math.round(((-dx * il) * 0.5 + 0.5) * 255);
+        nimg.data[i + 1] = Math.round(((-dy * il) * 0.5 + 0.5) * 255);
+        nimg.data[i + 2] = Math.round(((nz * il) * 0.5 + 0.5) * 255);
+        nimg.data[i + 3] = 255;
+      }
+    }
+    nctx.putImageData(nimg, 0, 0);
+    const normalMap = new THREE.CanvasTexture(nc);
+    normalMap.center.set(0.5, 0.5);
+    normalMap.anisotropy = 8;
+    return { map, normalMap };
+  }
+
+  /* 老窗暖灯光宣纸纹理：径向灯影明暗 + 宣纸纤维 + 花影暗斑 */
+  function makeWindowTexture() {
+    const W = 512, H = 640;
+    const c = mkCanvas(W, H), ctx = c.getContext('2d');
+    const rand = rng(881166);
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.44, 30, W * 0.5, H * 0.5, H * 0.66);
+    g.addColorStop(0, '#ffc878');
+    g.addColorStop(0.45, '#ea8a3a');
+    g.addColorStop(0.8, '#a9481c');
+    g.addColorStop(1, '#5e1f0c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 纸面纤维与斑驳
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,236,196,0.06)' : 'rgba(90,30,8,0.07)';
+      const x = rand() * W, y = rand() * H;
+      ctx.fillRect(x, y, 2 + rand() * 16, 1 + rand() * 2);
+    }
+    // 隐约摇曳的暖光团（屋内烛火与树影）
+    for (let i = 0; i < 14; i++) {
+      const x = rand() * W, y = rand() * H, r = 40 + rand() * 110;
+      const lg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const bright = i % 2 === 0;
+      lg.addColorStop(0, bright ? 'rgba(255,224,150,0.16)' : 'rgba(60,18,6,0.16)');
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // 四边暗角（窗框投下的暗影）
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.68);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(30,8,2,0.52)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+
+  /* 远景柔光 bokeh 光圈贴图 */
+  function makeBokehTexture() {
+    const c = mkCanvas(256, 256), ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,210,140,0.85)');
+    g.addColorStop(0.35, 'rgba(255,150,80,0.42)');
+    g.addColorStop(0.72, 'rgba(240,96,48,0.14)');
+    g.addColorStop(1, 'rgba(255,90,40,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
   /* 摄影棚级 HDR 环境贴图（用于 PMREM 反射：铜器金边、糖面长条柔光高光） */
   function makeEnvironment(renderer) {
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -5120,7 +5255,7 @@ void main() {
     // 顶面柔光主光箱（在糖条上拉出漂亮的长条形高光带）
     const softbox = new THREE.Mesh(
       new THREE.PlaneGeometry(18, 8),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(5.5, 4.6, 3.4), side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(8.2, 7.0, 5.2), side: THREE.DoubleSide })
     );
     softbox.position.set(-2, 14, 6);
     softbox.rotation.x = Math.PI / 2.4;
@@ -5134,6 +5269,15 @@ void main() {
     rim.position.set(8, 8, -14);
     rim.rotation.x = -Math.PI / 2.6;
     env.add(rim);
+
+    // 前上方窄长条形灯：在圆润糖条顶面拉出一条油亮的白金色长高光带
+    const strip = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 1.9),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(9.5, 8.6, 6.8), side: THREE.DoubleSide })
+    );
+    strip.position.set(-3.5, 10.5, 8.5);
+    strip.rotation.set(-1.05, 0, 0.12);
+    env.add(strip);
 
     // 四周多盏「发光灯笼」球体，让琥珀糖与铜器反射出暖红金光斑
     const lampSpots = [
@@ -5171,7 +5315,8 @@ void main() {
 
   window.SugarTextures = {
     makeStoneTextures, makeWoodTexture, makeLanternTexture,
-    makeBambooTexture, makeClothTexture, makeCopperRough, makeEnvironment
+    makeBambooTexture, makeClothTexture, makeCopperRough, makeEnvironment,
+    makeSyrupTextures, makeWindowTexture, makeBokehTexture
   };
 })();
 
@@ -5322,7 +5467,7 @@ void main() {
 
       this.brightMat = mk(BRIGHT_FRAG, {
         tScene: { value: null },
-        uThreshold: { value: 1.02 },
+        uThreshold: { value: 1.10 },
         uKnee: { value: 0.35 }
       });
       this.blurMat = mk(BLUR_FRAG, {
@@ -5335,8 +5480,8 @@ void main() {
         tBloomWide: { value: null },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 0 },
-        uExposure: { value: 1.08 },
-        uBloom: { value: 0.36 },
+        uExposure: { value: 1.04 },
+        uBloom: { value: 0.32 },
         uVignette: { value: 0.34 },
         uGrain: { value: 0.007 },
         uWarmth: { value: 0.8 }
@@ -5430,14 +5575,14 @@ void main() {
     uniform float uBumpScale;
     uniform float uHoldGlow;
     vec3 sugarBodyColor(float stA, out float thickT, out float frost) {
-      thickT = clamp(stA / 0.96, 0.0, 1.0);
-      vec3 amberThin = vec3(1.05, 0.66, 0.14);
-      vec3 amberMid  = vec3(0.92, 0.42, 0.045);
-      vec3 amberDeep = vec3(0.62, 0.18, 0.016);
-      vec3 col = mix(amberThin, amberMid, smoothstep(0.0, 0.42, thickT));
-      col = mix(col, amberDeep, smoothstep(0.42, 1.0, thickT));
+      thickT = clamp((stA - 0.05) / 0.68, 0.0, 1.0);
+      vec3 amberThin = vec3(0.98, 0.56, 0.105);
+      vec3 amberMid  = vec3(0.82, 0.27, 0.018);
+      vec3 amberDeep = vec3(0.41, 0.075, 0.005);
+      vec3 col = mix(amberThin, amberMid, smoothstep(0.0, 0.32, thickT));
+      col = mix(col, amberDeep, smoothstep(0.30, 0.86, thickT));
       frost = smoothstep(0.03, 0.07, stA) * (1.0 - smoothstep(0.10, 0.18, stA));
-      col = mix(col, vec3(0.96, 0.80, 0.50), frost * 0.32);
+      col = mix(col, vec3(0.98, 0.84, 0.56), frost * 0.26);
       vec2 cell = floor(vSugarUv * 1250.0);
       float bub = step(0.9965, sHash(cell)) * smoothstep(0.25, 0.5, stA);
       col += vec3(0.4, 0.28, 0.1) * bub;
@@ -6008,7 +6153,7 @@ void main() {
         shader.uniforms.uPowderTex = { value: self.powderTex };
         shader.uniforms.uPowderAlpha = extraUniforms.uPowderAlpha;
         shader.uniforms.uStoneSugarAlpha = extraUniforms.uStoneSugarAlpha || { value: 1.0 };
-        shader.uniforms.uBumpScale = { value: 5.2 };
+        shader.uniforms.uBumpScale = { value: 6.0 };
         shader.uniforms.uHoldGlow = { value: 0.24 };
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec2 vSugarUv;')
@@ -6025,7 +6170,7 @@ void main() {
             diffuseColor.rgb = mix(diffuseColor.rgb, sugarCol, cover);
           `)
           .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-            roughnessFactor = mix(roughnessFactor, 0.075, cover);
+            roughnessFactor = mix(roughnessFactor, 0.045, cover);
           `)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             if (cover > 0.001) {
@@ -6034,10 +6179,10 @@ void main() {
             }
           `)
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-            totalEmissiveRadiance += sugarCol * cover * (0.05 + 0.22 * (1.0 - thickT) * (1.0 - thickT)) * (0.6 + uHoldGlow);
+            totalEmissiveRadiance += sugarCol * cover * (0.025 + 0.13 * (1.0 - thickT) * (1.0 - thickT)) * (0.6 + uHoldGlow);
           `);
       };
-      material.customProgramCacheKey = () => 'sugar-stone-v5';
+      material.customProgramCacheKey = () => 'sugar-stone-v8';
       return material;
     }
 
@@ -6047,7 +6192,7 @@ void main() {
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uSugarTex = { value: self.sugarTex };
         shader.uniforms.uSugarTexel = { value: new THREE.Vector2(1.6 / SIZE, 1.6 / SIZE) };
-        shader.uniforms.uBumpScale = { value: 5.5 };
+        shader.uniforms.uBumpScale = { value: 6.0 };
         shader.uniforms.uHoldGlow = extraUniforms.uHoldGlow;
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec2 vSugarUv;')
@@ -6062,20 +6207,20 @@ void main() {
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             float thickT_h = 0.0, frost_h = 0.0;
             vec3 hCol = sugarBodyColor(stA, thickT_h, frost_h);
-            roughnessFactor = 0.055 + frost_h * 0.12;
+            roughnessFactor = 0.038 + frost_h * 0.10;
             {
               float l = texture2D(uSugarTex, vSugarUv - vec2(uSugarTexel.x, 0.0)).a;
               float r = texture2D(uSugarTex, vSugarUv + vec2(uSugarTexel.x, 0.0)).a;
               float d = texture2D(uSugarTex, vSugarUv - vec2(0.0, uSugarTexel.y)).a;
               float u = texture2D(uSugarTex, vSugarUv + vec2(0.0, uSugarTexel.y)).a;
-              vec3 nDelta = vec3(-(r - l) * 5.8, -(u - d) * 5.8, 0.0);
+              vec3 nDelta = vec3(-(r - l) * 6.4, -(u - d) * 6.4, 0.0);
               normal = normalize(normal + nDelta);
             }
             diffuseColor.rgb = hCol * 1.05;
             diffuseColor.a = 1.0;
           `)
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-            totalEmissiveRadiance += hCol * (0.10 + 0.42 * (1.0 - thickT_h) * (1.0 - thickT_h)) * uHoldGlow;
+            totalEmissiveRadiance += hCol * (0.08 + 0.40 * (1.0 - thickT_h) * (1.0 - thickT_h)) * uHoldGlow + vec3(0.95, 0.74, 0.36) * frost_h * 0.16 * uHoldGlow;
           `)
           .replace('#include <opaque_fragment>', `
             vec3 absorbTint = mix(vec3(1.28, 0.96, 0.45), vec3(1.12, 0.64, 0.18), smoothstep(0.08, 0.68, thickT_h));
@@ -6084,7 +6229,7 @@ void main() {
             #include <opaque_fragment>
           `);
       };
-      material.customProgramCacheKey = () => 'sugar-hold-v5';
+      material.customProgramCacheKey = () => 'sugar-hold-v8';
       return material;
     }
 
@@ -6160,7 +6305,7 @@ void main() {
       this.camera.lookAt(this.camTarget);
 
       scene.environment = T().makeEnvironment(renderer);
-      scene.environmentIntensity = 0.62;
+      scene.environmentIntensity = 0.74;
 
       this.post = new window.SugarPost(renderer);
       this.usePost = true;
@@ -6186,7 +6331,7 @@ void main() {
       s.add(hemi);
 
       // 主暖白顶灯（柔和阴影）
-      const key = new THREE.DirectionalLight(0xffe4be, 2.35);
+      const key = new THREE.DirectionalLight(0xffe4be, 2.1);
       key.position.set(3.5, 17, 8.5);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
@@ -6200,7 +6345,7 @@ void main() {
       this.keyLight = key;
 
       // 左侧铜锅炉火暖光补光（映照糖条侧面高光）
-      const warmL = new THREE.PointLight(0xffb15e, 34, 34, 2);
+      const warmL = new THREE.PointLight(0xffb15e, 28, 34, 2);
       warmL.position.set(-6.8, 7.2, 3.8);
       s.add(warmL);
       this.warmLeft = warmL;
@@ -6223,7 +6368,7 @@ void main() {
       const clothTex = T().makeClothTexture();
       const cloth = new THREE.Mesh(
         new THREE.PlaneGeometry(90, 90),
-        new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.88, metalness: 0.0, color: 0xb87070 })
+        new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.88, metalness: 0.0, color: 0xd07c64 })
       );
       cloth.rotation.x = -Math.PI / 2;
       cloth.position.y = -0.96;
@@ -6353,11 +6498,15 @@ void main() {
         potGroup.add(ear);
       }
 
-      // 金黄麦芽糖液面
+      // 浓稠琥珀麦芽糖液面（旋涡拉丝贴图 + 缓慢流动波纹法线）
+      const syrupTex = T().makeSyrupTextures();
+      this.syrupTex = syrupTex;
       this.syrupMat = new THREE.MeshPhysicalMaterial({
-        color: 0xd8891c, roughness: 0.07, metalness: 0.08,
-        clearcoat: 1.0, clearcoatRoughness: 0.05,
-        emissive: 0xa84e08, emissiveIntensity: 0.38
+        map: syrupTex.map, normalMap: syrupTex.normalMap,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+        color: 0xcfa98a, roughness: 0.05, metalness: 0.05,
+        clearcoat: 1.0, clearcoatRoughness: 0.04,
+        emissive: 0x7a2e04, emissiveIntensity: 0.10
       });
       const syrup = new THREE.Mesh(new THREE.CircleGeometry(1.95, 64), this.syrupMat);
       syrup.rotation.x = -Math.PI / 2;
@@ -6558,31 +6707,42 @@ void main() {
       });
 
       // 远景中式步步锦暖窗（后方宣纸透出暖橘灯火，木格成剪影）
-      const woodDark = new THREE.MeshStandardMaterial({ color: 0x231418, roughness: 0.8 });
+      const woodDark = new THREE.MeshStandardMaterial({ color: 0x241216, roughness: 0.82 });
       const lattice = new THREE.Group();
-      const paperGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.27, 0.09, 0.045) });
+      const winTex = T().makeWindowTexture();
+      const paperGlow = new THREE.MeshBasicMaterial({ map: winTex, color: new THREE.Color(0.86, 0.8, 0.74) });
       for (const xBase of [-14.5, 14.5]) {
-        // 背衬暖纸光板
         const back = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 14), paperGlow);
         back.position.set(xBase, 6.5, -24.6);
         lattice.add(back);
         const panel = new THREE.Group();
         const ww = 11.5, hh = 14;
-        const top = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.6, 0.42, 0.36), woodDark); top.position.y = hh / 2;
-        const bot = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.6, 0.42, 0.36), woodDark); bot.position.y = -hh / 2;
-        const l = new THREE.Mesh(new THREE.BoxGeometry(0.42, hh, 0.36), woodDark); l.position.x = -ww / 2;
-        const r = new THREE.Mesh(new THREE.BoxGeometry(0.42, hh, 0.36), woodDark); r.position.x = ww / 2;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.6, 0.36, 0.34), woodDark); top.position.y = hh / 2;
+        const bot = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.6, 0.36, 0.34), woodDark); bot.position.y = -hh / 2;
+        const l = new THREE.Mesh(new THREE.BoxGeometry(0.36, hh, 0.34), woodDark); l.position.x = -ww / 2;
+        const r = new THREE.Mesh(new THREE.BoxGeometry(0.36, hh, 0.34), woodDark); r.position.x = ww / 2;
         panel.add(top, bot, l, r);
-        // 步步锦疏朗大格（间距 2.3，竖 5 根横 4 根）
+        // 步步锦细木格
         for (let i = -2; i <= 2; i++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.17, hh, 0.18), woodDark);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.115, hh, 0.14), woodDark);
           bar.position.x = i * 2.25;
           panel.add(bar);
         }
         for (let j = -2; j <= 2; j++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.17, 0.18), woodDark);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.115, 0.14), woodDark);
           bar.position.y = j * 2.6;
           panel.add(bar);
+        }
+        // 中心回纹小方框（步步锦点睛）
+        for (const gx of [-1.125, 1.125]) {
+          for (const gy of [-1.3, 1.3]) {
+            const cw = 0.78;
+            const fT = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.085, 0.13), woodDark); fT.position.set(gx, gy + cw / 2, 0);
+            const fB = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.085, 0.13), woodDark); fB.position.set(gx, gy - cw / 2, 0);
+            const fL = new THREE.Mesh(new THREE.BoxGeometry(0.085, cw, 0.13), woodDark); fL.position.set(gx - cw / 2, gy, 0);
+            const fR = new THREE.Mesh(new THREE.BoxGeometry(0.085, cw, 0.13), woodDark); fR.position.set(gx + cw / 2, gy, 0);
+            panel.add(fT, fB, fL, fR);
+          }
         }
         panel.position.set(xBase, 6.5, -24.2);
         lattice.add(panel);
@@ -6592,6 +6752,26 @@ void main() {
       beam.position.set(0, 13.8, -20);
       lattice.add(beam);
       s.add(lattice);
+
+      // 灯笼群后方的暖色景深光晕（bokeh），赋予夜景纵深氛围
+      const bokehTex = T().makeBokehTexture();
+      const bokehSpecs = [
+        [0.3, 3.2, -14.5, 11, 0.55, 0.34], [-7.4, 8.0, -17.5, 9, 0.55, 0.36],
+        [9.0, 7.6, -17, 10, 0.55, 0.34], [-16.5, 11.8, -23, 13, 0.55, 0.3], [17, 11.2, -23.5, 13, 0.55, 0.3]
+      ];
+      this.bokehSprites = [];
+      for (const [bx, by, bz, sc, hue, op] of bokehSpecs) {
+        const sm = new THREE.SpriteMaterial({
+          map: bokehTex, color: new THREE.Color(1.0, 0.78, 0.62),
+          transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending
+        });
+        const sp = new THREE.Sprite(sm);
+        sp.position.set(bx, by, bz);
+        sp.scale.set(sc, sc, 1);
+        sp.userData = { baseOp: op, phase: bx * 0.7 };
+        s.add(sp);
+        this.bokehSprites.push(sp);
+      }
 
       // 地面散落的金色糖粒与红纸屑小点缀（画案桌面近景细节）
       const crumbMat = new THREE.MeshPhysicalMaterial({ color: 0xd9821e, roughness: 0.14, transmission: 0.5, thickness: 0.15 });
@@ -6639,10 +6819,10 @@ void main() {
       const pgeo = new THREE.BufferGeometry();
       pgeo.setAttribute('position', new THREE.BufferAttribute(this.pPos, 3));
       pgeo.setAttribute('color', new THREE.BufferAttribute(this.pCol, 3));
-      this.particleTex = softDotTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.4)');
+      this.particleTex = softDotTexture('rgba(255,255,255,0.88)', 'rgba(255,252,244,0.32)');
       this.burstPoints = new THREE.Points(pgeo, new THREE.PointsMaterial({
-        size: 0.34, map: this.particleTex, vertexColors: true,
-        transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending
+        size: 0.62, map: this.particleTex, vertexColors: true,
+        transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending
       }));
       this.burstPoints.frustumCulled = false;
       s.add(this.burstPoints);
@@ -6659,11 +6839,11 @@ void main() {
         p.y = origin.y + Math.random() * 0.2;
         p.z = origin.z + (Math.random() - 0.5) * 0.6;
         if (mode === 'powder') {
-          p.vx = 2.2 + Math.random() * 3.5;
-          p.vy = 0.6 + Math.random() * 1.8;
-          p.vz = (Math.random() - 0.5) * 1.6;
-          p.max = p.life = 1.1 + Math.random() * 0.7;
-          p.col = [0.95, 0.93, 0.88];
+          p.vx = 2.0 + Math.random() * 4.2;
+          p.vy = 0.55 + Math.random() * 2.1;
+          p.vz = (Math.random() - 0.5) * 2.8;
+          p.max = p.life = 1.15 + Math.random() * 0.85;
+          p.col = [0.66, 0.63, 0.58];
         } else if (mode === 'crumb') {
           p.vx = (Math.random() - 0.5) * 5.5;
           p.vy = 2.0 + Math.random() * 4.5;
@@ -6738,11 +6918,18 @@ void main() {
         g.userData.tassel.rotation.z = Math.sin(t * 1.5 + ph + 0.6) * 0.12;
       }
 
+      // 景深光晕缓慢呼吸
+      for (const sp of this.bokehSprites) {
+        sp.material.opacity = sp.userData.baseOp * (0.86 + Math.sin(t * 0.9 + sp.userData.phase) * 0.14);
+      }
+
       // 炉火呼吸与糖泡
       const flick = 0.82 + Math.sin(t * 7.3) * 0.1 + Math.sin(t * 13.7) * 0.08;
       this.fireLight.intensity = 12 * flick;
       this.coalMat.emissiveIntensity = 2.2 * flick;
-      this.syrupMat.emissiveIntensity = 0.36 + Math.sin(t * 2.1) * 0.06;
+      this.syrupMat.emissiveIntensity = 0.10 + Math.sin(t * 2.1) * 0.025;
+      this.syrupTex.map.rotation = t * 0.055;
+      this.syrupTex.normalMap.rotation = t * 0.075;
       for (const b of this.bubbles) {
         const u = b.userData;
         const cyc = ((t * 0.55 + u.phase) % 2.4) / 2.4;
@@ -7579,18 +7766,24 @@ void main() {
   /* ── 3D 铜勺（作画工具，实时跟随） ── */
   const spoonGroup = new THREE.Group();
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: 0.88, roughness: 0.22 });
-  const woodHandleMat = new THREE.MeshStandardMaterial({ color: 0x5c2e1a, roughness: 0.46, metalness: 0.08 });
-  const spoonBowl = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 18, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), brassMat);
+  const woodHandleMat = new THREE.MeshStandardMaterial({ color: 0x3b1b0e, roughness: 0.4, metalness: 0.1 });
+  const spoonBowlMat = brassMat.clone();
+  spoonBowlMat.side = THREE.DoubleSide;
+  const spoonBowl = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), spoonBowlMat);
   spoonBowl.scale.set(1, 0.62, 1.25);
-  spoonBowl.position.y = 0.22;
+  spoonBowl.position.y = 0.24;
   spoonBowl.castShadow = true;
+  const spoonRim = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.03, 12, 36), brassMat);
+  spoonRim.rotation.x = Math.PI / 2;
+  spoonRim.scale.set(1, 1.25, 1);
+  spoonRim.position.y = 0.245;
   const spoonLiquid = new THREE.Mesh(
-    new THREE.CircleGeometry(0.32, 24),
-    new THREE.MeshPhysicalMaterial({ color: 0xc67816, roughness: 0.08, emissive: 0x6a2c02, emissiveIntensity: 0.22, clearcoat: 1, clearcoatRoughness: 0.04 })
+    new THREE.CircleGeometry(0.245, 28),
+    new THREE.MeshPhysicalMaterial({ color: 0xa65c10, roughness: 0.05, metalness: 0.05, emissive: 0x521e02, emissiveIntensity: 0.26, clearcoat: 1, clearcoatRoughness: 0.03 })
   );
   spoonLiquid.rotation.x = -Math.PI / 2;
   spoonLiquid.scale.set(1, 1.22, 1);
-  spoonLiquid.position.y = 0.235;
+  spoonLiquid.position.y = 0.205;
   // 勺嘴（前方略尖的小倒口）
   const spoonLip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.34, 12), brassMat);
   spoonLip.rotation.x = Math.PI / 2 + 0.25;
@@ -7599,7 +7792,10 @@ void main() {
   spoonHandle.position.set(0.62, 0.98, -1.02);
   spoonHandle.rotation.set(-1.05, 0, -0.55);
   spoonHandle.castShadow = true;
-  spoonGroup.add(spoonBowl, spoonLiquid, spoonLip, spoonHandle);
+  const spoonFerrule = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.074, 0.3, 16), brassMat);
+  spoonFerrule.position.set(0.13, 0.38, -0.34);
+  spoonFerrule.rotation.set(-1.05, 0, -0.55);
+  spoonGroup.add(spoonBowl, spoonRim, spoonLiquid, spoonLip, spoonHandle, spoonFerrule);
   scene.add(spoonGroup);
 
   // 从勺嘴垂下的金糖流
@@ -7648,7 +7844,7 @@ void main() {
     attenuationColor: new THREE.Color('#ffae42'),
     attenuationDistance: 1.4,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.04,
     side: THREE.DoubleSide
   });
   layer.createHoldPatch(holdMat, world.holdUniforms);
@@ -7924,10 +8120,12 @@ void main() {
     }
     audio.blow();
     // 沿石板大面积扬起白粉雾
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 6; k++) {
       setTimeout(() => {
-        world.emitParticles(new THREE.Vector3(-2.5, 0.25, -1.5 + k), 26, 'powder');
-      }, k * 170);
+        const px = -2.6 + (k % 2) * 3.4 + (Math.random() - 0.5) * 1.2;
+        const pz = -2.2 + Math.floor(k / 2) * 1.9 + (Math.random() - 0.5) * 0.8;
+        world.emitParticles(new THREE.Vector3(px, 0.22, pz), 20, 'powder');
+      }, k * 130);
     }
     setNowState('吹净粉稿 · 金珀初现');
     setTimeout(() => { if (app.mode === 'draw') setNowState(app.pattern.strokes.length ? '粉稿 · ' + app.pattern.name + '（已吹净）' : '自由创作 · 无粉稿'); }, 1600);
