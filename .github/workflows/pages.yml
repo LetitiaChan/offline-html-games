@@ -127,6 +127,7 @@ jobs:
 
           if readme_path.exists():
               category = "精选作品"
+              col_idx = {"link": 1, "desc": 2, "agent": 3, "prompt": 4}
               for line in readme_path.read_text(encoding="utf-8").splitlines():
                   s = line.strip()
                   m_h3 = re.match(r"^###\s+(.+)$", s)
@@ -136,11 +137,22 @@ jobs:
                   if not s.startswith("|") or s.count("|") < 4:
                       continue
                   cells = split_table_cells(s)
-                  if len(cells) < 3 or set(cells[0].replace("-", "").strip()) == set():
+                  if len(cells) < 3 or all(set(c.replace("-", "").replace(":", "").strip()) == set() for c in cells):
                       continue
                   if cells[0] == "作品":
+                      col_idx = {"link": 1, "desc": 2, "agent": 3, "prompt": 4}
+                      for ci, h in enumerate(cells):
+                          if "文件" in h or "在线试玩" in h:
+                              col_idx["link"] = ci
+                          elif "简介" in h:
+                              col_idx["desc"] = ci
+                          elif "Agent" in h or "Model" in h:
+                              col_idx["agent"] = ci
+                          elif "Prompt" in h:
+                              col_idx["prompt"] = ci
                       continue
-                  links = re.findall(r"\]\(([^)]+\.html)\)", cells[1], re.I)
+                  link_cell = cells[col_idx["link"]] if col_idx["link"] < len(cells) else ""
+                  links = re.findall(r"\]\(([^)]+\.html)\)", link_cell, re.I)
                   fname = None
                   for link in links:
                       cand = urllib.parse.unquote(link.split("?")[0].split("#")[0].rstrip("/").split("/")[-1])
@@ -152,8 +164,9 @@ jobs:
                   seen.add(fname)
                   p = html_files[fname]
                   main_title, sub_title = split_title(cells[0])
-                  agent_raw = cells[3] if len(cells) >= 4 else ""
-                  prompt_raw = cells[4].strip().strip("`") if len(cells) >= 5 else ""
+                  desc_raw = cells[col_idx["desc"]] if col_idx["desc"] < len(cells) else ""
+                  agent_raw = cells[col_idx["agent"]] if col_idx["agent"] < len(cells) else ""
+                  prompt_raw = cells[col_idx["prompt"]].strip().strip("`") if col_idx["prompt"] < len(cells) else ""
                   agent, model, effort = split_agent_model(agent_raw)
                   games.append({
                       "title": main_title,
@@ -162,7 +175,7 @@ jobs:
                       "href": urllib.parse.quote(fname),
                       "thumb": find_thumb(fname),
                       "category": category,
-                      "desc": cells[2],
+                      "desc": desc_raw,
                       "agent": agent,
                       "model": model,
                       "effort": effort,
