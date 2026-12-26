@@ -5421,6 +5421,9 @@ void main() {
 
       // 轻微提升暗部层次，避免死黑吞掉木雕细节
       color = pow(max(color, 0.0), vec3(0.97));
+      // 轻量 S 曲线对比，让糖画高光与暗部更有立体影调
+      vec3 sc = color * color * (3.0 - 2.0 * color);
+      color = mix(color, sc, 0.14);
 
       vec2 q = vUv - 0.5;
       float vig = smoothstep(0.92, 0.3, length(q * vec2(1.06, 1.0)));
@@ -5482,7 +5485,7 @@ void main() {
         uTime: { value: 0 },
         uExposure: { value: 1.04 },
         uBloom: { value: 0.32 },
-        uVignette: { value: 0.34 },
+        uVignette: { value: 0.40 },
         uGrain: { value: 0.007 },
         uWarmth: { value: 0.8 }
       });
@@ -5582,7 +5585,7 @@ void main() {
       vec3 col = mix(amberThin, amberMid, smoothstep(0.0, 0.32, thickT));
       col = mix(col, amberDeep, smoothstep(0.30, 0.86, thickT));
       frost = smoothstep(0.03, 0.07, stA) * (1.0 - smoothstep(0.10, 0.18, stA));
-      col = mix(col, vec3(0.98, 0.84, 0.56), frost * 0.26);
+      col = mix(col, vec3(0.98, 0.86, 0.60), frost * 0.36);
       vec2 cell = floor(vSugarUv * 1250.0);
       float bub = step(0.9965, sHash(cell)) * smoothstep(0.25, 0.5, stA);
       col += vec3(0.4, 0.28, 0.1) * bub;
@@ -5596,7 +5599,11 @@ void main() {
       // 平面 rotateX(-90°) 后：UV.x → +X，UV.y → -Z
       float dhdx = clamp((r - l) * uBumpScale, -0.85, 0.85);
       float dhdz = clamp(-(u - d) * uBumpScale, -0.85, 0.85);
-      return normalize(vec3(-dhdx, 1.0, -dhdz));
+      // 凝固糖液表面的细微流淌凹凸（高频微扰动，让高光更自然）
+      vec2 q = floor(uv * 880.0);
+      float n1 = sHash(q) - 0.5;
+      float n2 = sHash(q + 23.7) - 0.5;
+      return normalize(vec3(-dhdx + n1 * 0.09, 1.0, -dhdz + n2 * 0.09));
     }
   `;
 
@@ -6153,7 +6160,7 @@ void main() {
         shader.uniforms.uPowderTex = { value: self.powderTex };
         shader.uniforms.uPowderAlpha = extraUniforms.uPowderAlpha;
         shader.uniforms.uStoneSugarAlpha = extraUniforms.uStoneSugarAlpha || { value: 1.0 };
-        shader.uniforms.uBumpScale = { value: 6.0 };
+        shader.uniforms.uBumpScale = { value: 5.4 };
         shader.uniforms.uHoldGlow = { value: 0.24 };
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec2 vSugarUv;')
@@ -6180,9 +6187,17 @@ void main() {
           `)
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
             totalEmissiveRadiance += sugarCol * cover * (0.025 + 0.13 * (1.0 - thickT) * (1.0 - thickT)) * (0.6 + uHoldGlow);
+            // 糖面油亮镜面高光（视图空间 Blinn-Phong，主光自左前上方）
+            {
+              vec3 Ldir = normalize((viewMatrix * vec4(0.38, 0.84, 0.40, 0.0)).xyz);
+              vec3 Vdir = normalize(vViewPosition);
+              vec3 Hh = normalize(Ldir + Vdir);
+              float sp = pow(max(dot(normal, Hh), 0.0), 120.0);
+              totalEmissiveRadiance += vec3(1.20, 1.00, 0.66) * sp * 2.3 * cover;
+            }
           `);
       };
-      material.customProgramCacheKey = () => 'sugar-stone-v8';
+      material.customProgramCacheKey = () => 'sugar-stone-v9';
       return material;
     }
 
@@ -6192,7 +6207,7 @@ void main() {
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uSugarTex = { value: self.sugarTex };
         shader.uniforms.uSugarTexel = { value: new THREE.Vector2(1.6 / SIZE, 1.6 / SIZE) };
-        shader.uniforms.uBumpScale = { value: 6.0 };
+        shader.uniforms.uBumpScale = { value: 5.4 };
         shader.uniforms.uHoldGlow = extraUniforms.uHoldGlow;
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec2 vSugarUv;')
@@ -6229,7 +6244,7 @@ void main() {
             #include <opaque_fragment>
           `);
       };
-      material.customProgramCacheKey = () => 'sugar-hold-v8';
+      material.customProgramCacheKey = () => 'sugar-hold-v9';
       return material;
     }
 
@@ -6504,9 +6519,9 @@ void main() {
       this.syrupMat = new THREE.MeshPhysicalMaterial({
         map: syrupTex.map, normalMap: syrupTex.normalMap,
         normalScale: new THREE.Vector2(0.85, 0.85),
-        color: 0xcfa98a, roughness: 0.05, metalness: 0.05,
+        color: 0xbf9c7e, roughness: 0.05, metalness: 0.05,
         clearcoat: 1.0, clearcoatRoughness: 0.04,
-        emissive: 0x7a2e04, emissiveIntensity: 0.10
+        emissive: 0x722a04, emissiveIntensity: 0.085
       });
       const syrup = new THREE.Mesh(new THREE.CircleGeometry(1.95, 64), this.syrupMat);
       syrup.rotation.x = -Math.PI / 2;
@@ -6516,10 +6531,11 @@ void main() {
 
       // 糖液表面的小气泡
       const bubbleMat = new THREE.MeshPhysicalMaterial({
-        color: 0xe8a238, roughness: 0.05, transmission: 0.4, thickness: 0.2, emissive: 0x7a3604, emissiveIntensity: 0.3
+        color: 0xd99b40, roughness: 0.03, metalness: 0.0, transmission: 0.5, thickness: 0.15,
+        transparent: true, opacity: 0.62, emissive: 0x6a2c04, emissiveIntensity: 0.18, clearcoat: 1.0
       });
       for (let i = 0; i < 7; i++) {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), bubbleMat);
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 10), bubbleMat);
         const a = i * 1.7, r = 0.4 + (i % 3) * 0.45;
         b.position.set(Math.cos(a) * r, 1.38, Math.sin(a) * r);
         b.userData = { phase: i * 1.3, x: b.position.x, z: b.position.z };
@@ -6598,8 +6614,8 @@ void main() {
       s.add(band);
 
       const showcaseSugar = new THREE.MeshPhysicalMaterial({
-        color: 0xd87b16, emissive: 0x8a3806, emissiveIntensity: 0.45,
-        roughness: 0.12, transmission: 0.5, thickness: 0.3, ior: 1.5
+        color: 0xa85c12, emissive: 0x5a2204, emissiveIntensity: 0.16,
+        roughness: 0.2, transmission: 0.35, thickness: 0.3, ior: 1.5
       });
       // 三支展示糖画：蝴蝶状（两椭圆+两小圆）、团花环、小金鱼
       const placePiece = (x, y, z, type, rotZ) => {
@@ -6707,7 +6723,7 @@ void main() {
       });
 
       // 远景中式步步锦暖窗（后方宣纸透出暖橘灯火，木格成剪影）
-      const woodDark = new THREE.MeshStandardMaterial({ color: 0x241216, roughness: 0.82 });
+      const woodDark = new THREE.MeshStandardMaterial({ color: 0x3a1e17, roughness: 0.76 });
       const lattice = new THREE.Group();
       const winTex = T().makeWindowTexture();
       const paperGlow = new THREE.MeshBasicMaterial({ map: winTex, color: new THREE.Color(0.86, 0.8, 0.74) });
@@ -6724,12 +6740,12 @@ void main() {
         panel.add(top, bot, l, r);
         // 步步锦细木格
         for (let i = -2; i <= 2; i++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.115, hh, 0.14), woodDark);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.10, hh, 0.14), woodDark);
           bar.position.x = i * 2.25;
           panel.add(bar);
         }
         for (let j = -2; j <= 2; j++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.115, 0.14), woodDark);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.10, 0.14), woodDark);
           bar.position.y = j * 2.6;
           panel.add(bar);
         }
@@ -6737,10 +6753,10 @@ void main() {
         for (const gx of [-1.125, 1.125]) {
           for (const gy of [-1.3, 1.3]) {
             const cw = 0.78;
-            const fT = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.085, 0.13), woodDark); fT.position.set(gx, gy + cw / 2, 0);
-            const fB = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.085, 0.13), woodDark); fB.position.set(gx, gy - cw / 2, 0);
-            const fL = new THREE.Mesh(new THREE.BoxGeometry(0.085, cw, 0.13), woodDark); fL.position.set(gx - cw / 2, gy, 0);
-            const fR = new THREE.Mesh(new THREE.BoxGeometry(0.085, cw, 0.13), woodDark); fR.position.set(gx + cw / 2, gy, 0);
+            const fT = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.07, 0.13), woodDark); fT.position.set(gx, gy + cw / 2, 0);
+            const fB = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.07, 0.13), woodDark); fB.position.set(gx, gy - cw / 2, 0);
+            const fL = new THREE.Mesh(new THREE.BoxGeometry(0.07, cw, 0.13), woodDark); fL.position.set(gx - cw / 2, gy, 0);
+            const fR = new THREE.Mesh(new THREE.BoxGeometry(0.07, cw, 0.13), woodDark); fR.position.set(gx + cw / 2, gy, 0);
             panel.add(fT, fB, fL, fR);
           }
         }
@@ -6927,7 +6943,7 @@ void main() {
       const flick = 0.82 + Math.sin(t * 7.3) * 0.1 + Math.sin(t * 13.7) * 0.08;
       this.fireLight.intensity = 12 * flick;
       this.coalMat.emissiveIntensity = 2.2 * flick;
-      this.syrupMat.emissiveIntensity = 0.10 + Math.sin(t * 2.1) * 0.025;
+      this.syrupMat.emissiveIntensity = 0.085 + Math.sin(t * 2.1) * 0.022;
       this.syrupTex.map.rotation = t * 0.055;
       this.syrupTex.normalMap.rotation = t * 0.075;
       for (const b of this.bubbles) {
@@ -7447,7 +7463,7 @@ void main() {
 
         // 主光源在左上前方，辅背光透射
         const diff = Math.max(0, nx * -0.42 + ny * -0.55 + nz * 0.72);
-        const spec = Math.pow(Math.max(0, nx * -0.38 + ny * -0.5 + nz * 0.78), 46);
+        const spec = Math.pow(Math.max(0, nx * -0.38 + ny * -0.5 + nz * 0.78), 58);
 
         // 颜色插值（sRGB）
         const lerp = (a1, b1, t) => a1 + (b1 - a1) * t;
@@ -7461,13 +7477,13 @@ void main() {
         }
         // 白霜薄边
         const frost = a > 0.04 && a < 0.28 ? Math.sin(Math.min(1, Math.max(0, (a - 0.04) / 0.24)) * Math.PI) : 0;
-        r = lerp(r, 255, frost * 0.5); g = lerp(g, 232, frost * 0.5); b = lerp(b, 188, frost * 0.5);
+        r = lerp(r, 255, frost * 0.58); g = lerp(g, 236, frost * 0.58); b = lerp(b, 196, frost * 0.58);
 
         // 漫射调光 + 高光
         const shade = 0.76 + diff * 0.52;
-        r = Math.min(255, r * shade + spec * 215);
-        g = Math.min(255, g * shade + spec * 200);
-        b = Math.min(255, b * shade + spec * 150);
+        r = Math.min(255, r * shade + spec * 245);
+        g = Math.min(255, g * shade + spec * 232);
+        b = Math.min(255, b * shade + spec * 190);
 
         // 边缘透金亮边
         const rim = Math.min(1, Math.hypot(gx, gy) * 1.2);
@@ -7612,31 +7628,47 @@ void main() {
       ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (R + 6.5), cy + Math.sin(a) * (R + 6.5), 3.2, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 糖画与竹签绘制
+    // 糖画与竹签绘制：按当前糖画实际包围盒自适应放大并居中装裱在圆窗内
     const sugarCanvas = renderGlossySugar(layer);
-    const drawSize = R * 1.98; // 整张糖层画布映射为圆窗内方形区域（像素）
+    const SLAB = layer.SLAB;
+    const bnd = layer.bounds() || { minX: -2.3, maxX: 2.3, minZ: -2.1, maxZ: 2.3 };
+    const px0 = (bnd.minX / SLAB + 0.5) * 1024, px1 = (bnd.maxX / SLAB + 0.5) * 1024;
+    const py0 = (bnd.minZ / SLAB + 0.5) * 1024, py1 = (bnd.maxZ / SLAB + 0.5) * 1024;
+    const pad = 26;
+    const srcX = Math.max(0, px0 - pad), srcY = Math.max(0, py0 - pad);
+    const srcR = Math.min(1024, px1 + pad), srcB = Math.min(1024, py1 + pad);
+    const srcW = Math.max(32, srcR - srcX), srcH = Math.max(32, srcB - srcY);
+    const maxW = R * 1.30, maxH = R * 1.04; // 圆窗内糖画主体最大宽高（给下方竹签留空间）
+    const sc = Math.min(maxW / srcW, maxH / srcH);
+    const dw = srcW * sc, dh = srcH * sc;
+    const dwX = cx - dw * 0.5;
+    const dwY = (cy - 26) - dh * 0.5;
 
-    // 竹签位置：糖画下缘略偏左/正中，向下伸出
-    const bnd = layer.bounds() || { maxZ: 2.2 };
-    const topLY = -bnd.maxZ + 0.85, botLY = topLY - 2.75;
-    const stickX = cx + 2, yTopPx = cy - (topLY / layer.SLAB) * drawSize, yBotPx = cy - (botLY / layer.SLAB) * drawSize;
-    drawBambooStick(ctx, stickX, yTopPx, yBotPx, 12);
+    // 竹签：上端没入糖画下缘 0.85 单位，下端露出并收在圆窗内沿之上
+    const topLocalY = -bnd.maxZ + 0.85;
+    const botLocalY = topLocalY - 2.75;
+    const pyTopSrc = (0.5 - topLocalY / SLAB) * 1024;
+    const pyBotSrc = (0.5 - botLocalY / SLAB) * 1024;
+    const stickXCard = dwX + (((px0 + px1) * 0.5) - srcX) * (dw / srcW);
+    const yTopCard = dwY + (pyTopSrc - srcY) * (dh / srcH);
+    const yBotCard = Math.min(dwY + (pyBotSrc - srcY) * (dh / srcH), cy + R - 14);
+    const stickW = Math.max(11, Math.min(15, dw * 0.024));
+    drawBambooStick(ctx, stickXCard, yTopCard, yBotCard, stickW);
 
-    // 糖画投影（模糊叠层）
+    // 糖画柔和投影 + 本体
     const shadowC = document.createElement('canvas');
     shadowC.width = shadowC.height = 1024;
     const sctx = shadowC.getContext('2d');
     sctx.drawImage(sugarCanvas, 0, 0);
     sctx.globalCompositeOperation = 'source-in';
-    sctx.fillStyle = 'rgba(45, 4, 8, 0.30)';
+    sctx.fillStyle = 'rgba(45, 4, 8, 0.32)';
     sctx.fillRect(0, 0, 1024, 1024);
     ctx.save();
-    ctx.shadowColor = 'rgba(35, 2, 5, 0.28)';
-    ctx.shadowBlur = 20;
-    ctx.drawImage(shadowC, cx - drawSize / 2 + 16, cy - drawSize / 2 + 26, drawSize, drawSize);
+    ctx.shadowColor = 'rgba(35, 2, 5, 0.30)';
+    ctx.shadowBlur = 22;
+    ctx.drawImage(shadowC, srcX, srcY, srcW, srcH, dwX + 14, dwY + 22, dw, dh);
     ctx.restore();
-
-    ctx.drawImage(sugarCanvas, cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize);
+    ctx.drawImage(sugarCanvas, srcX, srcY, srcW, srcH, dwX, dwY, dw, dh);
 
     // 4. 左侧文字排版（竖排大标题 + 年份 + 祝词 + 落款 + 印章）
     ctx.fillStyle = gold;
@@ -8767,8 +8799,8 @@ void main() {
         const mx = e.clientX - prevX, my = e.clientY - prevY;
         holdRot.goalYaw += mx * 0.0085;
         holdRot.goalPitch += my * 0.0075;
-        holdRot.goalPitch = Math.max(-1.05, Math.min(1.05, holdRot.goalPitch));
-        holdRot.goalYaw = Math.max(-1.25, Math.min(1.25, holdRot.goalYaw));
+        holdRot.goalPitch = Math.max(-0.5, Math.min(0.5, holdRot.goalPitch));
+        holdRot.goalYaw = Math.max(-0.68, Math.min(0.68, holdRot.goalYaw));
       }
       leftDown.lastX = e.clientX;
       leftDown.lastY = e.clientY;
