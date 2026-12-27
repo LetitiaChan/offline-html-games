@@ -79,32 +79,6 @@
       }
     },
     {
-      "file": "铁树开花.html",
-      "title": "铁树开花",
-      "category": "新年贺卡",
-      "total": 91,
-      "breakdown": {
-        "visual": 27,
-        "gameplay": 23,
-        "audio": 13,
-        "craft": 19,
-        "creativity": 9
-      },
-      "note": "最打动人的是亲手把铁花甩上枝头，一点点打出新年祝福，最后看见整棵树开花。声音和光影很好地托住了这一刻。主要不足是初次操作引导偏弱，盛放时部分灯字被强光盖住。",
-      "reviewer": {
-        "model": "gpt-6.3-astra",
-        "effort": "max",
-        "rubricVersion": "1.0",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T12:03:10+08:00",
-        "session": "01a2b5a8-3230-7303-84f3-ebc8485d6d6d",
-        "artifact": "d582be6dba56027dd85d1bdad311c2b699a24c7856e09dd32802e23ab0d01f16",
-        "rubric": "9bb260e5e6dd8c77d1f6453f31497dad52a98e59f224a3c423e8b7ad7753ec90",
-        "anchors": "2f112952fdb35f0936c6dc23bad0aea5d9f8d7ea0603fe355d7b1433d8c3f54c",
-        "evidence": "d2915310de0a0761963215f583bb3718138ccd214977be6871fb6feb26fe8c9b"
-      }
-    },
-    {
       "file": "织光2027.html",
       "title": "织光 · 2027",
       "category": "新年贺卡",
@@ -677,5 +651,7 @@
       }
     }
   ],
-  "pending": {}
+  "pending": {
+    "铁树开花.html": "待复评"
+  }
 }

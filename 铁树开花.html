@@ -64,7 +64,10 @@ body.muted #b-sound .w { display: none; }
 #wish.on { opacity: 1; pointer-events: auto; }
 #wish .line { display: block; }
 #wish .two { margin-top: 2.4em; color: var(--gold); }
-#wish .by { font-size: .66em; margin-top: 7.2em; opacity: .86; min-width: 1em; }
+#wish .by { font-size: .66em; margin-top: 7.2em; opacity: .96; min-width: 1em; text-shadow: -1px -1px 0 rgba(4, 8, 20, .88), 1px -1px 0 rgba(4, 8, 20, .88), -1px 1px 0 rgba(4, 8, 20, .88), 1px 1px 0 rgba(4, 8, 20, .88), 0 -1px 0 rgba(4, 8, 20, .88), 0 1px 0 rgba(4, 8, 20, .88), -1px 0 0 rgba(4, 8, 20, .88), 1px 0 0 rgba(4, 8, 20, .88), 0 0 16px rgba(4, 8, 20, 1), 0 0 5px rgba(4, 8, 20, .95); }
+@supports (paint-order: stroke fill) {
+  #wish .by { -webkit-text-stroke: 2px rgba(4, 8, 20, .86); paint-order: stroke fill; }
+}
 #wish em { font: 400 1.5em/1 var(--brush); margin-bottom: .12em; color: var(--gold); }
 #wish-what { background: linear-gradient(rgba(255, 207, 133, .55), rgba(255, 207, 133, .55)) 0 0 / 1px 100% no-repeat; padding-left: 6px; }
 #wish .edit { position: absolute; left: 50%; bottom: -2.5em; writing-mode: horizontal-tb; transform: translateX(-50%); font: 400 .62em/1.7em var(--brush); letter-spacing: 0; width: 1.7em; text-align: center; border-radius: 3px; background: var(--red); color: #ffe9d2; text-shadow: none; opacity: .88; }
@@ -100,15 +103,17 @@ body.muted #b-sound .w { display: none; }
 @media (orientation: portrait) {
   #title { top: calc(14px + var(--st)); left: calc(16px + var(--sl)); }
   #title h1 { font-size: clamp(30px, 4.5vh, 44px); }
-  #tools { top: calc(8px + var(--st)); right: calc(6px + var(--sr)); }
+  #tools { top: calc(2px + var(--st)); right: calc(6px + var(--sr)); }
+  #tools button { width: 40px; height: 40px; }
   #hint { bottom: calc(18px + var(--sb)); font-size: clamp(16px, 4.4vw, 22px); letter-spacing: .06em; white-space: normal; width: 88vw; justify-content: center; text-align: center; line-height: 1.5; }
   #hint-text { text-wrap: balance; }
   #hint::before { inset: -14px -30px; }
-  #wish { writing-mode: horizontal-tb; right: auto; left: 50%; top: calc(66px + var(--st)); transform: translateX(-50%); width: 88vw; text-align: center; font-size: clamp(18px, 5.2vw, 28px); line-height: 1.6; letter-spacing: .06em; }
+  #wish { writing-mode: horizontal-tb; right: auto; left: 50%; top: calc(38px + var(--st)); transform: translateX(-50%); width: 94vw; text-align: center; font-size: clamp(13px, min(5.0vw, calc(91vw / var(--wish-cols, 14))), 26px); line-height: 1.34; letter-spacing: .05em; }
+  #wish .one { white-space: nowrap; }
   #wish .two, #wish .by { margin-top: 0; }
-  #wish em { margin: 0 .1em 0 0; font-size: 1.35em; }
+  #wish em { margin: 0 .08em 0 0; font-size: 1.3em; }
   #wish-what { background: linear-gradient(rgba(255, 207, 133, .55), rgba(255, 207, 133, .55)) 0 100% / 100% 1px no-repeat; padding: 0 0 2px; }
-  #wish .edit { position: static; display: inline-block; transform: none; margin-top: .5em; }
+  #wish .edit { position: static; display: inline-block; transform: none; margin-top: .22em; }
   body.done #title { opacity: 0; }
 }
 @media (max-height: 460px) {
@@ -147,15 +152,15 @@ body.muted #b-sound .w { display: none; }
   <span id="hint-text"></span>
 </div>
 
-<button id="wish" type="button" aria-label="改写祝福" title="点一下，换成你自己的那件事">
-  <span class="line one"><em>愿</em><span id="wish-what">你等了很久的那件事</span>，</span>
+<button id="wish" type="button" aria-label="改写祝福" title="点一下，换成你自己的祝福">
+  <span class="line one"><em>愿</em><span id="wish-what">您万事顺遂，阖家安康</span>，</span>
   <span class="line two">今年开花。</span>
   <span class="line by" id="wish-by"></span>
   <span class="edit" aria-hidden="true">改</span>
 </button>
 
 <form id="panel" hidden autocomplete="off">
-  <label>你等了很久的那件事<input id="in-what" type="text" maxlength="14" placeholder="比如：和你一起回家过年"></label>
+  <label>写下新年祝福<input id="in-what" type="text" maxlength="14" placeholder="比如：您万事顺遂，阖家安康"></label>
   <label>落款<input id="in-by" type="text" maxlength="10" placeholder="你的名字"></label>
   <div class="row"><button type="button" id="p-cancel">不改了</button><button type="submit" id="p-ok">写上</button></div>
 </form>
@@ -6704,6 +6709,31 @@ void main() {
     g.setAttribute('aF', new THREE.Float32BufferAttribute(F, 1));
     g.setIndex(I);
     g.computeVertexNormals();
+
+    // 最内圈山脚向下延伸裙边，避免竖屏高位俯视时露出山底与深色天空的断层
+    const baseN = g.attributes.normal.array;
+    const row = NA + 1;
+    const baseVerts = P.length / 3;
+    const N = new Float32Array(baseN.length + row * 3);
+    N.set(baseN);
+    for (let i = 0; i <= NA; i++) {
+      const k = i * 3;
+      P.push(P[k], -28, P[k + 2]);
+      F.push(0);
+      const nk = (baseVerts + i) * 3;
+      N[nk] = baseN[k];
+      N[nk + 1] = baseN[k + 1];
+      N[nk + 2] = baseN[k + 2];
+      if (i < NA) {
+        const s0 = baseVerts + i, s1 = s0 + 1;
+        I.push(s0, s1, i, s1, i + 1, i);
+      }
+    }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    g.setAttribute('aF', new THREE.Float32BufferAttribute(F, 1));
+    g.setIndex(I);
+
     const m = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       uniforms: { uGlow: { value: 0 } },
@@ -6716,7 +6746,8 @@ void main() {
           float moon = clamp(dot(N, normalize(vec3(.72, .42, .30))), 0., 1.);
           vec3 c = mix(vec3(.020,.024,.034), vec3(.60,.70,.88), snow)*(vec3(.030,.046,.084)*(.5 + .5*N.y) + vec3(.155,.190,.260)*moon*moon);
           vec3 fog = vec3(.030,.049,.088);
-          c = mix(c, fog, clamp(.20 + .30*f + .55*exp(-max(p.y, 0.)*.42), 0., 1.));
+          float low = smoothstep(.6, -2.0, p.y);
+          c = mix(c, fog, max(clamp(.20 + .30*f + .55*exp(-max(p.y, 0.)*.42), 0., 1.), low));
           c += vec3(1.,.46,.14)*uGlow*.010*exp(-p.x*p.x*.0006);
           gl_FragColor = vec4(c, 1.);
         }`
@@ -8968,7 +8999,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const WHAT = '你等了很久的那件事';
+  const WHAT = '您万事顺遂，阖家安康';
   const LEFT = ['', '还有三盏灯没亮。', '还有两盏灯没亮。', '还有一盏灯没亮。'];
   const HAVE = new Set(window.IB_KAI || '');
   /** 这行字里有没有打包字体没收的汉字。 */
@@ -9093,6 +9124,8 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       $('wish-what').textContent = this.what;
       $('wish-by').textContent = this.by;
       $('wish-by').hidden = !this.by;
+      const cols = [...this.what].reduce((n, c) => n + (/[\u0000-\u00ff]/.test(c) ? 0.65 : 1.08), 3.1);
+      $('wish').style.setProperty('--wish-cols', cols.toFixed(2));
       document.querySelectorAll('#wish .one, #wish .two').forEach((e) => e.classList.toggle('sys', rare(this.what)));
       $('wish-by').classList.toggle('sys', rare(this.by));
     },
@@ -9140,12 +9173,19 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
         g.shadowColor = 'rgba(4,8,20,.95)';
         g.shadowBlur = b;
       };
-      const vert = (str, x, y, s, step, font, color) => {
+      const vert = (str, x, y, s, step, font, color, stroke) => {
         g.font = `${s}px ${font}`;
         g.fillStyle = color;
+        if (stroke) {
+          g.strokeStyle = 'rgba(4,8,20,.88)';
+          g.lineWidth = Math.max(2, s * 0.11);
+          g.lineJoin = 'round';
+        }
         for (const ch of str) {
           const p = '，。、'.includes(ch);
-          g.fillText(ch, x + (p ? s * 0.58 : 0), y + (p ? -s * 0.5 : 0));
+          const cx = x + (p ? s * 0.58 : 0), cy = y + (p ? -s * 0.5 : 0);
+          if (stroke) g.strokeText(ch, cx, cy);
+          g.fillText(ch, cx, cy);
           y += step * (p ? 0.7 : 1);
         }
         return y;
@@ -9174,7 +9214,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
         vert(this.what + '，', x, yy + s * 1.72, s, st, K, IV);
         x -= s * 1.8;
         vert('今年开花。', x, yy + s * 2.5, s, st, K, GO);
-        if (this.by) vert(this.by, x - s * 1.6, yy + s * 5.2, s * 0.68, s * 0.8, KB, IV);
+        if (this.by) vert(this.by, x - s * 1.6, yy + s * 5.2, s * 0.68, s * 0.8, KB, IV, true);
       } else {
         glow(26);
         if (!done) {
@@ -9198,6 +9238,10 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
         g.fillText('今年开花。', W / 2, H * 0.05 + s * 1.62);
         if (this.by) {
           g.font = `${s * 0.66}px ${KB}`;
+          g.strokeStyle = 'rgba(4,8,20,.88)';
+          g.lineWidth = Math.max(2, s * 0.08);
+          g.lineJoin = 'round';
+          g.strokeText(this.by, W / 2, H * 0.05 + s * 3.0);
           g.fillStyle = IV;
           g.fillText(this.by, W / 2, H * 0.05 + s * 3.0);
         }
