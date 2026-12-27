@@ -6,8 +6,8 @@ from pathlib import Path
 from datetime import datetime
 
 MAXIMA = dict(visual=30, gameplay=25, audio=15, craft=20, creativity=10)
-POLICY = dict(model="gpt-6.3-astra", effort="max", rubricVersion="1.0", blindReview=True,
-              rubric="9bb260e5e6dd8c77d1f6453f31497dad52a98e59f224a3c423e8b7ad7753ec90",
+POLICY = dict(model="gpt-6.3-astra", effort="max", rubricVersion="2.0", blindReview=True,
+              rubric="2806b501b4df260ef84ee3653392c1e9ff3698f599553bd6d55795d2c3f96687",
               anchors="2f112952fdb35f0936c6dc23bad0aea5d9f8d7ea0603fe355d7b1433d8c3f54c")
 
 
