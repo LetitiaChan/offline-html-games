@@ -193,7 +193,7 @@ def render(root, data, receipts, source=None):
         for game in games:
             if game["category"] != cat:
                 continue
-            value = str(game["score"]["total"]) if "score" in game else game["reviewStatus"]
+            value = f'{game["score"]["total"]:.1f}' if "score" in game else game["reviewStatus"]
             row, count = re.subn(r"^(\|.*?(?<!\\)\|)[^|]*\|", lambda m: m[1] + " " + value + " |", rows[game["file"]])
             if count != 1:
                 raise ValueError(game["file"])

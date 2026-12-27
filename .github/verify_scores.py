@@ -1,14 +1,22 @@
 """Shared validation used by local publication and GitHub Pages (standard library)."""
 import json
+import math
 import re
 from hashlib import sha256
 from pathlib import Path
 from datetime import datetime
 
 MAXIMA = dict(visual=30, gameplay=25, audio=15, craft=20, creativity=10)
-POLICY = dict(model="gpt-6.3-astra", effort="max", rubricVersion="2.0", blindReview=True,
-              rubric="2806b501b4df260ef84ee3653392c1e9ff3698f599553bd6d55795d2c3f96687",
-              anchors="2f112952fdb35f0936c6dc23bad0aea5d9f8d7ea0603fe355d7b1433d8c3f54c")
+POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.0", blindReview=True,
+              rubric="6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
+              anchors="2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5")
+
+
+def scaled_int(value, factor):
+    if type(value) not in (int, float) or not math.isfinite(value):
+        return None
+    n = round(value * factor)
+    return n if abs(value * factor - n) < 1e-6 else None
 
 
 def fingerprint(path):
@@ -37,9 +45,17 @@ def validate(root, data, receipts):
             raise ValueError("无效会话 " + f)
         if not re.fullmatch(r"[a-f0-9]{64}", m["evidence"]) or not datetime.fromisoformat(m["reviewedAt"]).tzinfo:
             raise ValueError("无效会话 " + f)
-        if set(b) != set(MAXIMA) or any(type(b[k]) != int or not 0 <= b[k] <= n for k, n in MAXIMA.items()):
+        if set(b) != set(MAXIMA):
             raise ValueError("无效维度 " + f)
-        if type(e["total"]) != int or sum(b.values()) != e["total"] or not e["note"].strip():
+        units = {}
+        for k, n in MAXIMA.items():
+            u = scaled_int(b[k], 100)
+            if u is None or not 0 <= u <= n * 100:
+                raise ValueError("无效维度 " + f)
+            units[k] = u
+        expected_tenths = (sum(units.values()) + 5) // 10
+        actual_tenths = scaled_int(e["total"], 10)
+        if actual_tenths is None or actual_tenths != expected_tenths or not e["note"].strip():
             raise ValueError("无效总分或评语 " + f)
         if receipts.get(m["session"]) != receipt(e):
             raise ValueError("与评审记录不符 " + f)
