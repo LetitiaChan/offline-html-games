@@ -40,11 +40,18 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .seal { display: grid; place-items: center; width: clamp(24px, 3.7vh, 38px); aspect-ratio: 1; background: var(--red); color: #ffe9d2; border-radius: 3px; writing-mode: vertical-rl; font: 400 clamp(11px, 1.62vh, 17px)/1 var(--brush); box-shadow: 0 0 0 1px rgba(255, 220, 190, .12) inset; }
 body.done #title { opacity: .92; }
 
-/* 右上三个细线按钮 */
-#tools { position: fixed; top: calc(2.2vh + var(--st)); right: calc(1.6vw + var(--sr)); display: flex; gap: 2px; transition: opacity .8s; }
-#tools button { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; opacity: .72; transition: opacity .2s, background .2s; }
-#tools button:hover, #tools button:focus-visible { opacity: 1; background: rgba(255, 214, 150, .10); outline: none; }
-#tools svg { width: 23px; height: 23px; fill: none; stroke: var(--ivory); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(4, 9, 22, .9)); }
+/* 右上按钮：声音、存图、再来一年 */
+#tools { position: fixed; top: calc(2.2vh + var(--st)); right: calc(1.6vw + var(--sr)); display: flex; align-items: center; gap: 6px; transition: opacity .8s; }
+#tools button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; opacity: .76; transition: opacity .25s, background .25s, border-color .25s, box-shadow .25s, transform .15s; }
+#tools button:hover, #tools button:focus-visible { opacity: 1; background: rgba(255, 214, 150, .14); outline: none; }
+#tools svg { width: 22px; height: 22px; fill: none; stroke: var(--ivory); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px rgba(4, 9, 22, .9)); }
+#tools #b-again { width: auto; height: 38px; padding: 0 14px 0 11px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; letter-spacing: .08em; color: var(--ivory); background: rgba(8, 14, 28, .46); border: 1px solid rgba(255, 214, 150, .38); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); opacity: .88; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+#tools #b-again svg { width: 17px; height: 17px; flex-shrink: 0; }
+#tools #b-again .lbl { white-space: nowrap; text-shadow: 0 1px 4px rgba(4, 8, 20, .9); }
+#tools #b-again:hover, #tools #b-again:focus-visible { background: rgba(179, 35, 26, .68); border-color: rgba(255, 207, 133, .75); }
+#tools #b-again:active { transform: scale(.96); }
+body.done #tools #b-again { opacity: 1; color: #fff2dc; background: linear-gradient(180deg, rgba(196, 46, 34, .88), rgba(146, 24, 18, .92)); border-color: rgba(255, 212, 140, .78); box-shadow: 0 4px 18px rgba(179, 35, 26, .48), 0 0 14px rgba(255, 195, 110, .28), 0 0 0 1px rgba(255, 232, 190, .18) inset; }
+body.done #tools #b-again:hover, body.done #tools #b-again:focus-visible { background: linear-gradient(180deg, rgba(214, 54, 40, .95), rgba(164, 28, 20, .96)); box-shadow: 0 6px 22px rgba(179, 35, 26, .6), 0 0 18px rgba(255, 205, 125, .42); }
 #b-sound .x { display: none; }
 body.muted #b-sound .x { display: inline; }
 body.muted #b-sound .w { display: none; }
@@ -109,12 +116,14 @@ body.muted #b-sound .w { display: none; }
 @media (orientation: portrait) {
   #title { top: calc(14px + var(--st)); left: calc(16px + var(--sl)); }
   #title h1 { font-size: clamp(30px, 4.5vh, 44px); }
-  #tools { top: calc(2px + var(--st)); right: calc(6px + var(--sr)); }
-  #tools button { width: 40px; height: 40px; }
+  #tools { top: calc(4px + var(--st)); right: calc(8px + var(--sr)); gap: 4px; }
+  #tools button { width: 38px; height: 38px; }
+  #tools #b-again { width: auto; height: 32px; padding: 0 11px 0 9px; font-size: 13px; gap: 5px; }
+  #tools #b-again svg { width: 15px; height: 15px; }
   #hint { bottom: calc(18px + var(--sb)); font-size: clamp(16px, 4.4vw, 22px); letter-spacing: .06em; white-space: normal; width: 88vw; justify-content: center; text-align: center; line-height: 1.5; }
   #hint-text { text-wrap: balance; }
   #hint::before { inset: -14px -30px; }
-  #wish { writing-mode: horizontal-tb; right: auto; left: 50%; top: calc(38px + var(--st)); transform: translateX(-50%); width: 94vw; text-align: center; font-size: clamp(13px, min(5.0vw, calc(91vw / var(--wish-cols, 14))), 26px); line-height: 1.34; letter-spacing: .05em; }
+  #wish { writing-mode: horizontal-tb; right: auto; left: 50%; top: calc(42px + var(--st)); transform: translateX(-50%); width: 94vw; text-align: center; font-size: clamp(13px, min(5.0vw, calc(91vw / var(--wish-cols, 14))), 26px); line-height: 1.34; letter-spacing: .05em; }
   #wish .one { white-space: nowrap; }
   #wish .two, #wish .by { margin-top: 0; }
   #wish em { margin: 0 .08em 0 0; font-size: 1.3em; }
@@ -150,6 +159,7 @@ body.muted #b-sound .w { display: none; }
   </button>
   <button id="b-again" type="button" aria-label="再来一年" title="再来一年（R）">
     <svg viewBox="0 0 24 24"><path d="M18.6 9.2A7.2 7.2 0 1 0 19.2 13"/><path d="M19.4 4.6v4.8h-4.8"/></svg>
+    <span class="lbl">再来一年</span>
   </button>
 </nav>
 
@@ -8685,6 +8695,56 @@ void main() {
 
   let ctx = null, master, fxBus, musBus, ambBus, verb, windG, fireG, windF, muted = false;
   let musicEnd = 0, chargeLen = 0, nextRoll = 0, restAt = 0, songOn = 0;
+  let cue = null;
+
+  /** 创建新一轮演出音轨分组：点击「再来一年」时整组淡出并停掉全部预排音符，杜绝重叠。 */
+  function freshCue() {
+    const dry = ctx.createGain(), wet = ctx.createGain();
+    dry.gain.value = 1;
+    wet.gain.value = 1;
+    dry.connect(musBus);
+    wet.connect(verb);
+    return { dry, wet, fx: new Set(), nodes: new Set() };
+  }
+
+  function trackNode(group, node) {
+    if (!group || !node) return;
+    group.nodes.add(node);
+    node.onended = () => {
+      group.nodes.delete(node);
+      try { node.disconnect(); } catch (e) {}
+    };
+  }
+
+  function stopCue(group, fadeSec) {
+    if (!group || !ctx) return;
+    const t = ctx.currentTime, dur = fadeSec || 0.35;
+    group.dry.gain.cancelScheduledValues(t);
+    group.wet.gain.cancelScheduledValues(t);
+    group.dry.gain.setValueAtTime(group.dry.gain.value, t);
+    group.wet.gain.setValueAtTime(group.wet.gain.value, t);
+    group.dry.gain.linearRampToValueAtTime(0, t + dur);
+    group.wet.gain.linearRampToValueAtTime(0, t + dur);
+    for (const fg of group.fx) {
+      fg.gain.cancelScheduledValues(t);
+      fg.gain.setValueAtTime(fg.gain.value, t);
+      fg.gain.linearRampToValueAtTime(0, t + dur);
+    }
+    const stopAt = t + dur + 0.04;
+    for (const n of group.nodes) {
+      try { n.stop(stopAt); } catch (e) {}
+    }
+    setTimeout(() => {
+      for (const n of group.nodes) {
+        try { n.stop(); } catch (e) {}
+        try { n.disconnect(); } catch (e) {}
+      }
+      group.nodes.clear();
+      group.fx.clear();
+      try { group.dry.disconnect(); } catch (e) {}
+      try { group.wet.disconnect(); } catch (e) {}
+    }, Math.round((dur + 0.15) * 1000));
+  }
 
   function build(c) {
     ctx = c;
@@ -8745,6 +8805,7 @@ void main() {
     vg.gain.value = 0.85;
     verb.connect(vg);
     vg.connect(glue);
+    cue = freshCue();
   }
 
   function play(name, o) {
@@ -8771,12 +8832,40 @@ void main() {
       g.connect(p);
       end = p;
     }
-    end.connect(o.bus || fxBus);
-    if (o.v) {
-      const e = ctx.createGain();
-      e.gain.value = o.v;
-      end.connect(e);
-      e.connect(verb);
+    const isMus = o.bus === musBus;
+    const grp = (isMus || o.cue) ? cue : null;
+    if (isMus && grp) {
+      end.connect(grp.dry);
+      if (o.v) {
+        const e = ctx.createGain();
+        e.gain.value = o.v;
+        end.connect(e);
+        e.connect(grp.wet);
+      }
+      trackNode(grp, s);
+    } else {
+      if (grp) {
+        const cut = ctx.createGain();
+        cut.gain.value = 1;
+        end.connect(cut);
+        cut.connect(o.bus || fxBus);
+        if (o.v) {
+          const e = ctx.createGain();
+          e.gain.value = o.v;
+          cut.connect(e);
+          e.connect(verb);
+        }
+        grp.fx.add(cut);
+        trackNode(grp, s);
+      } else {
+        end.connect(o.bus || fxBus);
+        if (o.v) {
+          const e = ctx.createGain();
+          e.gain.value = o.v;
+          end.connect(e);
+          e.connect(verb);
+        }
+      }
     }
     s.start(t);
     return { s, g };
@@ -8821,10 +8910,14 @@ void main() {
     e.connect(mix);
     ng.connect(mix);
     mix.connect(lp);
-    lp.connect(musBus);
+    const grp = cue;
+    lp.connect(grp ? grp.dry : musBus);
     sd.gain.value = 0.5;
     lp.connect(sd);
-    sd.connect(verb);
+    sd.connect(grp ? grp.wet : verb);
+    trackNode(grp, o);
+    trackNode(grp, lfo);
+    trackNode(grp, n);
     o.start(t);
     lfo.start(t);
     n.start(t, rnd());
@@ -8965,7 +9058,7 @@ void main() {
 
     phrase(k) {
       if (!ctx) return;
-      play('ling', { g: 0.12, rate: [1, 1.122, 1.26, 1.498][k], v: 0.6, lp: 5600, pan: [-0.5, -0.2, 0.2, 0.5][k] });
+      play('ling', { g: 0.12, rate: [1, 1.122, 1.26, 1.498][k], v: 0.6, lp: 5600, pan: [-0.5, -0.2, 0.2, 0.5][k], cue: true });
       const t = Math.max(ctx.currentTime + 0.12, musicEnd);
       const parts = [
         { z: 1, b: 1, lp: 5000 },
@@ -8979,36 +9072,36 @@ void main() {
       tail.forEach((s, j) => z(s, musicEnd - BEAT * 0.85 + j * 0.09, 0.12 - j * 0.015, -0.2 + j * 0.14, parts.lp));
     },
     ready() {
-      play('luo', { g: 0.3, v: 0.5 });
-      play('siz', { g: 0.3, rate: 0.6, pan: -0.5, v: 0.2 });
+      play('luo', { g: 0.3, v: 0.5, cue: true });
+      play('siz', { g: 0.3, rate: 0.6, pan: -0.5, v: 0.2, cue: true });
     },
     finale() {
       if (!ctx) return;
       const t = ctx.currentTime;
-      play('burst2', { g: 0.85, v: 0.45 });
-      play('luo', { g: 0.62, v: 0.6 });
-      play('cym', { g: 0.4, v: 0.5 });
-      play('drum', { g: 0.72, rate: 0.78, v: 0.34 });
+      play('burst2', { g: 0.85, v: 0.45, cue: true });
+      play('luo', { g: 0.62, v: 0.6, cue: true });
+      play('cym', { g: 0.4, v: 0.5, cue: true });
+      play('drum', { g: 0.72, rate: 0.78, v: 0.34, cue: true });
       // 火头顺着树往下烧：滚奏渐强
       const T = 1.95, n = 34;
       for (let i = 0; i < n; i++) {
         const u = i / n;
-        play('roll', { at: t + 0.45 + T * (1 - Math.pow(1 - u, 1.45)) * 0.92, g: 0.10 + 0.42 * u * u, rate: 0.92 + 0.2 * u, pan: i % 2 ? 0.12 : -0.12, v: 0.15 });
+        play('roll', { at: t + 0.45 + T * (1 - Math.pow(1 - u, 1.45)) * 0.92, g: 0.10 + 0.42 * u * u, rate: 0.92 + 0.2 * u, pan: i % 2 ? 0.12 : -0.12, v: 0.15, cue: true });
       }
     },
     /** 火头到树根的那一刻，全曲合奏起。 */
     bloom() {
       if (!ctx) return;
       const t = Math.max(ctx.currentTime + 0.03, Math.min(musicEnd, ctx.currentTime + 0.5));
-      play('drum', { at: t, g: 0.78, rate: 0.85, v: 0.34 });
-      play('luo', { at: t, g: 0.5, v: 0.5 });
-      play('burst2', { at: t, g: 0.5, v: 0.3 });
+      play('drum', { at: t, g: 0.78, rate: 0.85, v: 0.34, cue: true });
+      play('luo', { at: t, g: 0.5, v: 0.5, cue: true });
+      play('burst2', { at: t, g: 0.5, v: 0.3, cue: true });
       let q = t;
       for (let k = 0; k < 4; k++) q = line(k, q, { z: 1, p: 1, d: 1, b: 2, k: 0.9 }, BEAT);
       for (let k = 0; k < 4; k++) q = line(k, q, { z: 1, p: k % 2, d: k !== 1, b: 2, k: k < 3 ? 1 : 0.8 }, k === 3 ? BEAT * 1.12 : BEAT);
-      play('drum', { at: q, g: 0.66, rate: 0.85, v: 0.34 });
-      play('luo', { at: q, g: 0.46, v: 0.6 });
-      play('ling', { at: q + 0.1, g: 0.12, v: 0.7, lp: 5600 });
+      play('drum', { at: q, g: 0.66, rate: 0.85, v: 0.34, cue: true });
+      play('luo', { at: q, g: 0.46, v: 0.6, cue: true });
+      play('ling', { at: q + 0.1, g: 0.12, v: 0.7, lp: 5600, cue: true });
       [-12, -5, 0, 4, 7, 12, 16, 19].forEach((s, i) => z(s, q + i * 0.045, 0.30 - i * 0.012, -0.18 + i * 0.04, 6600));
       songOn = q;
       musicEnd = q + 1.5;
@@ -9017,6 +9110,7 @@ void main() {
     gust() {
       if (!ctx) return;
       const t = ctx.currentTime;
+      chargeLen = 0;
       windG.gain.cancelScheduledValues(t);
       windG.gain.setTargetAtTime(1.0, t, 0.35);
       windG.gain.setTargetAtTime(0.20, t + 1.9, 0.7);
@@ -9024,9 +9118,9 @@ void main() {
       windF.frequency.setTargetAtTime(900, t + 1.9, 0.6);
       musicEnd = 0;
       restAt = 0;
-      musBus.gain.setTargetAtTime(0, t, 0.35);
-      musBus.gain.setTargetAtTime(1.28, t + 2.4, 0.1);
-      setTimeout(() => (musicEnd = 0), 100);
+      const old = cue;
+      cue = freshCue();
+      stopCue(old, 0.35);
     },
     bleat() {
       play(rnd() < 0.5 ? 'baa0' : 'baa1', { g: 0.5, rate: 0.97 + rnd() * 0.1, pan: 0.6, v: 0.2 });
@@ -9055,16 +9149,17 @@ void main() {
   });
 
   A._need = need;
+  A._activeCount = () => (cue ? cue.nodes.size : 0);
   /** 仅供验收：把一段演出渲染成波形，检查响度、削波与频谱。 */
   A.renderOffline = async function (sec, script) {
-    const keep = [ctx, master, fxBus, musBus, ambBus, verb, windG, fireG, windF, musicEnd];
+    const keep = [ctx, master, fxBus, musBus, ambBus, verb, windG, fireG, windF, musicEnd, cue];
     const off = new OfflineAudioContext(2, Math.ceil(sec * SR), SR);
     build(off);
     A.ambience();
     musicEnd = 0;
     script(A, off);
     const b = await off.startRendering();
-    [ctx, master, fxBus, musBus, ambBus, verb, windG, fireG, windF, musicEnd] = keep;
+    [ctx, master, fxBus, musBus, ambBus, verb, windG, fireG, windF, musicEnd, cue] = keep;
     return b;
   };
 })();
@@ -9423,7 +9518,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
     name: 'land',
     smith: [-5.75, 4.3], aim: [0.9, 1.6], furnace: [-8.35, 2.0],
     sheep: [6.35, 4.7], sheepDir: [-1, -0.28], sheepScale: 1.16,
-    lanterns: [[-3.75, 4.1, 1.55], [-1.32, 5.05, 1.85], [1.35, 5.0, 1.85], [3.8, 4.05, 1.55]], lanternScale: 1.08,
+    lanterns: [[-3.75, 4.1, 1.55], [-1.32, 5.75, 1.85], [1.35, 5.7, 1.85], [3.8, 4.05, 1.55]], lanternScale: 1.08,
     digits: [[-3.3, 4.3, 2.15, 5.3], [-1.1, 4.3, 2.15, 5.3], [1.1, 4.3, 2.15, 5.3], [3.3, 4.3, 2.15, 5.3]],
     mirrorH: 1.5, halfW: 8.1, fov: 38,
     cam: {
@@ -9520,6 +9615,8 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       this.press = null;
       this.auto = null;
       this.fillT = -1;
+      this.flying = false;
+      this.finalPending = false;
       this.resetting = 0;
       this.world.digits.burn.forEach((b) => b.set(0, -99, 0, 0));
       this.burnGoal = [0, 0, 0, 0];
@@ -9527,7 +9624,11 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       this.world.shared.ground.uRing.value.z = -1;
       if (!first) {
         this.tree.resetHeat();
-        this.lan.items.forEach((l) => (l.on = false));
+        this.lan.items.forEach((l) => {
+          l.on = false;
+          l.claimed = false;
+          l.litDone = false;
+        });
       }
       this.tree.ember.value = 1;
       document.body.classList.remove('done');
@@ -9752,14 +9853,14 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
     /** 目标点落到实处：灯笼枝、树枝、树干或雪地。 */
     resolve(g) {
       if (g.y <= 0.01) return { kind: 'ground', pos: g.clone() };
-      if (this.n >= 4 && !this.final && g.y > 1.2) {
+      if (this.n >= 4 && !this.final && !this.finalPending && g.y > 1.2) {
         const node = this.tree.top;
         return { kind: 'final', node, pos: this.tree.pos(node, new V3()) };
       }
       const assist = [1.9, 2.5, 9][Math.min(2, this.miss)];
       let best = -1, bd = assist;
       this.lan.items.forEach((l, i) => {
-        if (l.on || l.claimed) return;
+        if (l.on || l.claimed || l.litDone) return;
         const d = Math.hypot(l.anchor.x - g.x, (l.anchor.y + 0.7 - g.y) * 0.8);
         if (d < bd) {
           bd = d;
@@ -9783,6 +9884,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       const dist = from.distanceTo(hit.pos);
       const tf = clamp(0.24 + dist * 0.036, 0.42, 0.74);
       if (hit.kind === 'lantern') this.lan.items[hit.i].claimed = true;
+      if (hit.kind === 'final') this.finalPending = true;
       this.fx.stream((d, out) => this.smith.bowlAt(Math.min(1, 0.64 + d * 1.9), out), hit.pos, tf, now);
       const v = IB.ballistics.aim(from.x, from.y, from.z, hit.pos.x, hit.pos.y, hit.pos.z, 0.3, tf, new V3());
       this.iron = { from, v, t0: now, tf, pos: from.clone() };
@@ -9849,8 +9951,11 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
 
     lightLantern(i, p) {
       const now = this.now, l = this.lan.items[i], D = this.world.digits;
+      // 防止连点在 0.36s 延迟亮灯窗口内重复命中同一盏灯，跳过其他灯与数字
+      if (l.litDone) return;
+      l.litDone = true;
+      l.claimed = true;
       const k = ++this.n;
-      l.claimed = false;
       IB.at(now + 0.36, () => {
         this.lan.set(i, true, this.now);
         IB.audio.phrase(k - 1);
@@ -9875,7 +9980,9 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
     /* ── 收尾 ───────────────────────────────────────────── */
 
     finale(hit) {
+      if (this.final) return;
       const now = this.now, p = hit.pos, T = this.tree, D = this.world.digits;
+      this.finalPending = false;
       this.final = 1;
       this.finalT = now;
       this.boost = 0;
@@ -9918,6 +10025,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       D.rect.forEach((r, i) => {
         const at = base + Math.max(0, Math.hypot(r.x, r.y) - 0.5) / 5.2;
         IB.at(at, () => {
+          this.burnGoal[i] = 1;
           D.burn[i].y = this.now;
           D.burn[i].w = this.now;
           this.fx.steam({ x: r.x, y: 0, z: r.y }, this.now, 6, 0.15);
@@ -9963,12 +10071,14 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
     }
 
     again() {
-      if (this.resetting || (!this.n && !this.final)) return;
+      if (this.resetting || (!this.n && !this.final && !this.throws && !this.iron && !this.auto)) return;
       if (this.press) this.release(true);
       this.drop();
       IB.clearQueue();
       this.speedT = 1;
       this.resetting = this.now;
+      this.flying = false;
+      this.finalPending = false;
       this.iron = null;
       this.boost = 0;
       IB.ui.wishShow(false);
@@ -9979,7 +10089,6 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       [0, 1, 2, 3].forEach((i) => IB.at(this.now + 0.35 + i * 0.22, () => this.lan.set(i, false, this.now)));
       IB.at(this.now + 2.5, () => {
         this.reset();
-        this.lan.items.forEach((l) => (l.claimed = false));
         IB.ui.intro(true);
       });
     }

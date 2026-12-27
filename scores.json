@@ -27,35 +27,9 @@
   "updatedAt": "2026-12-27",
   "scores": [
     {
-      "file": "铁树开花.html",
-      "title": "铁树开花",
-      "category": "新年贺卡",
-      "total": 94,
-      "breakdown": {
-        "visual": 28,
-        "gameplay": 23,
-        "audio": 14,
-        "craft": 19,
-        "creativity": 10
-      },
-      "note": "最打动人的是最后一勺铁花从树梢炸开，金雨落下后留下满树金花和雪地上的2027。最关键的不足是直接点灯就能稳定推进，削弱了甩铁花动作本身的技巧感。",
-      "reviewer": {
-        "model": "gpt-6.3-astra",
-        "effort": "max",
-        "rubricVersion": "2.0",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T16:59:41+08:00",
-        "session": "01a2b6b7-73f7-7343-b9ea-e36da0a4d9cb",
-        "artifact": "c2343e85f04c2d56be4a9a323515eae1e070f452929f6d08f04fd9973e209e4b",
-        "rubric": "2806b501b4df260ef84ee3653392c1e9ff3698f599553bd6d55795d2c3f96687",
-        "anchors": "2f112952fdb35f0936c6dc23bad0aea5d9f8d7ea0603fe355d7b1433d8c3f54c",
-        "evidence": "10db9bde85358aed0d4677e0e5d7478156e9547817a7ad735310a8947a6bdab5"
-      }
-    },
-    {
       "file": "糖画新年.html",
       "title": "糖画新年",
-      "category": "新年贺卡",
+      "category": "新年快乐",
       "total": 92,
       "breakdown": {
         "visual": 28,
@@ -81,7 +55,7 @@
     {
       "file": "岁律2027.html",
       "title": "岁律 · 2027",
-      "category": "新年贺卡",
+      "category": "新年快乐",
       "total": 91,
       "breakdown": {
         "visual": 27,
@@ -127,6 +101,7 @@
     "糖霜小屋.html": "待复评",
     "织光2027.html": "待复评",
     "花火迎新-2027.html": "待复评",
+    "铁树开花.html": "待复评",
     "雪铃小镇.html": "待复评"
   }
 }
