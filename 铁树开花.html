@@ -64,9 +64,9 @@ body.muted #b-sound .w { display: none; }
 #wish.on { opacity: 1; pointer-events: auto; }
 #wish .line { display: block; }
 #wish .two { margin-top: 2.4em; color: var(--gold); }
-#wish .by { font-size: .66em; margin-top: 7.2em; opacity: .96; min-width: 1em; text-shadow: -1px -1px 0 rgba(4, 8, 20, .88), 1px -1px 0 rgba(4, 8, 20, .88), -1px 1px 0 rgba(4, 8, 20, .88), 1px 1px 0 rgba(4, 8, 20, .88), 0 -1px 0 rgba(4, 8, 20, .88), 0 1px 0 rgba(4, 8, 20, .88), -1px 0 0 rgba(4, 8, 20, .88), 1px 0 0 rgba(4, 8, 20, .88), 0 0 16px rgba(4, 8, 20, 1), 0 0 5px rgba(4, 8, 20, .95); }
+#wish .by { font-size: .66em; margin-top: 7.2em; opacity: .96; min-width: 1em; text-shadow: -0.5px 0 0 rgba(42, 44, 50, .82), 0.5px 0 0 rgba(42, 44, 50, .82), 0 -0.5px 0 rgba(42, 44, 50, .82), 0 0.5px 0 rgba(42, 44, 50, .82); }
 @supports (paint-order: stroke fill) {
-  #wish .by { -webkit-text-stroke: 2px rgba(4, 8, 20, .86); paint-order: stroke fill; }
+  #wish .by { text-shadow: none; -webkit-text-stroke: 1px rgba(42, 44, 50, .82); paint-order: stroke fill; }
 }
 #wish em { font: 400 1.5em/1 var(--brush); margin-bottom: .12em; color: var(--gold); }
 #wish-what { background: linear-gradient(rgba(255, 207, 133, .55), rgba(255, 207, 133, .55)) 0 0 / 1px 100% no-repeat; padding-left: 6px; }
@@ -5379,6 +5379,7 @@ void main() {
     constructor(renderer, quality) {
       this.group = new THREE.Group();
       this.ember = { value: 1 };
+      this.lanUniform = Array.from({ length: 4 }, () => new THREE.Vector4(0, -99, 0, 0));
       this.rand = IB.rng(20270101);
       this.grow(quality);
       this.buildWood(renderer, quality);
@@ -5437,15 +5438,15 @@ void main() {
         if (pick < 0.7) {
           x = u * 4.9;
           y = 5.75 + v * 3.05;
-          z = w * 2.7;
+          z = w > 0 ? w * 2.15 : w * 2.7;
         } else if (pick < 0.85) {
           x = -3.9 + u * 1.75;
           y = 4.75 + v * 1.55;
-          z = 0.3 + w * 1.6;
+          z = 0.25 + (w > 0 ? w * 1.25 : w * 1.6);
         } else {
           x = 3.95 + u * 1.75;
           y = 4.65 + v * 1.55;
-          z = 0.3 + w * 1.6;
+          z = 0.25 + (w > 0 ? w * 1.25 : w * 1.6);
         }
         if (y < 3.1 + 0.35 * Math.abs(Math.sin(x * 1.7))) continue;
         ax[c] = x;
@@ -5785,10 +5786,10 @@ void main() {
 
       const m = new THREE.ShaderMaterial({
         side: THREE.DoubleSide,
-        uniforms: { uTime: IB.U.uTime, uGust: IB.U.uGust, uShock: IB.U.uShock, uEmber: this.ember, uGain: { value: 1 } },
+        uniforms: { uTime: IB.U.uTime, uGust: IB.U.uGust, uShock: IB.U.uShock, uEmber: this.ember, uGain: { value: 1 }, uLan: { value: this.lanUniform } },
         vertexShader: /* glsl */ `
           attribute float aR; attribute vec3 iPos, iInf; attribute vec4 iRot, iHeat;
-          uniform float uEmber;
+          uniform float uEmber; uniform vec4 uLan[4];
           varying float vR, vSeed, vAge, vFace; varying vec2 vHt;
           ${IB.glsl.sway} ${HEAT_GLSL}
           vec3 qrot(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
@@ -5800,11 +5801,24 @@ void main() {
             float open = max(o0, o1)*uEmber;
             vR = aR; vSeed = iInf.y; vHt = heatOf(iHeat, uTime); vAge = max(t1, 0.); vFace = 1.;
             if (open < .02){ gl_Position = vec4(3., 3., 3., 1.); return; }
+            vec3 wp = iPos + swayOffset(iPos, iInf.z);
+            for (int k = 0; k < 4; k++){
+              vec4 L = uLan[k];
+              if (L.w <= 0.) continue;
+              vec3 toCam = cameraPosition - L.xyz;
+              float cLen = length(toCam);
+              vec3 dir = toCam / max(cLen, 1e-4);
+              vec3 rel = wp - L.xyz;
+              float along = dot(rel, dir);
+              if (along > -L.w * .25 && along < cLen){
+                if (length(rel - dir * along) < L.w){ gl_Position = vec4(3., 3., 3., 1.); return; }
+              }
+            }
             // 花苞从合拢到摊开
             float fold = mix(1.4, .22 + iInf.y*.2, clamp(open, 0., 1.));
             float r = length(position.xy); vec2 d = position.xy/max(r, 1e-4);
             vec3 p = vec3(d*r*cos(fold), r*sin(fold) + position.z)*iInf.x*(.55 + .45*open);
-            p = qrot(iRot, p) + iPos + swayOffset(iPos, iInf.z);
+            p = qrot(iRot, p) + wp;
             vec3 wn = qrot(iRot, vec3(0., 0., 1.));
             vFace = abs(dot(wn, normalize(cameraPosition - iPos)));
             gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.);
@@ -5906,14 +5920,17 @@ void main() {
       return best;
     }
 
-    /** 给灯笼找挂点：正上方、吃得住重量的枝子。 */
+    /** 给灯笼找挂点：正上方、偏树冠前侧、吃得住重量的枝子。 */
     hangNode(x, y, z) {
       let best = -1, bd = 1e9;
       for (let i = 50; i < this.n; i++) {
-        if (this.rad[i] < 0.011 || this.rad[i] > 0.09) continue;
+        if (this.rad[i] < 0.008 || this.rad[i] > 0.09) continue;
         const dy = this.py[i] - y;
-        if (dy < 0.12) continue;
-        const d = Math.abs(this.px[i] - x) * 3 + Math.abs(this.pz[i] - z) * 1.3 + dy;
+        if (dy < 0.08) continue;
+        const dx = Math.abs(this.px[i] - x);
+        if (dx > 0.55) continue;
+        const back = Math.max(0, z - this.pz[i]);
+        const d = dx * 4.5 + Math.abs(this.pz[i] - z) * 1.2 + back * 2.8 + dy * 0.85;
         if (d < bd) {
           bd = d;
           best = i;
@@ -6674,7 +6691,7 @@ void main() {
 
   /** 真的起伏网格：脊线走向、阴阳面都由月光照出来，不是画上去的。 */
   function buildMountains() {
-    const NA = 340, NR = 46, P = [], I = [], F = [];
+    const NA = 340, NR_NEAR = 24, NR_FAR = 46, NR = NR_NEAR + NR_FAR, P = [], I = [], F = [];
     const ridged = (x, y) => {
       let s = 0, a = 0.5, w = 1, n = 0;
       for (let i = 0; i < 6; i++) {
@@ -6691,14 +6708,23 @@ void main() {
     };
     for (let j = 0; j <= NR; j++)
       for (let i = 0; i <= NA; i++) {
-        const u = i / NA, v = j / NR, az = (u - 0.5) * 2.5;
-        const R = 92 + 88 * v, x = Math.sin(az) * R, z = -Math.cos(az) * R;
-        // 三道山梁，一道比一道高；正后方留个豁口给树冠
-        const belt = Math.exp(-Math.pow((v - 0.22) / 0.13, 2)) * 0.42 + Math.exp(-Math.pow((v - 0.55) / 0.15, 2)) * 0.74 + Math.exp(-Math.pow((v - 0.86) / 0.13, 2));
+        const u = i / NA, az = (u - 0.5) * 2.42;
+        // 近处从村后 R=32 铺开连绵缓雪坡，自然衔接 R=92..180 三道远山，镜头拉高俯视也无底边断层
+        const R = j <= NR_NEAR ? IB.lerp(32, 92, j / NR_NEAR) : IB.lerp(92, 180, (j - NR_NEAR) / NR_FAR);
+        const v = (R - 92) / 88;
+        const x = Math.sin(az) * R, z = -Math.cos(az) * R;
         const gap = 1 - 0.34 * Math.exp(-Math.pow((az + 0.02) / 0.24, 2));
-        const h = 1.42 * belt * gap * (2.2 + 17.5 * ridged(x * 0.026 + 40, z * 0.026 + 9) * (0.55 + 0.75 * IB.vnoise3(az * 3.1 + 4, v * 2.2, 2)));
-        P.push(x, h - 1.4, z);
-        F.push(IB.smooth(0.1, 1, v));
+        // 近坡：低缓雪丘，填实村后远景，不遮远峰
+        const nearEnv = IB.smooth(34, 62, R) * (1 - IB.smooth(92, 128, R));
+        const hNear = nearEnv * (0.72 + 0.28 * gap) * (1.1 + 4.4 * ridged(x * 0.032 + 12, z * 0.032 + 23) * (0.6 + 0.4 * IB.vnoise3(az * 3.8 + 7, R * 0.025, 5)));
+        // 三道主山梁，一道比一道高；正后方留个豁口给树冠
+        const belt = v > -0.15
+          ? Math.exp(-Math.pow((v - 0.22) / 0.13, 2)) * 0.42 + Math.exp(-Math.pow((v - 0.55) / 0.15, 2)) * 0.74 + Math.exp(-Math.pow((v - 0.86) / 0.13, 2))
+          : 0;
+        const hFar = 1.42 * belt * gap * (2.2 + 17.5 * ridged(x * 0.026 + 40, z * 0.026 + 9) * (0.55 + 0.75 * IB.vnoise3(az * 3.1 + 4, Math.max(0, v) * 2.2, 2)));
+        const base = -0.35 + 0.45 * IB.vnoise3(x * 0.06, z * 0.06, 1) * IB.smooth(32, 46, R);
+        P.push(x, base + hNear + hFar, z);
+        F.push(IB.smooth(38, 180, R));
         if (i < NA && j < NR) {
           const q = j * (NA + 1) + i;
           I.push(q, q + 1, q + NA + 1, q + 1, q + NA + 2, q + NA + 1);
@@ -6710,7 +6736,7 @@ void main() {
     g.setIndex(I);
     g.computeVertexNormals();
 
-    // 最内圈山脚向下延伸裙边，避免竖屏高位俯视时露出山底与深色天空的断层
+    // 最内圈（村后墙外）向下兜底裙边，防止任何极端视角穿帮
     const baseN = g.attributes.normal.array;
     const row = NA + 1;
     const baseVerts = P.length / 3;
@@ -6718,7 +6744,7 @@ void main() {
     N.set(baseN);
     for (let i = 0; i <= NA; i++) {
       const k = i * 3;
-      P.push(P[k], -28, P[k + 2]);
+      P.push(P[k], -22, P[k + 2]);
       F.push(0);
       const nk = (baseVerts + i) * 3;
       N[nk] = baseN[k];
@@ -6746,8 +6772,9 @@ void main() {
           float moon = clamp(dot(N, normalize(vec3(.72, .42, .30))), 0., 1.);
           vec3 c = mix(vec3(.020,.024,.034), vec3(.60,.70,.88), snow)*(vec3(.030,.046,.084)*(.5 + .5*N.y) + vec3(.155,.190,.260)*moon*moon);
           vec3 fog = vec3(.030,.049,.088);
-          float low = smoothstep(.6, -2.0, p.y);
-          c = mix(c, fog, max(clamp(.20 + .30*f + .55*exp(-max(p.y, 0.)*.42), 0., 1.), low));
+          float mist = clamp(.14 + .34*f + .38*exp(-max(p.y + .6, 0.)*.30), 0., .82);
+          float skirt = smoothstep(-2.5, -8.0, p.y);
+          c = mix(c, fog, max(mist, skirt));
           c += vec3(1.,.46,.14)*uGlow*.010*exp(-p.x*p.x*.0006);
           gl_FragColor = vec4(c, 1.);
         }`
@@ -9176,9 +9203,12 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       const vert = (str, x, y, s, step, font, color, stroke) => {
         g.font = `${s}px ${font}`;
         g.fillStyle = color;
+        const prevBlur = g.shadowBlur, prevCol = g.shadowColor;
         if (stroke) {
-          g.strokeStyle = 'rgba(4,8,20,.88)';
-          g.lineWidth = Math.max(2, s * 0.11);
+          g.shadowBlur = 0;
+          g.shadowColor = 'transparent';
+          g.strokeStyle = 'rgba(42,44,50,.82)';
+          g.lineWidth = Math.max(1.2, s * 0.045);
           g.lineJoin = 'round';
         }
         for (const ch of str) {
@@ -9187,6 +9217,10 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
           if (stroke) g.strokeText(ch, cx, cy);
           g.fillText(ch, cx, cy);
           y += step * (p ? 0.7 : 1);
+        }
+        if (stroke) {
+          g.shadowBlur = prevBlur;
+          g.shadowColor = prevCol;
         }
         return y;
       };
@@ -9237,9 +9271,11 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
         g.fillStyle = GO;
         g.fillText('今年开花。', W / 2, H * 0.05 + s * 1.62);
         if (this.by) {
+          g.shadowBlur = 0;
+          g.shadowColor = 'transparent';
           g.font = `${s * 0.66}px ${KB}`;
-          g.strokeStyle = 'rgba(4,8,20,.88)';
-          g.lineWidth = Math.max(2, s * 0.08);
+          g.strokeStyle = 'rgba(42,44,50,.82)';
+          g.lineWidth = Math.max(1.2, s * 0.045);
           g.lineJoin = 'round';
           g.strokeText(this.by, W / 2, H * 0.05 + s * 3.0);
           g.fillStyle = IV;
@@ -9286,7 +9322,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
     name: 'land',
     smith: [-5.75, 4.3], aim: [0.9, 1.6], furnace: [-8.35, 2.0],
     sheep: [6.35, 4.7], sheepDir: [-1, -0.28], sheepScale: 1.16,
-    lanterns: [[-3.75, 4.1, 1.5], [-1.32, 5.05, 1.55], [1.35, 5.0, 1.55], [3.8, 4.05, 1.5]], lanternScale: 1.08,
+    lanterns: [[-3.75, 4.1, 1.55], [-1.32, 5.05, 1.85], [1.35, 5.0, 1.85], [3.8, 4.05, 1.55]], lanternScale: 1.08,
     digits: [[-3.3, 4.3, 2.15, 5.3], [-1.1, 4.3, 2.15, 5.3], [1.1, 4.3, 2.15, 5.3], [3.3, 4.3, 2.15, 5.3]],
     mirrorH: 1.5, halfW: 8.1, fov: 38,
     cam: {
@@ -9299,7 +9335,7 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
     name: 'port',
     smith: [-1.95, 11.2], aim: [0.4, 1.2], furnace: [-4.0, 8.2],
     sheep: [2.0, 11.3], sheepDir: [-0.8, -0.6], sheepScale: 1.05,
-    lanterns: [[-1.5, 6.3, 1.7], [1.5, 6.3, 1.7], [-1.95, 3.95, 1.9], [1.95, 3.95, 1.9]], lanternScale: 1.42,
+    lanterns: [[-1.5, 6.25, 1.85], [1.5, 6.25, 1.85], [-1.95, 3.95, 1.9], [1.95, 3.95, 1.9]], lanternScale: 1.42,
     digits: [[-1.78, 2.65, 3.15, 3.8], [1.78, 2.65, 3.15, 3.8], [-1.78, 6.6, 3.15, 3.8], [1.78, 6.6, 3.15, 3.8]],
     mirrorH: 1.35, halfW: 3.9, fov: 46,
     cam: {
@@ -9878,6 +9914,10 @@ window.IB_KAI = '一丁七万丈三上下不与丑专且世丘业丛东丝丢两
       else this.look.set(Math.sin(now * 0.21) * 2.5, 4.3 + Math.sin(now * 0.3) * 0.8, 0.5);
       this.sheep.update(dt, now, this.look);
       this.lan.update(dt, now);
+      for (let i = 0; i < 4; i++) {
+        const it = this.lan.items[i];
+        this.tree.lanUniform[i].set(it.pos.x, it.pos.y, it.pos.z, 0.65 * it.scale);
+      }
       this.stepCamera(dtReal, dt);
       this.fx.flush(now);
       IB.audio.tick(dtReal, this);
