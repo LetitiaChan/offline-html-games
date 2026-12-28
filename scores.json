@@ -24,7 +24,7 @@
       }
     }
   },
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "scores": [
     {
       "file": "锦鲤衔春.html",
@@ -154,32 +154,6 @@
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
         "evidence": "faa7ccc69a0560c6d72185713cae680b70c8f82fd9c7b38b606d7486ef3c2bf8"
-      }
-    },
-    {
-      "file": "星海礼花台.html",
-      "title": "星海礼花台",
-      "category": "新年快乐",
-      "total": 85.0,
-      "breakdown": {
-        "visual": 24.84,
-        "gameplay": 21.78,
-        "audio": 13.3,
-        "craft": 16.18,
-        "creativity": 8.9
-      },
-      "note": "最值得留下的一刻是亲手为铜炮嵌珠合壳并拉下右掣，看四尊礼花错落升空炸出 2027 星字、逐跨点亮海湾大桥瀑布烟花并唤醒层层递进的温暖乐章；最影响体验的限制在于齐射中途点击复位无法取消在途礼花而导致桥跨状态错乱，且终局自动弹出的贺卡会压住空中数字“7”，前景与远景的简模质感也与出色声画演出略有落差。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "reviewedAt": "2026-12-28T08:44:04+08:00",
-        "session": "dacc5211-0e31-4219-821e-cf4ebf1ebf2b",
-        "artifact": "5bfc5de6359cc03dd81d41fb57ceb6461c0b376cf537ac2aa23a81a6f3531705",
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "7fcf1c78e7c526f9dfaacf1fe881633a38ac31c5980eeb9417bad1f543ae6d58"
       }
     },
     {
