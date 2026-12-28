@@ -134,26 +134,26 @@
       "file": "织光2027.html",
       "title": "织光 · 2027",
       "category": "新年快乐",
-      "total": 85.6,
+      "total": 85.1,
       "breakdown": {
-        "visual": 25.48,
-        "gameplay": 21.02,
-        "audio": 12.5,
-        "craft": 17.74,
-        "creativity": 8.9
+        "visual": 25.05,
+        "gameplay": 20.91,
+        "audio": 12.8,
+        "craft": 17.6,
+        "creativity": 8.7
       },
-      "note": "最值得留下的一刻是逐针绣完四色丝线数字时，背景串灯随每组针脚依次点亮，终针落定后绣绷后方绽开细密丝线烟花并浮现可定制的新年祝词，温柔又有手作仪式感；最影响体验的限制是“也可以依次轻点”在直接轻点高亮目标珠时毫无提示与反馈，且反向或偏离拖拽也缺少柔和的回弹视听提示。",
+      "note": "最值得留下的一刻是亲手缝完四色粗毛线织出2027，顶部十面彩旗逐一亮起爱心、奶油墙面随之绽开柔和“毛线烟花”并响起温润音乐盒终章的治愈瞬间；最影响体验的限制是29针全程为固定单轨顺序描点且轻点热区偏紧、误触脱手缺少回弹反馈，中后段操作略偏重复。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
         "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-28T09:44:21+08:00",
-        "session": "bfd1bd24-7c7b-470b-851e-dbefc2425a3f",
-        "artifact": "69c5ead54c869f21829afdf16adbb8959a46da3d8a66238835c242c35ede675f",
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "faa7ccc69a0560c6d72185713cae680b70c8f82fd9c7b38b606d7486ef3c2bf8"
+        "reviewedAt": "2026-12-29T01:02:32+08:00",
+        "session": "7a300633-1ce5-4df0-b76d-a63723f9c96d",
+        "artifact": "98c7213bad6a4063d4aa5340e4d452dfc91b5538a3456bf64caf6e41efc5fdd2",
+        "evidence": "25d98b1c1b676aad97ceffe405fe366a9b781ec5ab22b503bfb443e84045b04e"
       }
     },
     {
