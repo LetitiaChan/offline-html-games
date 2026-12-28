@@ -12,6 +12,7 @@
 
 | 作品 | 评分 | 在线试玩 / 文件 | 简介 | Agent / Model / Effort | 原始 Prompt |
 | --- | ---: | --- | --- | --- | --- |
+| 锦鲤衔春 Koi Spring 2027 | 91.7 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E9%94%A6%E9%B2%A4%E8%A1%94%E6%98%A5.html) · [文件](锦鲤衔春.html) | 游鱼衔起四盏莲灯的愿字，逐笔点亮 2027。首盏决定贺词，金漪过处梅花绽放。指尖点水引鱼，亲手画一枝梅，题上祝福与落款，保存高清贺卡。 | Claude Code / GPT-6.3 Astra / Max | $game-art-director 2027 新年快乐 (do your best) |
 | 岁律 · 2027 Chronos 2027 | 91.3 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E5%B2%81%E5%BE%8B2027.html) · [文件](岁律2027.html) | 冬夜观星露台上的实时 3D 鎏金机械跨年座钟：拨动星舵手轮或钟面推过 23:59:55 至零点，逐格点亮风灯、海湾灯火与孔明灯，在午夜钟鸣中见证 2026 翻页跃变为 2027、星莲绽放与映照水面的 3D 跨年烟火；支持点空放烟火、镌刻黄铜铭牌与保存 16:9 贺卡。 | Antigravity / Gemini Neon / Extra High | /game-art-director 2027 新年快乐 |
 | 铁树开花 Iron Blossom 2027 | 89.9 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E9%93%81%E6%A0%91%E5%BC%80%E8%8A%B1.html) · [文件](铁树开花.html) | 雪夜院子里的 3D 打铁花：按住往下拉再松手，匠人把一勺铁水甩上枯枣树，枝头炸成金花，灯笼逐盏亮出「新年快乐」，落下的火星在雪地上烫出「2027」；第五勺甩上树梢，满树齐放，化雪的石板映出金花倒影。可改写祝福、用链接送人、存成 PNG 贺卡。 | Grok Build / Claude Opus 5.6 / Max | /game-art-director 2027 新年快乐 |
 | 木版印春 Woodblock Spring 2027 | 85.6 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9C%A8%E7%89%88%E5%8D%B0%E6%98%A5.html) · [文件](木版印春.html) | 冬日窗光下的 3D 木版年画坊：给梨木版滚墨、铺宣、马莲拓印，捏住纸角往上斜揭显色，三版套色印出《三羊开泰》；蘸朱砂落印后梅花绽放、金芒流转，可题祝福落款装裱成 1800×2400 立轴挂画。 | Claude Code / Kimi K3.2 Flash / Max | /game-art-director 2027 新年快乐 |

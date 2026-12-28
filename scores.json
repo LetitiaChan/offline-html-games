@@ -27,6 +27,32 @@
   "updatedAt": "2026-12-28",
   "scores": [
     {
+      "file": "锦鲤衔春.html",
+      "title": "锦鲤衔春",
+      "category": "新年快乐",
+      "total": 91.7,
+      "breakdown": {
+        "visual": 27.11,
+        "gameplay": 22.95,
+        "audio": 13.7,
+        "craft": 18.82,
+        "creativity": 9.15
+      },
+      "note": "最值得留下的一刻是点击花灯后双鲤离轨游近、将发光愿珠衔入口中化作浮水梅花并逐位点亮年份，终幕伴随古筝刮奏双鲤旋出金白光带献上随首愿而变的祝福；最影响体验的一处限制是画面仍属二维平面插画渲染且「添花」手划梅枝偏笔直缺投影，初屏「点亮四盏花灯」措辞与已明亮发光的花灯状态也略有细微出入。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-28T17:52:28+08:00",
+        "session": "a6dac95e-5475-4efc-ace5-7bd95d1bde53",
+        "artifact": "3262a4796fc3ed78ee7eb149cce4182f1ff633371bfd255306938912b609c7e3",
+        "evidence": "25d9ca4e0638ddc62bbb8a8ba553439c9b7976a3a6edb795678fce945623207b"
+      }
+    },
+    {
       "file": "岁律2027.html",
       "title": "岁律 · 2027",
       "category": "新年快乐",
