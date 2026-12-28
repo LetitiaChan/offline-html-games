@@ -397,6 +397,16 @@
       background: var(--score-bg-hover, rgba(148, 163, 184, 0.2));
       box-shadow: 0 6px 18px -8px var(--score-glow, rgba(140, 180, 255, 0.45));
     }
+    .score-peer {
+      font-size: 10px;
+      font-weight: 600;
+      font-style: normal;
+      padding: 1px 4px;
+      border-radius: 5px;
+      color: var(--text-dim);
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
     .score-btn:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
@@ -787,6 +797,41 @@
     .score-bar-fill.is-top {
       background: linear-gradient(90deg, #f59e0b, #fde68a);
     }
+    .score-dims-note {
+      margin: 8px 0 2px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-dim);
+    }
+    .score-runs {
+      margin-top: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .score-run-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 12px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .score-run-row strong {
+      color: #f8fafc;
+      font-weight: 650;
+    }
+    .score-run-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.14);
+      color: #93c5fd;
+    }
     .score-note-box {
       margin: 0;
       padding: 14px 16px;
@@ -963,7 +1008,9 @@
           </div>
         </div>
         <div class="prompt-label">详细维度评分</div>
+        <div class="score-dims-note" id="scoreModalDimsNote"></div>
         <div class="score-dims" id="scoreModalDims"></div>
+        <div class="score-runs" id="scoreModalRuns"></div>
         <div class="prompt-label">评语</div>
         <p class="score-note-box" id="scoreModalNote"></p>
       </div>
@@ -1037,6 +1084,8 @@
     const scoreModalPills = document.getElementById("scoreModalPills");
     const scoreModalUpdated = document.getElementById("scoreModalUpdated");
     const scoreModalDims = document.getElementById("scoreModalDims");
+    const scoreModalDimsNote = document.getElementById("scoreModalDimsNote");
+    const scoreModalRuns = document.getElementById("scoreModalRuns");
     const scoreModalNote = document.getElementById("scoreModalNote");
     const scoreModalPromptBtn = document.getElementById("scoreModalPromptBtn");
     const scoreModalPlay = document.getElementById("scoreModalPlay");
@@ -1047,6 +1096,31 @@
       if (ratio >= 0.92) return "score-tier-gold";
       if (ratio >= 0.86) return "score-tier-high";
       return "score-tier-mid";
+    }
+
+    function scoreBandLabel(total) {
+      if (total >= 95) return "标杆 (95–100)";
+      if (total >= 90) return "卓越 (90–94.9)";
+      if (total >= 85) return "优秀 (85–89.9)";
+      if (total >= 75) return "良好 (75–84.9)";
+      if (total >= 65) return "合格 (65–74.9)";
+      if (total >= 50) return "勉强成立 (50–64.9)";
+      if (total >= 30) return "多处问题 (30–49.9)";
+      return "缺失失效 (0–29.9)";
+    }
+
+    function peerBandInfo(game) {
+      if (!game.score || typeof game.score.total !== "number") return null;
+      const peers = DATA.games
+        .filter(g => g.category === game.category && g.score && typeof g.score.total === "number")
+        .sort(compareGames);
+      const idx = peers.findIndex(g => g.file === game.file);
+      if (idx < 0) return null;
+      let lo = idx, hi = idx;
+      while (lo > 0 && peers[lo - 1].score.total - peers[lo].score.total <= 0.500001) lo--;
+      while (hi < peers.length - 1 && peers[hi].score.total - peers[hi + 1].score.total <= 0.500001) hi++;
+      if (hi === lo) return null;
+      return { loRank: lo + 1, hiRank: hi + 1, count: peers.length };
     }
 
     function formatTotal(v) {
@@ -1142,17 +1216,46 @@
 
       const pills = [];
       pills.push(`<span class="meta-pill"><strong>分类</strong>${esc(game.category)}</span>`);
+      pills.push(`<span class="meta-pill"><strong>量表档位</strong>${esc(scoreBandLabel(sc.total))}</span>`);
+      const peerBand = peerBandInfo(game);
+      if (peerBand) {
+        pills.push(`<span class="meta-pill" title="分类内相邻名次分差不超过 0.5 视为同一梯队，梯队内先后排序不代表显著强弱"><strong>同档梯队</strong>分类内第 ${peerBand.loRank}–${peerBand.hiRank} 名</span>`);
+      }
       if (game.model) pills.push(`<span class="meta-pill"><strong>创作</strong>${esc(game.model)}</span>`);
       const reviewer = sc.reviewer;
       if (reviewer) pills.push(`<span class="meta-pill"><strong>独立盲评</strong>${esc(reviewer.model)} · ${esc(reviewer.effort)}</span>`);
       if (reviewer && reviewer.panel) {
         const panel = reviewer.panel;
         const label = panel.method === "median3" ? "三评中位数" : "双评均值";
-        pills.push(`<span class="meta-pill"><strong>${label}</strong>首两差 ${Number(panel.spread).toFixed(1)}</span>`);
+        const runTotals = Array.isArray(panel.runs) ? panel.runs.map(r => formatTotal(r.total)).join(" / ") : "";
+        pills.push(`<span class="meta-pill"><strong>${label}</strong>${runTotals ? esc(runTotals) + " · " : ""}首两差 ${Number(panel.spread).toFixed(1)}</span>`);
       }
       scoreModalPills.innerHTML = pills.join("");
       scoreModalUpdated.textContent = reviewer ? `评审于 ${reviewer.reviewedAt.slice(0, 10)} · 量表 v${reviewer.rubricVersion}` : "";
       scoreModalUpdated.style.display = DATA.scoreUpdatedAt ? "" : "none";
+
+      scoreModalDimsNote.textContent = (reviewer && reviewer.panel)
+        ? "五维为子项加权得分（严重度整体调整前口径）；总分为各次调整后的共识结果，故五维之和与总分可能不同。"
+        : "五维为子项加权得分，合计四舍五入后即为总分。";
+
+      const sevLabels = { none: "无确认问题", minor: "局部瑕疵", noticeable: "明显影响", serious: "严重干扰", critical: "核心失效" };
+      if (reviewer && reviewer.panel && Array.isArray(reviewer.panel.runs)) {
+        scoreModalRuns.innerHTML = reviewer.panel.runs.map((run, i) => {
+          const adj = run.adjustment || {};
+          const raw = Number(adj.rawTotal);
+          const cur = Number(run.total);
+          const tag = (reviewer.panel.method === "median3")
+            ? (run.session === reviewer.panel.selected ? "中位定分" : "参评非中位")
+            : "参评均值";
+          const sevText = sevLabels[adj.severity] || adj.severity || "";
+          const adjText = (Number.isFinite(raw) && Math.abs(raw - cur) >= 0.05)
+            ? `原分 ${formatTotal(raw)}，${esc(sevText)}（扣 ${Number(adj.penalty) || 0} / 上限 ${Number(adj.limit) || 100}）→ ${formatTotal(cur)}`
+            : `原分 ${formatTotal(cur)}（未触发整体压分，标记：${esc(sevText)}）`;
+          return `<div class="score-run-row"><span class="score-run-tag">${tag}</span><strong>第 ${i + 1} 评 ${formatTotal(cur)}</strong><span>${adjText}</span></div>`;
+        }).join("");
+      } else {
+        scoreModalRuns.innerHTML = "";
+      }
 
       const breakdown = sc.breakdown || {};
       const dimEntries = [];
@@ -1258,10 +1361,16 @@
         </button>
       ` : "";
       const scaleMax = (DATA.scoreScale && DATA.scoreScale.max) || 100;
+      const peerBand = peerBandInfo(g);
+      const peerBadge = peerBand ? `<span class="score-peer">同档</span>` : "";
+      const scoreTitle = peerBand
+        ? `查看详细维度评分与评语（与同分类第 ${peerBand.loRank}–${peerBand.hiRank} 名相邻分差均 ≤0.5，属同一水平档）`
+        : "查看详细维度评分与评语";
       const scoreBtn = (g.score && typeof g.score.total === "number") ? `
-        <button class="score-btn ${getScoreTier(g.score.total, scaleMax)}" type="button" data-score-idx="${idx}" title="查看详细维度评分与评语" aria-label="查看 ${esc(g.title)} 详细评分：${esc(formatTotal(g.score.total))} 分">
+        <button class="score-btn ${getScoreTier(g.score.total, scaleMax)}" type="button" data-score-idx="${idx}" title="${esc(scoreTitle)}" aria-label="查看 ${esc(g.title)} 详细评分：${esc(formatTotal(g.score.total))} 分">
           <svg class="score-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg>
           <span>${esc(formatTotal(g.score.total))}</span>
+          ${peerBadge}
           <svg class="score-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       ` : `<span class="meta-pill">${esc(g.reviewStatus || "待评分")}</span>`;

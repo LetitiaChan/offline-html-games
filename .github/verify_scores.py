@@ -11,15 +11,15 @@ POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.1", blindR
               rubric="0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
               anchors="62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81")
 POLICY_V32 = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.2", blindReview=True,
-                  rubric="7cc7699d15cd72babaa0885776b0b9d2f5867032f4d406eeb77a05e98dd15755",
+                  rubric="979d5e365ed1824ad6b40f1d1d77fee318b0f37b32635a0ed0228bc2a01dbcb6",
                   anchors="5eb86fd008fcf38d6055b3e2010150fd39522288eaf0318767f327572d554161",
-                  contract="5d1cbf167f7317eb09a05a8da11e7b11d030aaeeb529ced0ca9b1039fc5a9145")
+                  contract="6e4cbc560ad283c5052c8bdd8fce97054fcf4441b926220dbad4a6b954b94ce2")
 ADJUSTMENTS_V32 = {
     "none": dict(penalty=0, limit=100),
     "minor": dict(penalty=0, limit=100),
     "noticeable": dict(penalty=2, limit=100),
     "serious": dict(penalty=6, limit=79),
-    "critical": dict(penalty=0, limit=59),
+    "critical": dict(penalty=6, limit=59),
 }
 PANEL_SPREAD_TENTHS_V32 = 30
 UUID_RE = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
