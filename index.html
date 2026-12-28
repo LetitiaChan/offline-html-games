@@ -1228,7 +1228,7 @@
         const panel = reviewer.panel;
         const label = panel.method === "median3" ? "三评中位数" : "双评均值";
         const runTotals = Array.isArray(panel.runs) ? panel.runs.map(r => formatTotal(r.total)).join(" / ") : "";
-        pills.push(`<span class="meta-pill"><strong>${label}</strong>${runTotals ? esc(runTotals) + " · " : ""}首两差 ${Number(panel.spread).toFixed(1)}</span>`);
+        pills.push(`<span class="meta-pill"><strong>${label}</strong>${runTotals ? esc(runTotals) + " · " : ""}首两原分差 ${Number(panel.spread).toFixed(1)}</span>`);
       }
       scoreModalPills.innerHTML = pills.join("");
       scoreModalUpdated.textContent = reviewer ? `评审于 ${reviewer.reviewedAt.slice(0, 10)} · 量表 v${reviewer.rubricVersion}` : "";
@@ -1248,8 +1248,15 @@
             ? (run.session === reviewer.panel.selected ? "中位定分" : "参评非中位")
             : "参评均值";
           const sevText = sevLabels[adj.severity] || adj.severity || "";
+          const adjReasons = [];
+          if ((Number(adj.penalty) || 0) > 0 || (Number(adj.limit) || 100) < 100) {
+            adjReasons.push(`${esc(sevText)}（扣 ${Number(adj.penalty) || 0} / 上限 ${Number(adj.limit) || 100}）`);
+          }
+          if (Number.isFinite(Number(adj.pillarLimit)) && Number(adj.pillarLimit) < raw) {
+            adjReasons.push(`双核上限 ${formatTotal(adj.pillarLimit)}（视觉/玩法最低 ${formatTotal(adj.minPillar)}%）`);
+          }
           const adjText = (Number.isFinite(raw) && Math.abs(raw - cur) >= 0.05)
-            ? `原分 ${formatTotal(raw)}，${esc(sevText)}（扣 ${Number(adj.penalty) || 0} / 上限 ${Number(adj.limit) || 100}）→ ${formatTotal(cur)}`
+            ? `原分 ${formatTotal(raw)}，${adjReasons.join("，") || esc(sevText)} → ${formatTotal(cur)}`
             : `原分 ${formatTotal(cur)}（未触发整体压分，标记：${esc(sevText)}）`;
           return `<div class="score-run-row"><span class="score-run-tag">${tag}</span><strong>第 ${i + 1} 评 ${formatTotal(cur)}</strong><span>${adjText}</span></div>`;
         }).join("");

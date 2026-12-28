@@ -7,21 +7,26 @@ from hashlib import sha256
 from pathlib import Path
 
 MAXIMA = dict(visual=30, gameplay=25, audio=15, craft=20, creativity=10)
+MAXIMA_V32 = dict(visual=30, gameplay=30, audio=15, craft=15, creativity=10)
 POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.1", blindReview=True,
               rubric="0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
               anchors="62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81")
 POLICY_V32 = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.2", blindReview=True,
-                  rubric="979d5e365ed1824ad6b40f1d1d77fee318b0f37b32635a0ed0228bc2a01dbcb6",
-                  anchors="5eb86fd008fcf38d6055b3e2010150fd39522288eaf0318767f327572d554161",
-                  contract="6e4cbc560ad283c5052c8bdd8fce97054fcf4441b926220dbad4a6b954b94ce2")
+                  rubric="f19edb3bfdbbb3b7e4eb60b0a56ab0545c70c4ac1ca086fadebe4b0087db6fde",
+                  anchors="d787389e91018893e02223bf4ab2815bcdc682c87d3526838e28d4ca83f2531a",
+                  contract="cffb4691705a82c60e0cacda41fb47d65a46058e41f530cf33c885374a0faf7e")
 ADJUSTMENTS_V32 = {
     "none": dict(penalty=0, limit=100),
     "minor": dict(penalty=0, limit=100),
-    "noticeable": dict(penalty=2, limit=100),
-    "serious": dict(penalty=6, limit=79),
-    "critical": dict(penalty=6, limit=59),
+    "noticeable": dict(penalty=0, limit=100),
+    "serious": dict(penalty=4, limit=79),
+    "critical": dict(penalty=4, limit=59),
 }
+PILLAR_MARGIN_TENTHS_V32 = 60
 PANEL_SPREAD_TENTHS_V32 = 30
+PANEL_SPREAD_BASIS_V32 = "rawTotal"
+# SHA-256 of scale_v32.panel_policy() (rawTotal trigger spread; adjustedTotal quorum & scoring).
+PANEL_CONTRACT_V32 = "986901b0679e60deef5cae125c288999e3a8f26eae8194357a7a76dd463206f9"
 UUID_RE = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
 HEX64_RE = re.compile(r"[a-f0-9]{64}")
 
@@ -41,11 +46,11 @@ def receipt(entry):
     return sha256(json.dumps(entry, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def _parse_breakdown(b, f):
-    if not isinstance(b, dict) or set(b) != set(MAXIMA):
+def _parse_breakdown(b, f, maxima):
+    if not isinstance(b, dict) or set(b) != set(maxima):
         raise ValueError("无效维度 " + f)
     units = {}
-    for k, n in MAXIMA.items():
+    for k, n in maxima.items():
         u = scaled_int(b[k], 100)
         if u is None or not 0 <= u <= n * 100:
             raise ValueError("无效维度 " + f)
@@ -66,6 +71,7 @@ def _validate_v32_panel(f, m, entry_units, actual_tenths, all_sessions):
         raise ValueError("3.2 多评次数不符 " + f)
 
     run_tenths = []
+    raw_run_tenths = []
     run_units = []
     evidences = []
     timestamps = []
@@ -82,7 +88,7 @@ def _validate_v32_panel(f, m, entry_units, actual_tenths, all_sessions):
         evidences.append(rev)
         timestamps.append(run["reviewedAt"])
 
-        u = _parse_breakdown(run.get("breakdown"), f)
+        u = _parse_breakdown(run.get("breakdown"), f, MAXIMA_V32)
         raw_tenths = (sum(u.values()) + 5) // 10
         adj = run.get("adjustment")
         if not isinstance(adj, dict):
@@ -99,11 +105,22 @@ def _validate_v32_panel(f, m, entry_units, actual_tenths, all_sessions):
         affected = adj.get("affected")
         if not isinstance(affected, list) or (active and not affected) or (not active and affected):
             raise ValueError("无效受影响子项清单 " + f)
-        expected_run_tenths = max(0, min(raw_tenths - rule["penalty"] * 10, rule["limit"] * 10))
+
+        # Verify continuous dual-pillar ceiling: min(visual%, gameplay%) + 6.0 (max 100.0).
+        vis_t = (u["visual"] * 2 + 3) // 6
+        play_t = (u["gameplay"] * 2 + 3) // 6
+        min_pillar_t = min(vis_t, play_t)
+        pillar_limit_t = min(1000, min_pillar_t + PILLAR_MARGIN_TENTHS_V32)
+        if scaled_int(adj.get("minPillar"), 10) != min_pillar_t or scaled_int(adj.get("pillarLimit"), 10) != pillar_limit_t:
+            raise ValueError("双核支柱上限信息不符 " + f)
+
+        sev_tenths = max(0, min(raw_tenths - rule["penalty"] * 10, rule["limit"] * 10))
+        expected_run_tenths = min(sev_tenths, pillar_limit_t)
         got_run_tenths = scaled_int(run.get("total"), 10)
         if got_run_tenths is None or got_run_tenths != expected_run_tenths:
             raise ValueError("单次盲评总分不符 " + f)
         run_tenths.append(got_run_tenths)
+        raw_run_tenths.append(raw_tenths)
         run_units.append(u)
 
     if m["evidence"] != receipt(evidences):
@@ -111,20 +128,26 @@ def _validate_v32_panel(f, m, entry_units, actual_tenths, all_sessions):
     if m["reviewedAt"] != max(timestamps):
         raise ValueError("多评评审时间不符 " + f)
 
-    spread12 = abs(run_tenths[0] - run_tenths[1])
+    # Quorum trigger uses RAW (pre-adjustment) spread; totals/quorum selection use ADJUSTED totals.
+    spread12 = abs(raw_run_tenths[0] - raw_run_tenths[1])
+    adj_spread12 = abs(run_tenths[0] - run_tenths[1])
+    if panel.get("spreadBasis") != PANEL_SPREAD_BASIS_V32:
+        raise ValueError("多评触发口径不符 " + f)
     if scaled_int(panel.get("spread"), 10) != spread12:
-        raise ValueError("首两评差值不符 " + f)
+        raise ValueError("首两评原分差值不符 " + f)
+    if scaled_int(panel.get("adjSpread"), 10) != adj_spread12:
+        raise ValueError("首两评调整后差值不符 " + f)
 
     if method == "mean2":
         if spread12 > PANEL_SPREAD_TENTHS_V32:
-            raise ValueError("首两评差超阈值，必须补第 3 评 " + f)
+            raise ValueError("首两评原分差超阈值，必须补第 3 评 " + f)
         if m["session"] != runs[0]["session"]:
             raise ValueError("双评主会话标识不符 " + f)
         expected_total = (run_tenths[0] + run_tenths[1] + 1) // 2
-        expected_units = {k: (run_units[0][k] + run_units[1][k] + 1) // 2 for k in MAXIMA}
+        expected_units = {k: (run_units[0][k] + run_units[1][k] + 1) // 2 for k in MAXIMA_V32}
     else:
         if spread12 <= PANEL_SPREAD_TENTHS_V32:
-            raise ValueError("首两评未超阈值，不得启用第 3 评 " + f)
+            raise ValueError("首两评原分差未超阈值，不得启用第 3 评 " + f)
         if scaled_int(panel.get("range"), 10) != max(run_tenths) - min(run_tenths):
             raise ValueError("三评极差不符 " + f)
         ordered = sorted(range(3), key=lambda i: (run_tenths[i], runs[i]["session"]))
@@ -144,7 +167,8 @@ def validate(root, data, receipts):
     if version not in ("3.1", "3.2"):
         raise ValueError("不支持的量表版本")
     active_policy = POLICY_V32 if version == "3.2" else POLICY
-    if scale["max"] != 100 or {k: v["max"] for k, v in scale["dimensions"].items()} != MAXIMA:
+    active_maxima = MAXIMA_V32 if version == "3.2" else MAXIMA
+    if scale["max"] != 100 or {k: v["max"] for k, v in scale["dimensions"].items()} != active_maxima:
         raise ValueError("量表与评审规则不符")
     if data.get("rankings") is not None:
         raise ValueError("当前展厅已停用同类盲比排位")
@@ -165,9 +189,11 @@ def validate(root, data, receipts):
             raise ValueError("无效会话 " + f)
         if not HEX64_RE.fullmatch(m["evidence"]) or not datetime.fromisoformat(m["reviewedAt"]).tzinfo:
             raise ValueError("无效会话 " + f)
-        units = _parse_breakdown(b, f)
+        units = _parse_breakdown(b, f, active_maxima)
         actual_tenths = scaled_int(e["total"], 10)
         if version == "3.2":
+            if m.get("panelContract") != PANEL_CONTRACT_V32:
+                raise ValueError("多评聚合规则版本不符 " + f)
             _validate_v32_panel(f, m, units, actual_tenths, panel_sessions)
             if not e["note"].strip():
                 raise ValueError("无效总分或评语 " + f)
