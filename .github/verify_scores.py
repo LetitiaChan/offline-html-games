@@ -11,10 +11,17 @@ POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.1", blindR
               rubric="0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
               anchors="62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81")
 POLICY_V32 = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.2", blindReview=True,
-                  rubric="b1f804476873b4320ee2d24efa7dab5cd381d4d0d70bfb0c0a1e7a807e41b49d",
+                  rubric="7cc7699d15cd72babaa0885776b0b9d2f5867032f4d406eeb77a05e98dd15755",
                   anchors="5eb86fd008fcf38d6055b3e2010150fd39522288eaf0318767f327572d554161",
-                  contract="d4280c5482716957f1507e84846a2faa8df6b74aafe68f7e6c7071ba06165ff3")
-LIMITS_V32 = dict(none=100, minor=100, noticeable=89, serious=79, critical=59)
+                  contract="5d1cbf167f7317eb09a05a8da11e7b11d030aaeeb529ced0ca9b1039fc5a9145")
+ADJUSTMENTS_V32 = {
+    "none": dict(penalty=0, limit=100),
+    "minor": dict(penalty=0, limit=100),
+    "noticeable": dict(penalty=2, limit=100),
+    "serious": dict(penalty=6, limit=79),
+    "critical": dict(penalty=0, limit=59),
+}
+PANEL_SPREAD_TENTHS_V32 = 30
 UUID_RE = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
 HEX64_RE = re.compile(r"[a-f0-9]{64}")
 
@@ -34,6 +41,103 @@ def receipt(entry):
     return sha256(json.dumps(entry, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def _parse_breakdown(b, f):
+    if not isinstance(b, dict) or set(b) != set(MAXIMA):
+        raise ValueError("无效维度 " + f)
+    units = {}
+    for k, n in MAXIMA.items():
+        u = scaled_int(b[k], 100)
+        if u is None or not 0 <= u <= n * 100:
+            raise ValueError("无效维度 " + f)
+        units[k] = u
+    return units
+
+
+def _validate_v32_panel(f, m, entry_units, actual_tenths, all_sessions):
+    panel = m.get("panel")
+    if not isinstance(panel, dict):
+        raise ValueError("缺少 3.2 多评共识信息 " + f)
+    method = panel.get("method")
+    runs = panel.get("runs")
+    if method not in ("mean2", "median3") or not isinstance(runs, list):
+        raise ValueError("无效 3.2 多评方式 " + f)
+    expected_len = 2 if method == "mean2" else 3
+    if len(runs) != expected_len:
+        raise ValueError("3.2 多评次数不符 " + f)
+
+    run_tenths = []
+    run_units = []
+    evidences = []
+    timestamps = []
+    for run in runs:
+        if not isinstance(run, dict):
+            raise ValueError("无效单次盲评记录 " + f)
+        rsid = run.get("session", "")
+        rev = run.get("evidence", "")
+        if not UUID_RE.fullmatch(rsid) or rsid in all_sessions:
+            raise ValueError("重复或无效子会话 " + f)
+        if not HEX64_RE.fullmatch(rev) or not datetime.fromisoformat(run["reviewedAt"]).tzinfo:
+            raise ValueError("无效子会话证据或时间 " + f)
+        all_sessions.add(rsid)
+        evidences.append(rev)
+        timestamps.append(run["reviewedAt"])
+
+        u = _parse_breakdown(run.get("breakdown"), f)
+        raw_tenths = (sum(u.values()) + 5) // 10
+        adj = run.get("adjustment")
+        if not isinstance(adj, dict):
+            raise ValueError("缺少严重度调整信息 " + f)
+        sev = adj.get("severity")
+        if sev not in ADJUSTMENTS_V32:
+            raise ValueError("无效严重度 " + f)
+        rule = ADJUSTMENTS_V32[sev]
+        if adj.get("penalty") != rule["penalty"] or adj.get("limit") != rule["limit"]:
+            raise ValueError("无效严重度扣分或上限 " + f)
+        if scaled_int(adj.get("rawTotal"), 10) != raw_tenths:
+            raise ValueError("调整前原始总分不符 " + f)
+        active = rule["penalty"] > 0 or rule["limit"] < 100
+        affected = adj.get("affected")
+        if not isinstance(affected, list) or (active and not affected) or (not active and affected):
+            raise ValueError("无效受影响子项清单 " + f)
+        expected_run_tenths = max(0, min(raw_tenths - rule["penalty"] * 10, rule["limit"] * 10))
+        got_run_tenths = scaled_int(run.get("total"), 10)
+        if got_run_tenths is None or got_run_tenths != expected_run_tenths:
+            raise ValueError("单次盲评总分不符 " + f)
+        run_tenths.append(got_run_tenths)
+        run_units.append(u)
+
+    if m["evidence"] != receipt(evidences):
+        raise ValueError("多评证据摘要不符 " + f)
+    if m["reviewedAt"] != max(timestamps):
+        raise ValueError("多评评审时间不符 " + f)
+
+    spread12 = abs(run_tenths[0] - run_tenths[1])
+    if scaled_int(panel.get("spread"), 10) != spread12:
+        raise ValueError("首两评差值不符 " + f)
+
+    if method == "mean2":
+        if spread12 > PANEL_SPREAD_TENTHS_V32:
+            raise ValueError("首两评差超阈值，必须补第 3 评 " + f)
+        if m["session"] != runs[0]["session"]:
+            raise ValueError("双评主会话标识不符 " + f)
+        expected_total = (run_tenths[0] + run_tenths[1] + 1) // 2
+        expected_units = {k: (run_units[0][k] + run_units[1][k] + 1) // 2 for k in MAXIMA}
+    else:
+        if spread12 <= PANEL_SPREAD_TENTHS_V32:
+            raise ValueError("首两评未超阈值，不得启用第 3 评 " + f)
+        if scaled_int(panel.get("range"), 10) != max(run_tenths) - min(run_tenths):
+            raise ValueError("三评极差不符 " + f)
+        ordered = sorted(range(3), key=lambda i: (run_tenths[i], runs[i]["session"]))
+        mid = ordered[1]
+        if panel.get("selected") != runs[mid]["session"] or m["session"] != runs[mid]["session"]:
+            raise ValueError("三评中位数会话不符 " + f)
+        expected_total = run_tenths[mid]
+        expected_units = run_units[mid]
+
+    if actual_tenths is None or actual_tenths != expected_total or entry_units != expected_units:
+        raise ValueError("多评聚合总分或五维不符 " + f)
+
+
 def validate(root, data, receipts):
     scale = data["scale"]
     version = scale.get("rubricVersion", "3.1")
@@ -45,7 +149,7 @@ def validate(root, data, receipts):
     if data.get("rankings") is not None:
         raise ValueError("当前展厅已停用同类盲比排位")
     names = {p.name for p in root.glob("*.html") if p.name != "index.html"}
-    seen, sessions = set(), set()
+    seen, sessions, panel_sessions = set(), set(), set()
     for e in data["scores"]:
         f, m, b = e["file"], e["reviewer"], e["breakdown"]
         if f not in names or f in seen or m["session"] in sessions:
@@ -61,34 +165,16 @@ def validate(root, data, receipts):
             raise ValueError("无效会话 " + f)
         if not HEX64_RE.fullmatch(m["evidence"]) or not datetime.fromisoformat(m["reviewedAt"]).tzinfo:
             raise ValueError("无效会话 " + f)
-        if set(b) != set(MAXIMA):
-            raise ValueError("无效维度 " + f)
-        units = {}
-        for k, n in MAXIMA.items():
-            u = scaled_int(b[k], 100)
-            if u is None or not 0 <= u <= n * 100:
-                raise ValueError("无效维度 " + f)
-            units[k] = u
-        expected_tenths = (sum(units.values()) + 5) // 10
+        units = _parse_breakdown(b, f)
         actual_tenths = scaled_int(e["total"], 10)
         if version == "3.2":
-            adj = m.get("adjustment")
-            if not isinstance(adj, dict):
-                raise ValueError("缺少封顶调整信息 " + f)
-            sev = adj.get("severity")
-            if sev not in LIMITS_V32 or adj.get("limit") != LIMITS_V32[sev]:
-                raise ValueError("无效严重度封顶 " + f)
-            if scaled_int(adj.get("rawTotal"), 10) != expected_tenths:
-                raise ValueError("封顶前原始总分不符 " + f)
-            affected = adj.get("affected")
-            if not isinstance(affected, list) or (LIMITS_V32[sev] < 100 and not affected) or (
-                    LIMITS_V32[sev] == 100 and affected):
-                raise ValueError("无效受影响子项清单 " + f)
-            expected_final_tenths = min(expected_tenths, LIMITS_V32[sev] * 10)
+            _validate_v32_panel(f, m, units, actual_tenths, panel_sessions)
+            if not e["note"].strip():
+                raise ValueError("无效总分或评语 " + f)
         else:
-            expected_final_tenths = expected_tenths
-        if actual_tenths is None or actual_tenths != expected_final_tenths or not e["note"].strip():
-            raise ValueError("无效总分或评语 " + f)
+            expected_tenths = (sum(units.values()) + 5) // 10
+            if actual_tenths is None or actual_tenths != expected_tenths or not e["note"].strip():
+                raise ValueError("无效总分或评语 " + f)
         if receipts.get(m["session"]) != receipt(e):
             raise ValueError("与评审记录不符 " + f)
         seen.add(f)

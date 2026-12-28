@@ -1145,6 +1145,11 @@
       if (game.model) pills.push(`<span class="meta-pill"><strong>创作</strong>${esc(game.model)}</span>`);
       const reviewer = sc.reviewer;
       if (reviewer) pills.push(`<span class="meta-pill"><strong>独立盲评</strong>${esc(reviewer.model)} · ${esc(reviewer.effort)}</span>`);
+      if (reviewer && reviewer.panel) {
+        const panel = reviewer.panel;
+        const label = panel.method === "median3" ? "三评中位数" : "双评均值";
+        pills.push(`<span class="meta-pill"><strong>${label}</strong>首两差 ${Number(panel.spread).toFixed(1)}</span>`);
+      }
       scoreModalPills.innerHTML = pills.join("");
       scoreModalUpdated.textContent = reviewer ? `评审于 ${reviewer.reviewedAt.slice(0, 10)} · 量表 v${reviewer.rubricVersion}` : "";
       scoreModalUpdated.style.display = DATA.scoreUpdatedAt ? "" : "none";
