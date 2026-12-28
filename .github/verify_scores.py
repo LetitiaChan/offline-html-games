@@ -12,7 +12,7 @@ POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.1", blindR
               rubric="0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
               anchors="62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81")
 POLICY_V32 = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.2", blindReview=True,
-                  rubric="f19edb3bfdbbb3b7e4eb60b0a56ab0545c70c4ac1ca086fadebe4b0087db6fde",
+                  rubric="8bed8eab3ae24ef08e71c4a3f9d8b1ea9f965f76b21af04ec5265269948e0f30",
                   anchors="d787389e91018893e02223bf4ab2815bcdc682c87d3526838e28d4ca83f2531a",
                   contract="cffb4691705a82c60e0cacda41fb47d65a46058e41f530cf33c885374a0faf7e")
 ADJUSTMENTS_V32 = {
