@@ -158,47 +158,6 @@ def render(root, data, receipts, source=None):
     validate(root, data, receipts)
     games, categories, rows, total_mb = source or catalog(root)
     scores = {entry["file"]: entry for entry in data["scores"]}
-    titles_by_file = {g["file"]: g["title"] for g in games}
-    rankings_block = data.get("rankings") or {}
-    rankings_cats = rankings_block.get("categories") or {}
-    ranking_lookup = {}
-    ranking_meta = {}
-    for cat, info in rankings_cats.items():
-        duels = info.get("duels") or []
-        entries = info.get("entries") or []
-        matches_by_file = {ent["file"]: [] for ent in entries}
-        for d in duels:
-            a, b = d["order"]
-            w, m = d["winner"], d["margin"]
-            reason = d.get("reason", "")
-            for me, opp, is_a in ((a, b, True), (b, a, False)):
-                outcome = "tie" if w == "tie" else ("win" if (w == "A") == is_a else "loss")
-                matches_by_file.setdefault(me, []).append(dict(
-                    opponent=opp,
-                    opponentTitle=titles_by_file.get(opp, opp[:-5]),
-                    outcome=outcome,
-                    margin=m,
-                    reason=reason,
-                ))
-        total_in_cat = len(entries)
-        for ent in entries:
-            f = ent["file"]
-            ranking_lookup[f] = dict(
-                rank=ent["rank"],
-                totalInCategory=total_in_cat,
-                btRating=ent["btRating"],
-                wins=ent["wins"],
-                draws=ent["draws"],
-                losses=ent["losses"],
-                clearWins=ent["clearWins"],
-                slightWins=ent["slightWins"],
-                played=ent["played"],
-                matches=sorted(
-                    matches_by_file.get(f, []),
-                    key=lambda item: ({"win": 0, "tie": 1, "loss": 2}[item["outcome"]], item["opponent"]),
-                ),
-            )
-        ranking_meta[cat] = dict(duelCount=info["duelCount"], total=total_in_cat)
 
     for game in games:
         f = game["file"]
@@ -207,26 +166,17 @@ def render(root, data, receipts, source=None):
             if entry["category"] != game["category"]:
                 raise ValueError("作品分类已变更 " + f)
             game["score"] = {key: entry[key] for key in ("total", "breakdown", "note", "reviewer")}
-            if f in ranking_lookup:
-                game["ranking"] = ranking_lookup[f]
         else:
             game["reviewStatus"] = data["pending"][f]
 
     games.sort(key=lambda g: (
         categories.index(g["category"]),
         0 if "score" in g else 1,
-        g.get("ranking", {}).get("rank", 10**9),
         -g.get("score", {}).get("total", -1),
         g["file"],
     ))
     payload = dict(games=games, categories=categories, totalMB=total_mb, scoreScale=data["scale"],
                    scoreUpdatedAt=data["updatedAt"])
-    if ranking_meta:
-        payload["rankingMeta"] = dict(
-            version=rankings_block.get("version", "3.1"),
-            method=rankings_block.get("method", "bradley-terry"),
-            categories=ranking_meta,
-        )
     raw = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     template = (root / "index.html").read_text(encoding="utf8")
     page, count = re.subn(r'(<script id="gallery-data" type="application/json">).*?(</script>)',
@@ -249,11 +199,7 @@ def render(root, data, receipts, source=None):
         for game in games:
             if game["category"] != cat:
                 continue
-            if "score" in game:
-                sc_str = f'{game["score"]["total"]:.1f}'
-                value = f'#{game["ranking"]["rank"]} · {sc_str}' if "ranking" in game else sc_str
-            else:
-                value = game["reviewStatus"]
+            value = f'{game["score"]["total"]:.1f}' if "score" in game else game["reviewStatus"]
             row, count = re.subn(r"^(\|.*?(?<!\\)\|)[^|]*\|", lambda m: m[1] + " " + value + " |", rows[game["file"]])
             if count != 1:
                 raise ValueError(game["file"])
