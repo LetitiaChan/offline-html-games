@@ -7,9 +7,9 @@ from pathlib import Path
 from datetime import datetime
 
 MAXIMA = dict(visual=30, gameplay=25, audio=15, craft=20, creativity=10)
-POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.0", blindReview=True,
-              rubric="6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-              anchors="2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5")
+POLICY = dict(model="gemini-4-neon", effort="xhigh", rubricVersion="3.1", blindReview=True,
+              rubric="0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+              anchors="62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81")
 
 
 def scaled_int(value, factor):
@@ -68,5 +68,7 @@ def validate(root, data, receipts):
 
 
 if __name__ == "__main__":
-    validate(Path("."), json.loads(Path("scores.json").read_text(encoding="utf8")),
-             json.loads(Path(".github/review-receipts.json").read_text(encoding="utf8")))
+    import sys
+    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+    validate(root, json.loads((root / "scores.json").read_text(encoding="utf8")),
+             json.loads((root / ".github/review-receipts.json").read_text(encoding="utf8")))

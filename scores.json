@@ -24,110 +24,58 @@
       }
     }
   },
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "scores": [
     {
-      "file": "灯影走马.html",
-      "title": "灯影走马",
+      "file": "岁律2027.html",
+      "title": "岁律 · 2027",
       "category": "新年快乐",
-      "total": 89.0,
+      "total": 91.3,
       "breakdown": {
-        "visual": 26.44,
-        "gameplay": 22.8,
-        "audio": 12.45,
-        "craft": 17.96,
-        "creativity": 9.35
+        "visual": 27.02,
+        "gameplay": 22.83,
+        "audio": 13.55,
+        "craft": 18.62,
+        "creativity": 9.25
       },
-      "note": "最值得留下的一刻，是亲手在红纸上剪下的异形与随手斜缝卷成灯筒、点亮红烛后，原封不动地放大为满墙游走的暖金走马灯影；最影响体验的限制，在于赏灯时拨动转灯缺少对应的听觉反馈，且退回剪纸台熄灯后背景循环乐未淡出收束，削弱了二次剪纸时的静谧手感。",
+      "note": "最值得留下的一刻，是亲手拨动星轮推过最后五秒时烛灯、城景与孔明灯随渐升钟音逐层苏醒，零点一刻 2026 翻页至 2027、金莲绽放星仪并映出满湾烟花倒影，且自定义祝词可实时镌刻在 3D 黄铜铭牌上带回 23:59 重演。最影响体验的一处限制，是表盘与夜空的悬停提示在连续推进或点选界面按钮/弹窗后容易滞留并显示旧目标时刻，且放大近景会裁掉顶冠星仪。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:51:08+08:00",
-        "session": "deabf861-31a4-4ceb-b9e5-5625ada3f8fb",
-        "artifact": "0cbbb15819ae60503429c406cdff0073210be12aa8c46b056ef173a6e4be4e40",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "f968e113d48fd9293490f8a72eec665cc646f4ec4d78bb18b9038e90f45d0f20"
+        "reviewedAt": "2026-12-27T22:23:47+08:00",
+        "session": "e4026ec5-729f-4eaf-a9d1-aa0cffcd226a",
+        "artifact": "78306804c1a1f46b5ebc2c14efcf3ad2fe47a26ea9e59781f622004814aa47c3",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "f6f3b78777bfb28295b9c51a46c6fccb91b5d2f4cdf1f93c0f9cd48ab227fd10"
       }
     },
     {
       "file": "铁树开花.html",
       "title": "铁树开花",
       "category": "新年快乐",
-      "total": 87.1,
+      "total": 89.9,
       "breakdown": {
-        "visual": 26.76,
-        "gameplay": 20.8,
-        "audio": 13.4,
-        "craft": 17.1,
-        "creativity": 9.0
+        "visual": 26.93,
+        "gameplay": 21.88,
+        "audio": 13.9,
+        "craft": 17.6,
+        "creativity": 9.55
       },
-      "note": "最值得留下的一刻是最后一勺铁水甩上树梢后，整棵枯树在金色铁花瀑布中瞬间盛放，火星雨直落冷雪熔出炽热渐冷的“2027”，古筝拨弦与噼啪火声层层递进；最影响体验的限制是收束页祝福语下方的红色“改”字印章两次实测点击均无页内编辑响应且直接穿透触发甩铁水，且“往灯笼那边甩”的提示易误导玩家尝试拖拽而失手。",
+      "note": "最值得留下的一刻是最后一勺铁水冲上树梢、整棵寒冬枯树化作满幕倾泻的金色流光瀑布并照亮雪地炽热“2027”与四盏花灯的瞬间；最影响体验的一处限制是终幕高视角雪地中央浮现出边缘生硬的大块紫蓝椭圆阴影截断盘，叠加首触时提前点击跳过下拉引导的轻微困惑与近景人物简模质感，削弱了收官画面的极致精细度。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:53:41+08:00",
-        "session": "5533c19e-c2ae-4abc-9f46-e3d3cd822cc1",
+        "reviewedAt": "2026-12-27T22:42:23+08:00",
+        "session": "4d6bca3d-9621-4492-8146-5dc3586e5402",
         "artifact": "c8fa5d2235c85bc21e4810f67779b6d63d22dc60ecfa827f93bbf6dcff294f00",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "b5242cc24e84a0d5bc11a92d613d35072440826c337ab990eb4d6d2f83783668"
-      }
-    },
-    {
-      "file": "糖画新年.html",
-      "title": "糖画新年",
-      "category": "新年快乐",
-      "total": 86.7,
-      "breakdown": {
-        "visual": 25.78,
-        "gameplay": 22.2,
-        "audio": 13.15,
-        "craft": 16.38,
-        "creativity": 9.15
-      },
-      "note": "最值得留下的一刻是亲手浇出的糖画从石板铲起举到红灯笼前，咔嚓咬出真实锯齿缺口后，竟连同缺口与个人笔迹一并封进了烫金新年贺卡；最影响体验的一处限制是自由手绘底部中空图形时竹签会悬空脱节（并延续至贺卡），且右上角声音按钮同时叠显有声与静音双图标导致状态难以辨认。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.0",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T21:31:43+08:00",
-        "session": "0529e71e-342f-4601-a955-6f3b4f07b94b",
-        "artifact": "f42b9f429a58aafa10913e8ce623f257f358ae73a40e4306c3b1269e9d3d40f5",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "0cf9a83543f8a142fec50becb41b04d264361ab76efb5b121fcd60023a8b5d8b"
-      }
-    },
-    {
-      "file": "星海礼花台.html",
-      "title": "星海礼花台",
-      "category": "新年快乐",
-      "total": 85.7,
-      "breakdown": {
-        "visual": 25.72,
-        "gameplay": 20.75,
-        "audio": 13.4,
-        "craft": 16.76,
-        "creativity": 9.05
-      },
-      "note": "最值得留下的一刻是亲手给星珠盘配色选型、目送礼花弹合壳划出抛物线落入铜炮，随后拉下红柄总掣看四发错峰升空在夜空拼出2027，同时海湾大桥四跨次第亮起金瀑、钢片琴到管弦乐层层苏醒的仪式高潮。最影响体验的限制有两处：滑过左盘嵌星珠时若起手稍偏盘缘会误拖歪自由视角，令星珠盘下半截长期沉入底部工具栏后方；以及齐射中途点击复位未清除在途队列，会导致残留烟花反写重亮3/4跨且天空残留2027。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.0",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T20:55:36+08:00",
-        "session": "aae4dbe1-3cd8-48df-932b-802dd91e90bf",
-        "artifact": "5bfc5de6359cc03dd81d41fb57ceb6461c0b376cf537ac2aa23a81a6f3531705",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "81804dbe8177429a9538495466bec04cbb0bfae22a608f9d926b928a4950ba8f"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "b8245b0fb98ec8838facfb4069bd94f5347ca9692eeba142adbfaa1e3944e9c3"
       }
     },
     {
@@ -136,522 +84,598 @@
       "category": "新年快乐",
       "total": 85.6,
       "breakdown": {
-        "visual": 26.14,
-        "gameplay": 21.15,
-        "audio": 13.05,
-        "craft": 16.1,
-        "creativity": 9.15
+        "visual": 25.36,
+        "gameplay": 22.34,
+        "audio": 12.45,
+        "craft": 16.42,
+        "creativity": 9.05
       },
-      "note": "最值得留下的一刻是手动推拓后斜揭宣纸，看纸张翻面落到晾画板由反刻变为正画，且此前故意留出的轻重墨韵一路保留至三版套色装裱成画；最影响体验的限制是持续滚墨与推拓时在GPU环境下反复出现明显掉帧卡顿，且半揭松手静默退回拓印态后继续上拖易带偏镜头并将马莲拖出视野。",
+      "note": "最难忘的一刻是手动推拓并斜揭纸角，宣纸 3D 卷起翻正落上晾画板，反雕字画瞬间显正且忠实保留了手拓深浅墨韵，伴随撕纸声、五声拨弦与木版换响极具年节手作仪式感；最影响体验的限制是滚墨与推拓等高频绘制环节掉帧卡顿明显，且墨辊归位会竖卡木架、手柄在左缘被裁切。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T19:51:37+08:00",
-        "session": "70bdfce9-bf67-4bc5-88bf-6399d76508c0",
+        "reviewedAt": "2026-12-28T09:37:07+08:00",
+        "session": "d0348973-a788-4b4e-b952-74b544c6c211",
         "artifact": "991a49ddca7fcd11abb95bf54ecaa40ba916293f8419e1882b7d1c30bbaf5b86",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "247d273b43f488a1af296927716386ffd848acad92c59c84432c235376d091e1"
-      }
-    },
-    {
-      "file": "花火迎新-2027.html",
-      "title": "花火迎新 · 2027",
-      "category": "新年快乐",
-      "total": 85.5,
-      "breakdown": {
-        "visual": 25.78,
-        "gameplay": 20.4,
-        "audio": 13.2,
-        "craft": 17.8,
-        "creativity": 8.35
-      },
-      "note": "最值得留下的一刻是点击屋顶并肩望向水乡的两只小猫时，中央标题悄然退让，夜空伴着轻柔音效与火花一笔绘出巨大金色爱心，随后缩小安放于右上留白处，与定制祝福共同构成温暖完整的元旦贺卡。最影响体验的一处限制是“拖动画心愿”仅支持单笔绘制，第二笔会直接抹除前一笔，且手绘星轨与双猫爱心共用右上单一槽位互相顶替，限制了自由绘制留痕。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.0",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T20:44:48+08:00",
-        "session": "29c39097-f438-49c3-b2fe-1864b1285fdd",
-        "artifact": "ce3c4bf29dbe88fe4864b71a55b312f595daebace837c5fdb17638f04c3b8732",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "c91dc38b869db1cb894086c46398453119002f3bac6d10c67f5c3e455643888f"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "88eea6459eb83f72687d183b4227d4f6d3f1e8af98671637b0be42878e6739b6"
       }
     },
     {
       "file": "织光2027.html",
       "title": "织光 · 2027",
       "category": "新年快乐",
-      "total": 85.4,
+      "total": 85.6,
       "breakdown": {
-        "visual": 26.44,
-        "gameplay": 19.95,
-        "audio": 13.05,
-        "craft": 17.32,
-        "creativity": 8.65
+        "visual": 25.48,
+        "gameplay": 21.02,
+        "audio": 12.5,
+        "craft": 17.74,
+        "creativity": 8.9
       },
-      "note": "最值得留下的一刻是亲手织完各组针脚时，暖金、月银、玫瑰金与青玉四色缎面丝线在午夜蓝丝绒上次第生辉，背景工坊串灯随进度逐段点亮，伴随清澈上行和弦与纤细星丝烟花在夜空绽开；最影响体验的限制是主界面“也可以依次轻点”未说明需先点起针再点目标，且直接单点目标或拉偏松手时完全静默缺乏引导反馈，同时 29 针路径与配色完全固定，较难在刺绣结果上留下个人手法痕迹。",
+      "note": "最值得留下的一刻是逐针绣完四色丝线数字时，背景串灯随每组针脚依次点亮，终针落定后绣绷后方绽开细密丝线烟花并浮现可定制的新年祝词，温柔又有手作仪式感；最影响体验的限制是“也可以依次轻点”在直接轻点高亮目标珠时毫无提示与反馈，且反向或偏离拖拽也缺少柔和的回弹视听提示。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:15:23+08:00",
-        "session": "6e63f233-98cf-4a31-a0e4-2db58bb1d3bc",
+        "reviewedAt": "2026-12-28T09:44:21+08:00",
+        "session": "bfd1bd24-7c7b-470b-851e-dbefc2425a3f",
         "artifact": "69c5ead54c869f21829afdf16adbb8959a46da3d8a66238835c242c35ede675f",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "608897188a4466557b085ad54afa5137cf81f1a765dd966d6af587db95314572"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "faa7ccc69a0560c6d72185713cae680b70c8f82fd9c7b38b606d7486ef3c2bf8"
       }
     },
     {
-      "file": "岁律2027.html",
-      "title": "岁律 · 2027",
+      "file": "星海礼花台.html",
+      "title": "星海礼花台",
       "category": "新年快乐",
-      "total": 84.3,
+      "total": 85.0,
       "breakdown": {
-        "visual": 25.52,
-        "gameplay": 21.15,
-        "audio": 12.8,
-        "craft": 16.16,
-        "creativity": 8.65
+        "visual": 24.84,
+        "gameplay": 21.78,
+        "audio": 13.3,
+        "craft": 16.18,
+        "creativity": 8.9
       },
-      "note": "最值得留下的一刻是亲手拨动黄铜星轮推过 23:59:59 时，倒数音阶逐级升起、莲瓣绽开升出星仪、翻页牌由 2026 翻至 2027，且写下的祝词能实时镌刻在座钟黄铜铭牌上；最影响体验的限制是吉钟悬停提示在打开弹窗、特写、隐藏界面与重回 23:59 后仍滞留画面，且重置后夜空有残余烟花点阵未清净。",
+      "note": "最值得留下的一刻是亲手为铜炮嵌珠合壳并拉下右掣，看四尊礼花错落升空炸出 2027 星字、逐跨点亮海湾大桥瀑布烟花并唤醒层层递进的温暖乐章；最影响体验的限制在于齐射中途点击复位无法取消在途礼花而导致桥跨状态错乱，且终局自动弹出的贺卡会压住空中数字“7”，前景与远景的简模质感也与出色声画演出略有落差。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:41:55+08:00",
-        "session": "76619ada-016e-475f-aadf-843e76440dfc",
-        "artifact": "78306804c1a1f46b5ebc2c14efcf3ad2fe47a26ea9e59781f622004814aa47c3",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "75a4eaf7203926bb6f7168e9bf24ab833c113ef3acf031ea68996cb7f9a13cfe"
+        "reviewedAt": "2026-12-28T08:44:04+08:00",
+        "session": "dacc5211-0e31-4219-821e-cf4ebf1ebf2b",
+        "artifact": "5bfc5de6359cc03dd81d41fb57ceb6461c0b376cf537ac2aa23a81a6f3531705",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "7fcf1c78e7c526f9dfaacf1fe881633a38ac31c5980eeb9417bad1f543ae6d58"
       }
     },
     {
-      "file": "星璇八音盒.html",
-      "title": "星璇八音盒",
-      "category": "音乐盒",
-      "total": 90.4,
+      "file": "灯影走马.html",
+      "title": "灯影走马",
+      "category": "新年快乐",
+      "total": 85.0,
       "breakdown": {
-        "visual": 26.92,
-        "gameplay": 21.95,
-        "audio": 13.95,
-        "craft": 18.18,
-        "creativity": 9.4
+        "visual": 25.41,
+        "gameplay": 21.94,
+        "audio": 11.8,
+        "craft": 16.76,
+        "creativity": 9.05
       },
-      "note": "最值得留下的一刻是换盘旋松蝶母露机芯、发条将尽时琴声自然拖慢，以及在同心圆金盘亲手装钉并撤销后，看着圆盘转过蓝钢音梳准确奏响自编乐音；最影响体验的限制是演奏中左下角大金色主控键始终停留在播放图标未切换为暂停图标，且左上角无衬底标题在闭盖与微距视角易与亮色蜡烛重叠。",
+      "note": "最值得留下的一刻是亲手剪下的红纸轮廓立起卷筒、烛火点燃后，自己剪出的独特形状真实放大投映到满墙旋转；最影响体验的一处限制是点「再剪一盏」回桌后八音盒乐段未随熄灯重置，且自动剪裁途中点「换花样」无中断响应。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:30:02+08:00",
-        "session": "666b376c-b636-4fe0-9804-3df6bd60619d",
-        "artifact": "244a3d7d29ad258894ac23b9b1279eef950b41f400698100fdb55faae2a64b33",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "cfff3a5f1445a7e376fc91a1d66d31b101972e8f16513bbb24917a014b934fb9"
+        "reviewedAt": "2026-12-27T22:22:42+08:00",
+        "session": "c8c9ddab-4b8a-408d-ae6f-5975287a1782",
+        "artifact": "0cbbb15819ae60503429c406cdff0073210be12aa8c46b056ef173a6e4be4e40",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "a5cd11668f52ffc90b5f71497d39f408787138e76ab7056932651799b2938cb9"
       }
     },
     {
-      "file": "星韵八音盒.html",
-      "title": "星韵八音盒",
-      "category": "音乐盒",
-      "total": 88.7,
+      "file": "糖画新年.html",
+      "title": "糖画新年",
+      "category": "新年快乐",
+      "total": 84.5,
       "breakdown": {
-        "visual": 26.46,
-        "gameplay": 21.7,
-        "audio": 13.85,
-        "craft": 17.72,
-        "creativity": 9.0
+        "visual": 25.13,
+        "gameplay": 22.13,
+        "audio": 12.85,
+        "craft": 15.22,
+        "creativity": 9.2
       },
-      "note": "最值得留下的一刻是在暂停或播放中直接用指尖滑过 30 根蓝钢音梳奏出晶莹琶音，以及动态开合红木盒盖时舞者同步下沉收纳、声音在木盒闷响与清透泛音间丝滑转换的真实器物感；最影响体验的限制是点击底栏按钮后焦点未释放导致按 Space 键误触原按钮而非播停，同时 3D 悬停提示条在移入 UI 或切换镜头后会持续滞留不消，且两个纯图标辅助按钮缺乏清晰状态反馈。",
+      "note": "最值得留下的一刻是铜铲起糖时镜头顺滑仰起展露红灯笼夜市，琥珀糖画逆光透亮，还能伴着清脆「咔嚓」声亲口咬下一块并把真实缺口封进红金新年糖笺；最影响体验的限制是GPU环境下常态帧率偏低且起糖瞬间出现近一秒卡顿，同时立体举起后独立泡泡与鱼眼悬空穿帮、声音按钮双图标常驻无法辨别开关状态。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:02:12+08:00",
-        "session": "e14ae6fa-0eb0-4e13-a03c-bea9c263af50",
-        "artifact": "15d31b886afad903f9989b28778fd52f0d17fed6f0e0d3eaf723e787a33734e7",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "a5cc6399b4583b4c78830b5ce23e8daff3689217b171829bafbe01226fdb00f0"
+        "reviewedAt": "2026-12-27T22:51:48+08:00",
+        "session": "833af5f8-d2f7-4e89-80c5-c451ff1c9a9d",
+        "artifact": "f42b9f429a58aafa10913e8ce623f257f358ae73a40e4306c3b1269e9d3d40f5",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "69d4c12abdcd106a2eae5741b367b76901d70ad559f848d99134e42ec0bd4968"
+      }
+    },
+    {
+      "file": "花火迎新-2027.html",
+      "title": "花火迎新 · 2027",
+      "category": "新年快乐",
+      "total": 84.2,
+      "breakdown": {
+        "visual": 25.19,
+        "gameplay": 20.88,
+        "audio": 12.4,
+        "craft": 17.44,
+        "creativity": 8.25
+      },
+      "note": "最值得留下的一刻是拖动画下心愿时标题优雅退隐、金粉星轨随风铃滑音划破夜空，随后精准保持笔迹方向缩小栖息在右上角夜空循环呼吸闪耀；最影响体验的限制是双猫、灯笼、屋檐与水乡河面均为完全静止的平面插画，漫天烟花绽放时河面无动态倒影、主角双猫与灯笼亦无光影或点击联动，动静割裂明显。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "reviewedAt": "2026-12-28T09:01:39+08:00",
+        "session": "f41f9662-1ff0-46b2-a1c7-673964169dd5",
+        "artifact": "ce3c4bf29dbe88fe4864b71a55b312f595daebace837c5fdb17638f04c3b8732",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "630a7859f37b4fade68156991985b3ef06bd8895d9d9acc666acf8e03a86afe5"
       }
     },
     {
       "file": "月光圆舞曲.html",
       "title": "月光圆舞曲",
       "category": "音乐盒",
-      "total": 87.2,
+      "total": 91.2,
       "breakdown": {
-        "visual": 26.58,
-        "gameplay": 20.65,
-        "audio": 13.7,
-        "craft": 17.38,
-        "creativity": 8.85
+        "visual": 28.51,
+        "gameplay": 22.1,
+        "audio": 13.8,
+        "craft": 17.32,
+        "creativity": 9.45
       },
-      "note": "最值得留下的一刻是展开机芯钻入音筒微距时，随发条余量临近归零，滚筒与旋律在细密齿轮走时声中同步自然渐慢，以及中途合盒时舞者先优雅折叠沉降再落盖发出一声分毫不差的清脆锁扣声；最影响体验的一处限制是内置仅有一首《月光圆舞曲》且玩家无法直接调节节拍或拨动音梳参与演奏，同时底部状态提示文字无底衬压在金色浮雕上略减可读性。",
+      "note": "最值得留下的一刻是展开全3D机芯爆炸图并点选音筒进入光学微距特写，亲眼看着带钉黄铜滚筒与银钢音梳、啮合齿轮在星尘和晶莹乐音中同步运转，以及中段灯暗绽放的星空与镜中旋舞；最影响体验的限制是开盒实时镜面与微距特写等高负载阶段帧率会骤降至基准一半并伴随短暂卡顿，且上发条动画途中顺手点击播放会被吞掉。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:38:50+08:00",
-        "session": "6015cc12-1fdc-4544-8b13-2b4c84c6219d",
+        "reviewedAt": "2026-12-27T22:51:32+08:00",
+        "session": "c83485a6-dfe0-42c4-83e9-424f74b561f0",
         "artifact": "203bd2157458f070301103c36933d724bed3a9bcfd39c7dd262930ad2558835b",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "ea6d23204690209edbbd9fb5701cdb8fb4e42c5bf851611e1469d1f7be3d4451"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "87be070955c18ef69ccc2caa567c1f739d83eb41ee5f6fb9c930c105ec37dc33"
       }
     },
     {
       "file": "月夜旋木.html",
       "title": "月夜旋木",
       "category": "音乐盒",
-      "total": 83.3,
+      "total": 90.3,
       "breakdown": {
-        "visual": 25.66,
-        "gameplay": 19.5,
-        "audio": 12.75,
-        "craft": 17.5,
-        "creativity": 7.85
+        "visual": 27.62,
+        "gameplay": 21.96,
+        "audio": 13.5,
+        "craft": 18.26,
+        "creativity": 8.95
       },
-      "note": "最值得留下的一刻是首次轻触右侧黄铜发条时，清脆的金属棘轮上弦声伴随发条转动响起，随即蓝金木马缓缓加速起伏、晶莹八音盒圆舞曲流淌而出的启幕瞬间；最影响体验的限制在于手动拨转木马与发条机制未与演奏节奏、发声或动力消耗深度联动（暂停拨转无声且不改变进度），交互本质仍偏常规音乐播放器，且大幅俯仰缩放时静止2D木桌背景会出现轻微透视脱节。",
+      "note": "最值得留下的一刻是拉近微距视角、轻触发条听见清脆金属棘轮声后，瓷白鎏金木马随清透八音盒旋律错相起伏，连侧边发条也随演奏缓缓回转；最影响体验的一处限制是固定二维桌面窗景在大幅缩放或俯仰视角下与三维主体透视脱节，近景底部会略微没入底栏暗角遮罩。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:12:49+08:00",
-        "session": "6e82174f-db43-4aa5-b176-3b21a29e5dd0",
+        "reviewedAt": "2026-12-27T22:42:19+08:00",
+        "session": "6a8a014b-2797-4f1f-b541-96d1a94a7bb3",
         "artifact": "04c2c8eff650ee34dc2c4ca548c4bf60ae572e2e6280d4fae9f0cc50ca4a34ae",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "5f97330d92149eeef5236dcaf2622600e249bdb964fb117fb23cd5e16c90e378"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "3864de03cb274a7c7749856c3790ec6261ccf2a1a3440f8b65ce3ca3abfbb1ed"
       }
     },
     {
-      "file": "暖焰星轮.html",
-      "title": "暖焰星轮",
-      "category": "圣诞贺卡",
-      "total": 89.2,
+      "file": "星璇八音盒.html",
+      "title": "星璇八音盒",
+      "category": "音乐盒",
+      "total": 88.9,
       "breakdown": {
-        "visual": 26.74,
-        "gameplay": 21.05,
-        "audio": 13.7,
-        "craft": 18.4,
-        "creativity": 9.35
+        "visual": 27.11,
+        "gameplay": 21.35,
+        "audio": 13.65,
+        "craft": 17.54,
+        "creativity": 9.25
       },
-      "note": "最值得留下的一刻，是四支红烛齐燃后热气流推动星轮绽放并在冬夜墙面映出暖金定制落款，以及全灭时桌角黄铜灭烛罩自动逐一飞起盖熄四烛、青烟袅袅配八音盒渐慢归寂的仪式收束；最影响体验的一处限制，是默认全景视角下左前红烛的点击拾取区向上偏大，遮挡了左后红烛大部分可见烛身，直接点击左后烛身易反复误触发左前红烛的开关。",
+      "note": "最值得留下的一刻是切换《卡农》与《我的金盘》时，旧金盘凌空移出瞬间露出拉丝黄铜夹板、红宝石轴承与啮合齿轮组，随后新盘倾斜落位并伴随清脆机芯落锁声奏响；最影响体验的限制是主播放按钮在演奏中始终停留在播放三角图标，且按提示划过蓝钢梳齿时会触发镜头旋转而非连贯拨弦，加之换碟时金盘会直接穿模穿过静止的音梳压条。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:23:14+08:00",
-        "session": "af45ef22-c16d-414a-8dcd-0f6ab2c55206",
-        "artifact": "d74f0d5c60b2c6f86992424c2f3951ee2ee29736b3eb6b00a37c38e3bd73cf1b",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "389718ed40e8fda94ab9311af14e89124bc5a74fbd40885e4ce4ca94598c092d"
+        "reviewedAt": "2026-12-27T22:33:48+08:00",
+        "session": "f886ba4a-803a-4447-b478-a90bd151a42c",
+        "artifact": "244a3d7d29ad258894ac23b9b1279eef950b41f400698100fdb55faae2a64b33",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "2db69473ada0af9f82cc25e0845f9e9b5035c4a79842060953c6d1b787b1d0b5"
+      }
+    },
+    {
+      "file": "星韵八音盒.html",
+      "title": "星韵八音盒",
+      "category": "音乐盒",
+      "total": 88.2,
+      "breakdown": {
+        "visual": 25.6,
+        "gameplay": 22.29,
+        "audio": 13.6,
+        "craft": 17.86,
+        "creativity": 8.85
+      },
+      "note": "最难忘的一刻是暂停后直接划过黄铜机芯下的29枚钢齿奏出晶莹星尘琶音，以及发条渐竭时旋律随扭矩放缓、合盖即刻柔化为木盒闷音的细腻机械真实感；最影响体验的限制是「舞台」特写下瓷偶建模与非真实反射椭圆镜显出程序简模感，且3D悬停提示在切向HUD操作后会短暂滞留。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "reviewedAt": "2026-12-27T22:32:35+08:00",
+        "session": "252d24fb-90ca-4bb5-a17d-bb7879bee492",
+        "artifact": "15d31b886afad903f9989b28778fd52f0d17fed6f0e0d3eaf723e787a33734e7",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "3fff896bf5e78d8ee2cdb7429a640ab3076980ba347ccdf5366b4148d45add3c"
       }
     },
     {
       "file": "一纸雪夜-圣诞贺卡.html",
       "title": "一纸雪夜 · 3D 立体圣诞贺卡",
       "category": "圣诞贺卡",
-      "total": 86.6,
+      "total": 88.8,
       "breakdown": {
-        "visual": 26.44,
-        "gameplay": 21.2,
-        "audio": 13.1,
-        "craft": 17.42,
-        "creativity": 8.4
+        "visual": 26.4,
+        "gameplay": 22.11,
+        "audio": 13.6,
+        "craft": 17.74,
+        "creativity": 8.95
       },
-      "note": "最值得留下的一刻是点击开启或重播后，伴随清脆纸张翻折声，双页深蓝星空卡纸铺开、圣诞树与暖光小屋在地面光圈预告下错落立起、流星掠过圆月悬吊雪橇的完整微剧场演出；最影响体验的限制在于重播展开中途点击已淡出的底部按钮原位仍会穿透弹出祝福信笺，且后续彩蛋交互均短暂回落至同一稳态，缺少持久留痕或改变画面理解的纵深变化。",
+      "note": "最值得留下的一刻是轻点开卡瞬间伴随真实纸页翻折与八音盒清音，深蓝星空折页中圣诞树、暖光雪屋与悬线雪橇逐层立起，随后点击场景小红邮筒竟直接拆出温情祝福信笺的立体纸艺仪式感；最影响体验的一处限制是滚轮拉近端详时底部浅灰提示文字落入亮白雪地失去对比度，且「点亮星愿」二次高潮爆发与近景风格化低模微距细节尚不及开卡瞬间惊艳。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:57:50+08:00",
-        "session": "2b0bd60c-b77d-4017-b53a-4b3b50adecef",
+        "reviewedAt": "2026-12-28T09:32:01+08:00",
+        "session": "4e08842b-e5f1-451b-ac37-68b7d59c9787",
         "artifact": "0f9356163305e05a6267c2db966f9dfee67655dcd307235d3852ee076fa225bc",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "84212894c51297697fe16c94f40bcd7190557d93b4306fe7ed5f707276d2adab"
-      }
-    },
-    {
-      "file": "圣诞特快.html",
-      "title": "圣诞特快",
-      "category": "圣诞贺卡",
-      "total": 84.6,
-      "breakdown": {
-        "visual": 25.96,
-        "gameplay": 20.05,
-        "audio": 12.95,
-        "craft": 17.46,
-        "creativity": 8.2
-      },
-      "note": "最值得留下的一刻是列车驶入广场减速停稳后，金色光束升空点燃原本未亮的圣诞树顶星并伴随清脆上行钟琴与温暖和弦绽放，整棵树亮起后再引出定制祝福；最影响体验的限制是旅途互动仍偏线性，途中鸣笛与场景拖拽不会影响节奏或触发环境变化，且“保存贺卡”缺少页内确认反馈并伴随短暂单帧卡顿。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.0",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T20:34:35+08:00",
-        "session": "bce26e0a-22ee-4e93-9443-649bfb4840f4",
-        "artifact": "d27f585e3a49633534ed5eea5b7f3c147c21daf89857eb56fc565fe162e335bc",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "7438eae3c2523e78a15a958a9a8d17b3c447cd938494ca4a2c6b96a25dfa504b"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "bcdc8442fecc214683853e4ec5393daf6d4aafbdaf0f236c8b662cc6a8639654"
       }
     },
     {
       "file": "糖霜小屋.html",
       "title": "糖霜小屋",
       "category": "圣诞贺卡",
-      "total": 84.4,
+      "total": 88.7,
       "breakdown": {
-        "visual": 25.42,
-        "gameplay": 20.35,
-        "audio": 13.25,
-        "craft": 16.7,
-        "creativity": 8.7
+        "visual": 26.0,
+        "gameplay": 22.02,
+        "audio": 13.75,
+        "craft": 18.08,
+        "creativity": 8.8
       },
-      "note": "最值得留下的一刻是补满最后一点糖霜后，屋檐灯串与暖窗全亮、烟囱升起炊烟、门前留白饼干牌浮现圣诞祝福且姜饼人挥手苏醒，像亲手点亮了一间冬夜烘焙小屋；最影响体验的限制是转到背面时看似对称的另一侧屋顶完全无法挤糖霜反会误触旋转，且完成展示时3D裱花袋仍留在屋顶、底部祝福栏也遮挡了饼干牌文字。",
+      "note": "最值得留下的一刻是亲手用小裱花袋挤糖霜、点缀糖果时，听着绵软挤奶油声与逐层丰满的圣诞八音盒，看小屋依次亮起屋檐灯串、透出暖光并从烟囱缓缓升起白烟，直到安上金星漫天飞雪并题写专属署名；最影响体验的限制是高潮展示仍停在俯视角且底部祝福卡与工具栏叠放，既略显拥挤，又错过了展现小屋正立面与门前祝福饼干铭牌的最佳全景，同时屋顶边沿起笔较易误触旋转视角。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:03:57+08:00",
-        "session": "110f212c-f831-419c-a755-6519e74e7ecb",
+        "reviewedAt": "2026-12-28T09:22:04+08:00",
+        "session": "7ceff2ba-f47a-4a43-880b-78a305a3c42e",
         "artifact": "098090bcf9970fa6cb332da9c029c2c972f7b14f1b03caf3f3fb75173e7f941e",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "d5dbbfd8194075fbe785c83a522bd1cad4146637b880d93606aa7678b151b740"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "15a8110954283323bff5b219d129f605e129a648e41b63d19882f9c2ec5d2081"
+      }
+    },
+    {
+      "file": "圣诞特快.html",
+      "title": "圣诞特快",
+      "category": "圣诞贺卡",
+      "total": 87.5,
+      "breakdown": {
+        "visual": 26.36,
+        "gameplay": 21.27,
+        "audio": 13.3,
+        "craft": 17.96,
+        "creativity": 8.6
+      },
+      "note": "最值得留下的一刻是列车减速伴着蒸汽制动声停靠在未点亮的巨型圣诞树前，稍作屏息后一颗金色流星划过夜空瞬间点燃树顶星与满树彩灯并淡入定制祝福；最影响体验的限制是行进路线与机位完全固定、拖拽车体无法自由旋转观赏反而直接触发发车，且配景松树与木屋呈较简化的几何造型，近看材质精细度不如主体机车。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "reviewedAt": "2026-12-28T08:53:11+08:00",
+        "session": "8de1eba4-084a-4181-b5a0-e74d7420e8e4",
+        "artifact": "d27f585e3a49633534ed5eea5b7f3c147c21daf89857eb56fc565fe162e335bc",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "8d3456982e6f67e58cc8a332568ec91d99138174e25a40da748a2f01816bff7d"
+      }
+    },
+    {
+      "file": "暖焰星轮.html",
+      "title": "暖焰星轮",
+      "category": "圣诞贺卡",
+      "total": 87.0,
+      "breakdown": {
+        "visual": 26.11,
+        "gameplay": 21.0,
+        "audio": 13.4,
+        "craft": 17.38,
+        "creativity": 9.15
+      },
+      "note": "最值得留下的一刻是点齐四烛后塔顶金冠绽放、墙面映出自定义落款星影，以及点击「全部熄灭」时铜灭烛器逐一轻熄、青烟袅袅、乐声与星轮同步渐缓归静的仪式感；最影响体验的限制是默认正面视角下左前烛的点击热区遮挡了左后烛导致多次误触，以及满烛推进镜头后墙面「圣诞快乐」顶部被视口裁切。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "reviewedAt": "2026-12-28T08:52:43+08:00",
+        "session": "69b6128e-baba-44b7-81dd-6a42a91526b2",
+        "artifact": "d74f0d5c60b2c6f86992424c2f3951ee2ee29736b3eb6b00a37c38e3bd73cf1b",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "f398ee70f05dd8f19ce39180c5952324442ca819c14d75a6c5e10185c498c712"
       }
     },
     {
       "file": "雪铃小镇.html",
       "title": "雪铃小镇",
       "category": "圣诞贺卡",
-      "total": 80.4,
+      "total": 82.9,
       "breakdown": {
-        "visual": 25.52,
-        "gameplay": 18.1,
-        "audio": 12.25,
-        "craft": 17.28,
-        "creativity": 7.2
+        "visual": 26.71,
+        "gameplay": 19.2,
+        "audio": 12.05,
+        "craft": 17.04,
+        "creativity": 7.9
       },
-      "note": "最值得留下的一刻是圣诞老人乘红金雪橇空中侧倾大回环俯冲掠过雪村，随即举起星星礼盒精准抛入泛着暖光的红砖烟囱，抛物滑音、入囱铃声与雪顶驯鹿剪影丝丝入扣；最影响体验的一处限制是玩家交互仅停留在点击任意小屋弹出同一张静态贺卡，既没有不同小屋的差异祝福，也未能让玩家参与到主动画的投礼与拆礼瞬间。",
+      "note": "最值得留下的一刻是3D粘土风圣诞老人与会眨眼的红鼻驯鹿牵引鎏金雪橇，拖着金色星轨从晴雪欧式小镇与亮灯圣诞树上空丝滑压弯推近的童话景深画面；最影响体验的限制在于无论点击哪座建筑，3D世界都只是直接定格虚化并弹出完全相同的单一平面2D贺卡，且主角与镜头不可互动、首次开启音频时伴随逾1.2秒的明显卡顿。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:21:24+08:00",
-        "session": "fc2e8d39-7e8c-4ea2-b9a7-aea1e8ec5a88",
+        "reviewedAt": "2026-12-28T08:42:16+08:00",
+        "session": "675dacc1-3ada-42d2-a71b-3c46848707d3",
         "artifact": "b125a1fe7272ea71c8f724fc986725e6329d47e95f1606edfa106c1a464b3788",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "ba2c297f86135fe8d8c70965afffd84c7cd605688cabf90c0166d58e9393fd11"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "49ef7ca09c5a73facd4ffb5de2006fb10679f53a60f41f4ef029c80921efd822"
       }
     },
     {
       "file": "圣诞雪夜贺卡.html",
       "title": "圣诞雪夜贺卡",
       "category": "圣诞贺卡",
-      "total": 77.6,
+      "total": 80.1,
       "breakdown": {
-        "visual": 22.98,
-        "gameplay": 19.4,
-        "audio": 11.25,
-        "craft": 16.68,
-        "creativity": 7.25
+        "visual": 24.58,
+        "gameplay": 20.07,
+        "audio": 11.35,
+        "craft": 16.26,
+        "creativity": 7.8
       },
-      "note": "最值得留下的一刻是在暖炉木屋近景切到极光冰蓝，窗内暖黄光晕与树上冷蓝彩灯、缓行吐烟的蒸汽小火车相映成趣，伴随多首圣诞经典八音盒串烧与清亮星愿琶音颇具冬夜暖意；最影响体验的限制是自动环绕镜头缺乏木屋避障会在巡游中遮挡圣诞树甚至贴墙塞满视野，且顶部星愿提示稳定压盖左上角主标题、贺卡内保存与复制提示也被背景模糊遮罩挡住无法辨认。",
+      "note": "最值得留下的一刻是切至暖炉木屋与礼盒列车近景时，发光木屋、吐汽小火车与极光冰蓝灯串交织出的温暖冬夜微缩童话感；最影响体验的限制是低角度环游时极光天空露出明显竖直接缝，同时长提示条遮挡标题、弹窗内按H键会穿透隐藏底层界面。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:14:15+08:00",
-        "session": "a9b39d05-62d6-4168-8a72-ebaccd4e47a7",
+        "reviewedAt": "2026-12-28T09:17:20+08:00",
+        "session": "4c0a502a-5af5-4ae4-9f1d-e97579079816",
         "artifact": "851cca7f920f15402ec8cfddba50202b4e72891a34ba5e78a479ae479544a349",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "54cb683dffaf96e29cf5a51af23fbc9a8e4de3543d117564a9f3188f6b6a24c0"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "35f5df3e16b9c5738e3310a1de0ff1f70af12c0e2b3e01471a6727cddf2c2da5"
       }
     },
     {
       "file": "水晶球圣诞贺卡.html",
       "title": "水晶球圣诞贺卡",
       "category": "圣诞贺卡",
-      "total": 77.2,
+      "total": 80.1,
       "breakdown": {
-        "visual": 24.42,
-        "gameplay": 18.0,
-        "audio": 10.5,
-        "craft": 16.98,
-        "creativity": 7.25
+        "visual": 25.88,
+        "gameplay": 19.7,
+        "audio": 10.2,
+        "craft": 16.62,
+        "creativity": 7.65
       },
-      "note": "最值得留下的一刻是拖动旋转水晶球，从正面暖灯木屋平滑转到背面积雪松林与雪人背影的完整三维微缩质感；最影响体验的限制是摇雪、旋转与开启祝福全程缺乏事件音效与动态层次，且水晶球把玩与静态祝福弹窗相对割裂。",
+      "note": "最值得留下的一刻是拖动旋转水晶球时，全方位精细微缩圣诞木屋、暖光灯串、雪松林与通透玻璃光晕在冬夜散景中缓缓展开的精致把玩质感；最影响体验的限制是交互音效完全缺失、“轻触摇雪”缺乏晃动与飞雪爆发张力，且祝福揭示退化为常规弹窗遮挡了立体雪景球主体，同时持续渲染存在掉帧抖动。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:04:10+08:00",
-        "session": "47806c97-0f15-4128-83f8-f02c46ba14a8",
+        "reviewedAt": "2026-12-28T08:23:53+08:00",
+        "session": "7a71eb33-ce60-4298-a776-4283c27be367",
         "artifact": "85fd35ad83f2fc0a14cc0959ce7f5b3352910258a7871959914b8cca4d174ad0",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "146d3480a0e5cd06103bc3b2da8efff0484b157368e6083567205ddc4c61106b"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "1323c8b519114ab71e1e53cac48c11cacc4b3c55dbac7d9f1bc7d1d598859aca"
       }
     },
     {
       "file": "第四维站台.html",
       "title": "第四维站台",
       "category": "空间实验",
-      "total": 83.6,
+      "total": 86.6,
       "breakdown": {
-        "visual": 25.72,
-        "gameplay": 19.2,
-        "audio": 12.15,
-        "craft": 17.56,
-        "creativity": 8.95
+        "visual": 26.65,
+        "gameplay": 21.03,
+        "audio": 12.6,
+        "craft": 17.06,
+        "creativity": 9.3
       },
-      "note": "最值得留下的一刻是沿时间轴将红衣旅人的十二秒行程堆叠成三色发光“时空长虫”，其停驻处骤然垂直折起并可被切面还原为具体瞬间，以及在“四维球双视角”中亲手来回拖动 W 轴滑块同步验证站台三维切片的盈亏。最影响体验的限制是核心可交互滑块缺乏显性操作指引且拖动时全程静音，同时交互仍局限于单一时间轴切片，未能开放自由视点或参数实验。",
+      "note": "最值得留下的一刻是在「时空长虫」中看红衣女孩十二秒的步伐与末端停驻沿时间轴织成彩色发光薄膜，并能亲手反向拖出任意瞬间的切片，以及双视角推动四维球破除直觉；最影响体验的限制是高负载站台光球时帧率回落且前景路人与主角偶有路径重叠穿帮，同时核心滑块拖拽缺少声音反馈、进度条悬停提示会遮挡底部字幕且不支持自由旋转观察视角。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:30:35+08:00",
-        "session": "42d51652-ef2a-4948-a56a-9c28657e742b",
+        "reviewedAt": "2026-12-28T08:32:53+08:00",
+        "session": "40487f20-e8d2-40a2-9675-e205ea9d1ea9",
         "artifact": "0018aa46ab33c00c4e2426468a5d5d76c61636b5e9752ce0fdd0efcbcd327249",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "c7aca851cbffce03f03279752b517c355a2ae1289942a6ca1552c81fdb637aa2"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "238c5fbe87b0589d2c66f58ff9381b9a7976c8967c51fec77b9a0e78d33eda81"
       }
     },
     {
       "file": "The Last Light.html",
       "title": "The Last Light",
       "category": "解谜",
-      "total": 84.8,
+      "total": 86.0,
       "breakdown": {
-        "visual": 25.88,
-        "gameplay": 20.75,
-        "audio": 13.45,
-        "craft": 16.58,
-        "creativity": 8.15
+        "visual": 25.41,
+        "gameplay": 21.44,
+        "audio": 13.35,
+        "craft": 17.26,
+        "creativity": 8.55
       },
-      "note": "最值得留下的一刻是最后一块碎片入槽瞬间，清脆木扣触发清澄饱满的钢琴与低音弦乐和弦，画框拼缝悄然消融、压在底下的火漆遗书完整展露，停留凝视片刻后才柔焦浮现“The lamp still burns.”，将寻常拼图升华成余韵绵长的电影式守望收束。最影响体验的限制在于核心拼合过程与叙事推进脱钩（右侧引文全程不变、终局照片亦无实景交互），且点击“BEGIN AGAIN”重开后刚记录的最佳成绩会被清空并出现底图开关指示与画布实际状态不同步。",
+      "note": "最值得留下的一刻是第12块拼图落稳瞬间，所有切割缝线平滑融化还原为完整的灯塔老照片，温暖钢琴琶音在海浪底噪上缓缓升起，随后相框居中压暗并浮现“The lamp still burns.”的静谧结语；最影响体验的一处限制是主体照片与终幕全屏观赏均为静态位图，缺少与守灯人失踪悬念联动的动态光影演化或交互探索，且重开后刚记录的最佳成绩被清空。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:08:00+08:00",
-        "session": "7013fa9c-f500-42fd-a60e-0b58319434f0",
+        "reviewedAt": "2026-12-28T08:23:48+08:00",
+        "session": "b537008f-59a7-43ec-b511-0340a745611c",
         "artifact": "92d01ac9bca3f70cab02a3146cfc09d08d30a26489a480246b3efe3f0688e1fa",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "032fe442341f4a44de69fef6536691eab6d6ddaf45e7da86ee28f5e9adda71bd"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "6d01ef6b841f4b3c87773cdfade9ed971360281bd0d8fc149473ebf2b53b1260"
       }
     },
     {
       "file": "月泉遗庭.html",
       "title": "月泉遗庭",
       "category": "解谜",
-      "total": 82.7,
+      "total": 85.1,
       "breakdown": {
-        "visual": 24.54,
-        "gameplay": 20.05,
-        "audio": 12.9,
-        "craft": 16.86,
-        "creativity": 8.35
+        "visual": 25.23,
+        "gameplay": 20.97,
+        "audio": 13.35,
+        "craft": 16.96,
+        "creativity": 8.6
       },
-      "note": "最值得留下的一刻是三盏莲灯按星序点亮后，银月伴随清越五声琶音与零卡顿高空环绕镜头从泉底缓缓升起的终局演出；最影响体验的一处限制是莲灯点亮后的大号诗句字幕会直接压盖在棱镜转向与星位控件之上，且多处界面小字在亮背景前对比度偏弱。",
+      "note": "最值得留下的一刻是三盏莲灯按星序点亮后，全屏月光洗礼间满月携星轨从泉底缓缓升空，镜头拔高定格于云海遗庭，伴随低频共鸣与如星河倾泻般的上升琶音令人屏息。最影响体验的一处限制是近景程序化低模拼接、粗糙花瓣平片与过密星尘削弱了细看质感，且唤醒字幕会直接叠压在聚焦旋转控制条上。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:25:15+08:00",
-        "session": "09c2af23-8078-4ca6-be00-2bd18e1e39b6",
+        "reviewedAt": "2026-12-28T09:26:54+08:00",
+        "session": "a0a960c1-f88c-4d6a-abdd-25e174769069",
         "artifact": "8af12ac320d50d62ccb510ba6c1ea7610e432516988813bbea768a1baaf185a2",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "1633a473854d1f9748fa15bbda39c4908e4ce2b07e1170b3c524f4310129ed8c"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "84d2dc581a94b7e640beca2bdb6d6182cddfc663c30edf93ebecf0bb2cf2593b"
+      }
+    },
+    {
+      "file": "月隐镜庭.html",
+      "title": "月隐 · 镜庭",
+      "category": "解谜",
+      "total": 82.7,
+      "breakdown": {
+        "visual": 24.54,
+        "gameplay": 21.17,
+        "audio": 13.2,
+        "craft": 15.16,
+        "creativity": 8.65
+      },
+      "note": "最值得留下的一刻是俯身凝望「衔月」铜镜、微调月枢听见古琴共鸣回声渐起并在对齐瞬间迸发金色月华与清越磬音的东方仪式感；最影响体验的限制是首镜归位后界面卸载残留导致双暂停按钮重叠且两次点击均失灵误触抬头，同时全场景星点与灯笼普遍出现显眼的网格点阵状泛光伪影。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "reviewedAt": "2026-12-28T08:33:30+08:00",
+        "session": "b856a0da-c647-4f47-884d-ec89c2fd1120",
+        "artifact": "7bfb52d24389a5a2174d87a1d0c87afabd5d08233a4483e1ab45e54b6e6092d8",
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "db1b479e286b00f32c53bfe7316d6eea134ef0f925231afd226afb11a8fc917e"
       }
     },
     {
       "file": "月潮遗镜.html",
       "title": "月潮遗镜",
       "category": "解谜",
-      "total": 82.2,
+      "total": 82.3,
       "breakdown": {
-        "visual": 24.0,
-        "gameplay": 20.4,
-        "audio": 13.1,
-        "craft": 16.58,
+        "visual": 23.35,
+        "gameplay": 20.77,
+        "audio": 13.15,
+        "craft": 16.9,
         "creativity": 8.1
       },
-      "note": "最值得留下的一刻是十一枚古镜全线转为炽金光路、月光自星盘中央垂直垂落吻亮水底罗盘星纹，伴随涟漪与宏大清澈大琶音荡开的电影级仪式瞬间；最影响体验的限制是星盘顶部常驻状态提示条直接覆盖在第一行之上，将顶行两枚必用古镜、第二枚月印“辰”及该行光路大面积遮挡，严重破坏核心盘面观察与推理。",
+      "note": "最值得留下的一刻是全部十一枚古镜依序点亮“潮·辰·烬”三印并汇入中央出口时，整条光路自冷青转为暖金、光柱垂落点亮地面星纹，配合晶莹上行琶音与渐起暖调和声，仪式收束相当动人。最影响体验的限制是顶部居中状态栏与提示条长期直接压在星盘最上两行之上，反复遮挡顶行两枚可操作古镜与“辰”印，连高潮完整光路顶段也被遮蔽，显著损害核心可读性与视觉揭示。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T21:19:58+08:00",
-        "session": "2597cfad-eaac-4432-8d0f-ecc7d88ccd37",
+        "reviewedAt": "2026-12-28T09:02:53+08:00",
+        "session": "d7907a99-1e0a-47d7-9e3a-a7d92305e581",
         "artifact": "9af97d338ec1ad945b5eff51f993614e1180676a0c48c3bbad25b056aac31955",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "e1fcd3b6b829bad442981a33ec5c06ef608c36e566e09be4a3859764d490fcd4"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "8388cba9a95e1ce0237d782f048bb89c03a4a96cd3e7e76b54ddda3e9f1e48a2"
       }
     },
     {
       "file": "星穹巡礼.html",
       "title": "星穹巡礼",
       "category": "太空",
-      "total": 78.9,
+      "total": 83.0,
       "breakdown": {
-        "visual": 23.98,
-        "gameplay": 19.3,
-        "audio": 12.1,
-        "craft": 15.66,
-        "creativity": 7.85
+        "visual": 25.13,
+        "gameplay": 19.97,
+        "audio": 12.95,
+        "craft": 16.4,
+        "creativity": 8.5
       },
-      "note": "最值得留下的一刻，是在纯净模式下拖动绕至土星背阳面触发太阳日食、沿金色小行星带同框望见木星与火星，以及全景压低至黄道面看到木星凌日与澄净和弦落稳；最影响体验的限制，则是跨行星手动跳转总要强制退回全景并以“OVERVIEW 太阳系”滞留数秒，以及纯净模式提示的“点击此处退出”失效且隐藏按钮仍会响应误触。",
+      "note": "最值得留下的一刻是抵达地球近景时，夜半球细腻绵密的都市灯火、晨昏线凹凸山影与蔚蓝大气辉光伴着温暖和声展开，远景还能望见木星与太阳余晖；最影响体验的限制是手动点选行星后会强行退回太阳系全景并仅显示全景标题长达5秒以上、全程超10秒才抵达，且实测纯净模式点击退出提示条无效并伴随隐藏按钮穿透。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
-        "rubricVersion": "3.0",
+        "rubricVersion": "3.1",
         "blindReview": true,
-        "reviewedAt": "2026-12-27T20:48:47+08:00",
-        "session": "70666578-7e7f-43d1-a280-685d2cbe349b",
+        "reviewedAt": "2026-12-28T09:11:59+08:00",
+        "session": "530d0783-94e1-4747-8d3c-654172bc1dee",
         "artifact": "97557ed12c4cf4d65dba876377c14950e64a0d548150638078d7717ab9c4f5a0",
-        "rubric": "6dfc6c6aabf0e4b321527a8b5475df8b87dedf59e1cc13d4f777299dc9e683d3",
-        "anchors": "2085ab6220eb3a474e840dc818a220f2a18d5b9869d637eed7aabab083484ca5",
-        "evidence": "22a869e37be5276001984abbe1d5440e28337ad9b67c223a1ba6247241ebab39"
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "evidence": "89cf65b832eb7cc69d9d8d4303502124a4a3d87dd5c271770b23d21f4b6edcec"
       }
     }
   ],
-  "pending": {
-    "月隐镜庭.html": "待复评"
-  }
+  "pending": {}
 }
