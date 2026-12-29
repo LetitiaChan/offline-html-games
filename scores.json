@@ -571,6 +571,32 @@
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
         "evidence": "238c5fbe87b0589d2c66f58ff9381b9a7976c8967c51fec77b9a0e78d33eda81"
       }
+    },
+    {
+      "file": "松风煮茶.html",
+      "title": "松风煮茶",
+      "category": "茶席",
+      "total": 87.8,
+      "breakdown": {
+        "visual": 25.32,
+        "gameplay": 21.91,
+        "audio": 13.6,
+        "craft": 17.98,
+        "creativity": 9.0
+      },
+      "note": "最值得留下的一刻是雪夜松窗下按住扇火，暖光映亮竹席与铁壶霰纹，水声由细泡渐起为“松风”沸鸣，再伴随音调上扬的注水声冲出由淡金渐深为琥珀色的两泡热茶；最影响体验的限制是饮茶时茶盏静止无端起或液面涟漪，且铁壶离炉时露出的火苗形态与偏平的茶汤表面近看略显单薄。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T17:12:52+08:00",
+        "session": "4e8eeb22-7af3-4488-aafe-9d36797e2d95",
+        "artifact": "4ec5aac914fb4f7280d30c28ab61edc92dfe17dd6518827df95a7ec1e68c92b5",
+        "evidence": "8670e36be64c74904c874c4e4196cbd961dec808110ef45312b022e20684ab8d"
+      }
     }
   ],
   "pending": {
@@ -580,7 +606,6 @@
     "星穹巡礼.html": "待复评",
     "星韵八音盒.html": "待复评",
     "月隐镜庭.html": "待复评",
-    "松风煮茶.html": "待复评",
     "糖画新年.html": "待复评"
   }
 }
