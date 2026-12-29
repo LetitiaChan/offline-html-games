@@ -535,7 +535,55 @@ body.ending #hud {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: var(--muted);
-  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, transform 0.16s ease;
+}
+
+.hud-btn:active {
+  transform: scale(0.94);
+}
+
+.hud-btn.pulse {
+  animation: hud-pulse 0.45s ease-out;
+}
+
+@keyframes hud-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(217, 189, 133, 0.55); }
+  100% { box-shadow: 0 0 0 12px rgba(217, 189, 133, 0); }
+}
+
+.book-btn {
+  min-width: 82px;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 11px;
+}
+
+.book-star {
+  color: var(--gold);
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(217, 189, 133, 0.75);
+}
+
+.book-count {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.book-btn.complete {
+  border-color: rgba(217, 189, 133, 0.55);
+  background: rgba(40, 30, 12, 0.5);
+}
+
+.book-btn.complete .book-star {
+  animation: book-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes book-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 .hud-btn:hover {
@@ -641,8 +689,9 @@ body.ending #hud {
 .card-kind {
   font-size: 8px;
   letter-spacing: 0.22em;
-  color: var(--faint);
+  color: rgba(208, 218, 232, 0.82);
   white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
 }
 
 .card-cn {
@@ -697,6 +746,31 @@ body.ending #hud {
   letter-spacing: 0.04em;
   color: rgba(232, 238, 247, 0.9);
   font-variant-numeric: tabular-nums;
+}
+
+.card-wonder {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(217, 189, 133, 0.16);
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: rgba(228, 216, 190, 0.84);
+}
+
+.card-wonder-star {
+  flex: none;
+  color: var(--gold);
+  font-size: 11px;
+  line-height: 1.7;
+  text-shadow: 0 0 10px rgba(217, 189, 133, 0.6);
+}
+
+.card-wonder.done {
+  color: rgba(217, 189, 133, 0.94);
 }
 
 /* ── caption + hint ─────────────────────────────────────────────────────── */
@@ -760,12 +834,25 @@ body.ending #hud {
   left: 50%;
   bottom: clamp(78px, 10.5vh, 106px);
   transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
   font-size: 10px;
   letter-spacing: 0.13em;
-  color: rgba(160, 173, 193, 0.7);
+  color: rgba(214, 222, 236, 0.86);
+  background: rgba(4, 7, 13, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
   white-space: nowrap;
   transition: opacity 0.6s ease;
   pointer-events: none;
+}
+
+.hint kbd {
+  color: rgba(234, 240, 249, 0.92);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .nav {
@@ -855,6 +942,7 @@ body.ending #hud {
 
 /* ── cinema mode ────────────────────────────────────────────────────────── */
 body.cinema .hud-head,
+body.cinema .hud-actions,
 body.cinema .info-card,
 body.cinema .nav,
 body.cinema .hint,
@@ -877,13 +965,19 @@ body.cinema #scene {
   padding: 8px 16px;
   font-size: 9px;
   letter-spacing: 0.18em;
-  color: rgba(220, 228, 240, 0.66);
-  background: rgba(4, 7, 13, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(220, 228, 240, 0.74);
+  background: rgba(4, 7, 13, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  pointer-events: none;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.cinema-hint:hover {
+  color: var(--ink);
+  border-color: rgba(217, 189, 133, 0.45);
 }
 
 /* ── end screen ─────────────────────────────────────────────────────────── */
@@ -893,11 +987,13 @@ body.cinema #scene {
   opacity: 0;
   transition: opacity 1.4s ease, visibility 1.4s;
   visibility: hidden;
+  pointer-events: none;
 }
 
 .end-overlay.show {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .end-inner {
@@ -1010,6 +1106,470 @@ body.shot-ui .cinema-hint {
   display: none !important;
 }
 
+/* ── star atlas: sight, aim ring, toast, burst ──────────────────────────── */
+.sight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+
+.sight.onscreen {
+  opacity: 1;
+}
+
+.sight-orbit,
+.sight-ring,
+.sight-core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.sight-orbit {
+  width: 34px;
+  height: 34px;
+  border: 1px dashed rgba(217, 189, 133, 0.62);
+  animation: sight-spin 9s linear infinite;
+}
+
+.sight-ring {
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(255, 230, 176, 0.92);
+  box-shadow: 0 0 14px rgba(255, 205, 120, 0.75), inset 0 0 6px rgba(255, 205, 120, 0.45);
+}
+
+.sight-core {
+  width: 5px;
+  height: 5px;
+  background: #fff1c9;
+  box-shadow: 0 0 10px rgba(255, 222, 150, 1);
+}
+
+.sight.in-zone .sight-ring {
+  border-color: #fff1c9;
+  box-shadow: 0 0 20px rgba(255, 214, 130, 0.95), inset 0 0 8px rgba(255, 214, 130, 0.6);
+}
+
+.sight.charging .sight-orbit {
+  animation-duration: 1.6s;
+  border-color: rgba(255, 226, 168, 0.9);
+}
+
+.sight-label {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(4, 7, 13, 0.62);
+  border: 1px solid rgba(217, 189, 133, 0.22);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(246, 226, 186, 0.94);
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes sight-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.aim-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.aim-ring.show {
+  opacity: 1;
+}
+
+.aim-ring svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.aim-track {
+  fill: none;
+  stroke: rgba(217, 189, 133, 0.38);
+  stroke-width: 1.4;
+  stroke-dasharray: 1.6 4.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.aim-ring.ready .aim-track {
+  stroke: rgba(217, 189, 133, 0.66);
+}
+
+.aim-fill {
+  fill: none;
+  stroke: #ffe1a6;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+  stroke-dasharray: 289.03;
+  stroke-dashoffset: 289.03;
+  filter: drop-shadow(0 0 6px rgba(255, 205, 120, 0.8));
+}
+
+.aim-ring.hot .aim-track {
+  stroke: rgba(255, 226, 168, 0.85);
+}
+
+.aim-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(4, 7, 13, 0.62);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(236, 222, 194, 0.92);
+  white-space: nowrap;
+}
+
+.aim-tip:empty {
+  display: none;
+}
+
+.sight-burst {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.sight-burst::before,
+.sight-burst::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+}
+
+.sight-burst::before {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ffe6b6;
+  box-shadow: 0 0 24px rgba(255, 214, 130, 0.9), 0 0 60px rgba(255, 190, 90, 0.5);
+}
+
+.sight-burst::after {
+  width: 8px;
+  height: 8px;
+  background: #fff6dc;
+  box-shadow: 0 0 30px 10px rgba(255, 214, 130, 0.75);
+}
+
+.sight-burst.go {
+  animation: burst-fade 1.1s ease-out forwards;
+}
+
+.sight-burst.go::before {
+  animation: burst-ring 1.1s cubic-bezier(0.15, 0.7, 0.25, 1) forwards;
+}
+
+.sight-burst.go::after {
+  animation: burst-core 1.1s ease-out forwards;
+}
+
+@keyframes burst-fade {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes burst-ring {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(9); opacity: 0; }
+}
+
+@keyframes burst-core {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(clamp(70px, 10.5vh, 100px) + env(safe-area-inset-top, 0px));
+  transform: translate(-50%, -8px);
+  z-index: 46;
+  max-width: min(86vw, 640px);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(6, 10, 19, 0.8);
+  border: 1px solid rgba(217, 189, 133, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-align: center;
+  color: rgba(240, 232, 214, 0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ── star atlas: handbook ───────────────────────────────────────────────── */
+.book-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 4, 10, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.book-overlay.open {
+  opacity: 1;
+}
+
+.book-sheet {
+  width: min(720px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px 26px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(217, 189, 133, 0.22);
+  border-left: 1px solid rgba(217, 189, 133, 0.55);
+  background: linear-gradient(150deg, rgba(13, 18, 32, 0.96), rgba(5, 8, 16, 0.94));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.book-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.book-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.book-kicker {
+  font-size: 8px;
+  letter-spacing: 0.5em;
+  color: var(--gold-soft);
+}
+
+.book-title h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: 0.22em;
+  color: #f4efe2;
+}
+
+.book-score {
+  font-family: var(--serif);
+  color: var(--gold);
+  font-size: 26px;
+  letter-spacing: 0.06em;
+}
+
+.book-score i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.book-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--muted);
+  font-size: 13px;
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+
+.book-close:hover {
+  color: var(--ink);
+  border-color: rgba(217, 189, 133, 0.5);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.book-lead {
+  margin: 12px 0 16px;
+  font-family: var(--serif);
+  font-size: 11.5px;
+  line-height: 1.9;
+  letter-spacing: 0.06em;
+  color: rgba(206, 216, 232, 0.78);
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.book-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 13px 12px;
+  text-align: left;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+}
+
+.book-cell:hover {
+  border-color: rgba(217, 189, 133, 0.45);
+  background: rgba(217, 189, 133, 0.06);
+  transform: translateY(-1px);
+}
+
+.cell-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cell-no {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--gold-soft);
+}
+
+.cell-state {
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: rgba(170, 182, 200, 0.72);
+}
+
+.cell-star {
+  font-size: 12px;
+  color: rgba(120, 132, 150, 0.55);
+  line-height: 1.2;
+}
+
+.cell-name {
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  color: rgba(238, 242, 248, 0.9);
+}
+
+.cell-wonder {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: rgba(217, 189, 133, 0.86);
+}
+
+.cell-hint {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(170, 182, 200, 0.66);
+}
+
+.book-cell.done {
+  border-color: rgba(217, 189, 133, 0.48);
+  background: linear-gradient(150deg, rgba(217, 189, 133, 0.13), rgba(217, 189, 133, 0.04));
+}
+
+.book-cell.done .cell-star {
+  color: #ffe1a6;
+  text-shadow: 0 0 10px rgba(255, 205, 120, 0.9);
+}
+
+.book-cell.done .cell-state {
+  color: var(--gold);
+}
+
+.book-cell.done .cell-hint {
+  color: rgba(206, 196, 176, 0.62);
+}
+
+.book-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.book-hint {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(160, 173, 193, 0.72);
+}
+
+.book-reset {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(190, 200, 216, 0.76);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  white-space: nowrap;
+}
+
+.book-reset:hover {
+  color: var(--ink);
+  border-color: rgba(217, 189, 133, 0.45);
+  background: rgba(255, 255, 255, 0.04);
+}
+
 /* ── responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 760px) {
   .title-top {
@@ -1058,8 +1618,30 @@ body.shot-ui .cinema-hint {
     padding: 0 8px;
   }
 
+  .hud-btn.book-btn {
+    width: auto;
+    min-width: 46px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+
   .hud-btn-label {
     display: none;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-en {
+    font-size: 7px;
+    letter-spacing: 0.26em;
+    white-space: nowrap;
+  }
+
+  .brand-cn {
+    font-size: 12px;
+    letter-spacing: 0.18em;
   }
 
   .info-card {
@@ -1105,10 +1687,67 @@ body.shot-ui .cinema-hint {
     display: block;
     bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     max-width: 92vw;
+    padding: 5px 12px;
     font-size: 9px;
     letter-spacing: 0.05em;
     white-space: nowrap;
-    color: rgba(160, 173, 193, 0.64);
+    color: rgba(214, 222, 236, 0.86);
+  }
+
+  .toast {
+    top: calc(122px + env(safe-area-inset-top, 0px));
+    width: max-content;
+    max-width: 90vw;
+    padding: 7px 14px;
+    font-size: 10px;
+  }
+
+  .book-overlay {
+    padding: 10px;
+  }
+
+  .book-sheet {
+    padding: 16px 14px 12px;
+    max-height: 92vh;
+  }
+
+  .book-title h2 {
+    font-size: 21px;
+  }
+
+  .book-score {
+    font-size: 21px;
+  }
+
+  .book-lead {
+    margin: 8px 0 10px;
+    font-size: 10.5px;
+    line-height: 1.7;
+  }
+
+  .book-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .book-cell {
+    padding: 7px 9px 8px;
+    gap: 2px;
+  }
+
+  .cell-name {
+    font-size: 14px;
+  }
+
+  .cell-hint {
+    margin-top: 2px;
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  .book-foot {
+    margin-top: 10px;
+    padding-top: 10px;
   }
 
   .nav-btn {
@@ -1180,6 +1819,10 @@ body.shot-ui .cinema-hint {
 
   .hint {
     display: none;
+  }
+
+  .toast {
+    top: 62px;
   }
 
   .title-inner h1 {
@@ -1256,10 +1899,10 @@ body.shot-ui .cinema-hint {
         <span>启 航</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </button>
-      <p class="title-meta">实时 3D · 视觉尺度经过艺术压缩 · 建议佩戴耳机</p>
+      <p class="title-meta">实时 3D · 寻访九枚星图印记 · 建议佩戴耳机</p>
     </div>
     <div class="title-bottom">
-      <span>拖动环视</span><i></i><span>滚轮远近</span><i></i><span>← → 切换</span><i></i><span>空格暂停</span>
+      <span>拖动环视</span><i></i><span>滚轮远近</span><i></i><span>点击底部天体切换</span><i></i><span>空格暂停</span>
     </div>
   </div>
 
@@ -1274,6 +1917,11 @@ body.shot-ui .cinema-hint {
         </div>
       </div>
       <div class="hud-actions">
+        <button id="bookBtn" class="hud-btn book-btn" type="button" title="星图手账 (B)" aria-label="打开星图手账">
+          <span class="book-star" aria-hidden="true">✦</span>
+          <span class="hud-btn-label">星图</span>
+          <span class="book-count" id="bookCount">0/9</span>
+        </button>
         <button id="speedBtn" class="hud-btn speed-btn" type="button" title="播放速度 ( [ / ] )" aria-label="播放速度 1 倍">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7 6-7 6"/><path d="M13 6l7 6-7 6"/></svg>
           <span class="hud-btn-label">速度</span>
@@ -1306,6 +1954,10 @@ body.shot-ui .cinema-hint {
       <div class="card-en" id="cardEn">SOL</div>
       <p class="card-line" id="cardLine">所有的光，都从这里出发。</p>
       <dl class="card-stats" id="cardStats"></dl>
+      <div class="card-wonder" id="cardWonder" hidden>
+        <span class="card-wonder-star" aria-hidden="true">✦</span>
+        <span class="card-wonder-text" id="cardWonderText"></span>
+      </div>
     </aside>
 
     <div id="caption" class="caption" aria-live="polite">
@@ -1313,7 +1965,7 @@ body.shot-ui .cinema-hint {
       <span class="caption-main" id="captionMain">太阳 · SOL</span>
     </div>
 
-    <div id="hint" class="hint">拖动环视 · 滚轮远近 · <kbd>←</kbd><kbd>→</kbd> 切换 · <kbd>空格</kbd> 暂停 · <kbd>[</kbd><kbd>]</kbd> 速度 · <kbd>H</kbd> 纯净</div>
+    <div id="hint" class="hint">拖动环视 · 滚轮远近 · <kbd>空格</kbd> 暂停 · <kbd>B</kbd> 星图手账</div>
 
     <nav id="nav" class="nav" aria-label="行星导航"></nav>
 
@@ -1325,7 +1977,7 @@ body.shot-ui .cinema-hint {
     <div class="end-inner">
       <p class="eyebrow">VOYAGE COMPLETE</p>
       <h2>巡礼完成</h2>
-      <p class="end-lead">你走完了八颗行星。<br>光从太阳出发，抵达海王星需要四个小时——而你，只用了几分钟。</p>
+      <p class="end-lead" id="endLead">你走完了八颗行星。<br>光从太阳出发，抵达海王星需要四个小时——而你，只用了几分钟。</p>
       <div class="end-actions">
         <button id="replayBtn" class="primary" type="button"><span>再次启航</span></button>
         <button id="dismissEndBtn" class="ghost" type="button">留在星海</button>
@@ -1335,6 +1987,45 @@ body.shot-ui .cinema-hint {
   </div>
 
   <button id="cinemaHint" class="cinema-hint" type="button" hidden>按 <kbd>H</kbd> 或点击此处退出纯净模式</button>
+
+  <!-- star atlas: sight reticle, toast, handbook -->
+  <div id="sightLayer" class="sight-layer" aria-hidden="true">
+    <div id="aimRing" class="aim-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="aim-track" cx="50" cy="50" r="46"></circle>
+        <circle class="aim-fill" id="aimFill" cx="50" cy="50" r="46"></circle>
+      </svg>
+      <span class="aim-tip" id="aimTip"></span>
+    </div>
+    <div id="sight" class="sight">
+      <i class="sight-orbit"></i>
+      <i class="sight-ring"></i>
+      <i class="sight-core"></i>
+      <span class="sight-label" id="sightLabel"></span>
+    </div>
+    <div id="burst" class="sight-burst"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+
+  <div id="bookPanel" class="book-overlay" hidden>
+    <div class="book-sheet" role="dialog" aria-modal="true" aria-label="星图手账">
+      <div class="book-head">
+        <div class="book-title">
+          <span class="book-kicker">STAR ATLAS</span>
+          <h2>星图手账</h2>
+        </div>
+        <div class="book-score"><span id="bookPanelCount">0</span><i>/ 9</i></div>
+        <button id="bookClose" class="book-close" type="button" aria-label="关闭手账">✕</button>
+      </div>
+      <p class="book-lead">九处天文奇观藏在太阳与八大行星之间。抵达一站后，把奇观转到画面中央、拉近并停住凝视，就能点亮对应的星图印记。</p>
+      <div class="book-grid" id="bookGrid"></div>
+      <div class="book-foot">
+        <span class="book-hint" id="bookHint">点选未收录的印记，可直接前往那一站寻访</span>
+        <button id="bookReset" class="book-reset" type="button">清空印记</button>
+      </div>
+    </div>
+  </div>
 
   <div id="fatal" hidden role="alert">
     <div class="fatal-inner">
@@ -5954,25 +6645,54 @@ window.SOLAR_ASSETS = {
    星穹巡礼 · SOLAR ODYSSEY
    audio.js — a small procedural soundscape.
 
-   No samples. A pair of detuned drones, filtered solar wind, and a
-   pentatonic FM bell for every world we reach. The context is created only
-   after a real user gesture, as browsers require.
+   No samples. A deep drone, filtered solar wind, a station-tinted pad, a
+   distant shimmer and a pentatonic FM bell for every world we reach. Each
+   station gets its own chord / filter colour; UI actions, focus lock-on and
+   star-mark collection all have their own soft voices. The context is
+   created only after a real user gesture, as browsers require.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   const NOTES = [261.63, 293.66, 349.23, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
 
+  // 每一站的声景底色：铺底与弦、滤波器、风声与高光泛音。
+  const AMBIENCE = {
+    title:    { drone: 168, pad: [130.81, 196.0, 261.63], padCut: 560, padGain: 0.020, wind: 340, windQ: 0.6, windGain: 0.010, shimmer: 1318.5, shimmerGain: 0.0030 },
+    sun:      { drone: 196, pad: [98.0, 146.83, 196.0], padCut: 520, padGain: 0.030, wind: 420, windQ: 0.6, windGain: 0.020, shimmer: 1318.5, shimmerGain: 0.0040 },
+    mercury:  { drone: 146, pad: [146.83, 220.0, 293.66], padCut: 760, padGain: 0.013, wind: 230, windQ: 1.3, windGain: 0.006, shimmer: 1760.0, shimmerGain: 0.0020 },
+    venus:    { drone: 166, pad: [130.81, 196.0, 261.63], padCut: 620, padGain: 0.020, wind: 320, windQ: 0.8, windGain: 0.014, shimmer: 1567.98, shimmerGain: 0.0026 },
+    earth:    { drone: 174, pad: [174.61, 261.63, 349.23], padCut: 880, padGain: 0.026, wind: 360, windQ: 0.7, windGain: 0.011, shimmer: 2093.0, shimmerGain: 0.0032 },
+    mars:     { drone: 158, pad: [110.0, 164.81, 220.0], padCut: 560, padGain: 0.020, wind: 280, windQ: 1.0, windGain: 0.017, shimmer: 1396.91, shimmerGain: 0.0022 },
+    jupiter:  { drone: 216, pad: [82.41, 123.47, 164.81, 246.94], padCut: 480, padGain: 0.032, wind: 240, windQ: 0.6, windGain: 0.015, shimmer: 987.77, shimmerGain: 0.0030 },
+    saturn:   { drone: 202, pad: [130.81, 196.0, 329.63], padCut: 700, padGain: 0.030, wind: 300, windQ: 0.55, windGain: 0.010, shimmer: 1174.66, shimmerGain: 0.0034 },
+    uranus:   { drone: 238, pad: [220.0, 329.63, 440.0], padCut: 1200, padGain: 0.022, wind: 520, windQ: 1.5, windGain: 0.008, shimmer: 2637.02, shimmerGain: 0.0032 },
+    neptune:  { drone: 186, pad: [98.0, 146.83, 246.94], padCut: 540, padGain: 0.028, wind: 190, windQ: 1.1, windGain: 0.019, shimmer: 1108.73, shimmerGain: 0.0026 },
+    overview: { drone: 182, pad: [110.0, 164.81, 220.0, 329.63], padCut: 640, padGain: 0.026, wind: 340, windQ: 0.6, windGain: 0.012, shimmer: 1318.5, shimmerGain: 0.0028 }
+  };
+
   function SolarAudio() {
     this.ctx = null;
     this.master = null;
+    this.ambientBus = null;
     this.droneGain = null;
+    this.droneFilter = null;
+    this.windFilter = null;
     this.windGain = null;
+    this.padGain = null;
+    this.padFilter = null;
+    this.padOscs = [];
+    this.shimmerOsc = null;
+    this.shimmerGain = null;
     this.muted = false;
     this.ready = false;
     this.volume = 0.5;
     this._noiseBuffer = null;
     this._droneNodes = [];
+    this._station = 'title';
+    this._paused = false;
+    this._duckTimer = 0;
+    this._focus = null;
   }
 
   SolarAudio.prototype.init = function init() {
@@ -5991,6 +6711,13 @@ window.SOLAR_ASSETS = {
       master.connect(ctx.destination);
       this.master = master;
 
+      // everything ambient runs through one bus so it can be ducked under
+      // a collection chime or softened while paused
+      const ambientBus = ctx.createGain();
+      ambientBus.gain.value = 1.0;
+      ambientBus.connect(master);
+      this.ambientBus = ambientBus;
+
       // ── deep drone: the hum of a star ────────────────────────────────────
       const droneGain = ctx.createGain();
       droneGain.gain.value = 0.05;
@@ -5999,8 +6726,9 @@ window.SOLAR_ASSETS = {
       droneFilter.frequency.value = 180;
       droneFilter.Q.value = 0.8;
       droneGain.connect(droneFilter);
-      droneFilter.connect(master);
+      droneFilter.connect(ambientBus);
       this.droneGain = droneGain;
+      this.droneFilter = droneFilter;
 
       const freqs = [54.5, 81.75, 109.0, 163.5];
       const gains = [0.55, 0.32, 0.18, 0.08];
@@ -6027,6 +6755,41 @@ window.SOLAR_ASSETS = {
       lfo.start();
       this._droneNodes.push(lfo);
 
+      // ── station pad: a soft four-voice chord that re-tunes per world ─────
+      const padFilter = ctx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.frequency.value = 560;
+      padFilter.Q.value = 0.5;
+      const padGain = ctx.createGain();
+      padGain.gain.value = 0.02;
+      padFilter.connect(padGain);
+      padGain.connect(ambientBus);
+      this.padFilter = padFilter;
+      this.padGain = padGain;
+      const padTypes = ['sine', 'sine', 'triangle', 'sine'];
+      const padLevels = [1.0, 0.72, 0.4, 0.5];
+      for (let i = 0; i < 4; i++) {
+        const osc = ctx.createOscillator();
+        osc.type = padTypes[i];
+        osc.frequency.value = AMBIENCE.title.pad[i % 3] * (i === 3 ? 2 : 1);
+        osc.detune.value = (i % 2 === 0 ? -1 : 1) * (4 + i * 1.6);
+        const g = ctx.createGain();
+        g.gain.value = padLevels[i] * 0.25;
+        osc.connect(g);
+        g.connect(padFilter);
+        osc.start();
+        this.padOscs.push(osc);
+        this._droneNodes.push(osc);
+      }
+      const padLfo = ctx.createOscillator();
+      padLfo.frequency.value = 0.07;
+      const padLfoGain = ctx.createGain();
+      padLfoGain.gain.value = 0.006;
+      padLfo.connect(padLfoGain);
+      padLfoGain.connect(padGain.gain);
+      padLfo.start();
+      this._droneNodes.push(padLfo);
+
       // ── solar wind: looped filtered noise ────────────────────────────────
       const noise = this.makeNoiseBuffer(6);
       this._noiseBuffer = noise;
@@ -6041,9 +6804,11 @@ window.SOLAR_ASSETS = {
       windGain.gain.value = 0.012;
       wind.connect(windFilter);
       windFilter.connect(windGain);
-      windGain.connect(master);
+      windGain.connect(ambientBus);
       wind.start();
       this._droneNodes.push(wind);
+      this.windFilter = windFilter;
+      this.windGain = windGain;
 
       const windLfo = ctx.createOscillator();
       windLfo.frequency.value = 0.037;
@@ -6059,22 +6824,25 @@ window.SOLAR_ASSETS = {
       shimmer.type = 'sine';
       shimmer.frequency.value = 1318.5;
       const shimmerGain = ctx.createGain();
-      shimmerGain.gain.value = 0.0035;
+      shimmerGain.gain.value = 0.003;
       const shimmerLfo = ctx.createOscillator();
       shimmerLfo.frequency.value = 0.083;
       const shimmerLfoGain = ctx.createGain();
-      shimmerLfoGain.gain.value = 0.0028;
+      shimmerLfoGain.gain.value = 0.0024;
       shimmerLfo.connect(shimmerLfoGain);
       shimmerLfoGain.connect(shimmerGain.gain);
       shimmer.connect(shimmerGain);
-      shimmerGain.connect(master);
+      shimmerGain.connect(ambientBus);
       shimmer.start();
       shimmerLfo.start();
       this._droneNodes.push(shimmer, shimmerLfo);
+      this.shimmerOsc = shimmer;
+      this.shimmerGain = shimmerGain;
 
       this.ready = true;
       this.muted = false;
       this._rampMaster(0.5, 2.2);
+      this.setStation(this._station, { instant: true });
       return true;
     } catch (err) {
       console.warn('Audio unavailable:', err && err.message ? err.message : err);
@@ -6107,8 +6875,59 @@ window.SOLAR_ASSETS = {
     gain.exponentialRampToValueAtTime(Math.max(0.0001, target), now + Math.max(0.05, seconds));
   };
 
+  SolarAudio.prototype._ambientLevel = function _ambientLevel() {
+    return this._paused ? 0.62 : 1.0;
+  };
+
+  SolarAudio.prototype._setAmbient = function _setAmbient(level, tc) {
+    if (!this.ready || !this.ambientBus) return;
+    const now = this.ctx.currentTime;
+    this.ambientBus.gain.cancelScheduledValues(now);
+    this.ambientBus.gain.setTargetAtTime(level, now, Math.max(0.02, tc == null ? 0.25 : tc));
+  };
+
+  // Briefly dip the ambient bed under a foreground event, then restore it.
+  SolarAudio.prototype._duckPulse = function _duckPulse() {
+    if (!this.ready || !this.ambientBus) return;
+    this._setAmbient(0.42, 0.08);
+    if (this._duckTimer) clearTimeout(this._duckTimer);
+    this._duckTimer = setTimeout(() => {
+      this._duckTimer = 0;
+      this._setAmbient(this._ambientLevel(), 0.4);
+    }, 1200);
+  };
+
+  // Re-tune the whole ambient bed to one station's colour.
+  SolarAudio.prototype.setStation = function setStation(id, opts) {
+    this._station = AMBIENCE[id] ? id : 'title';
+    if (!this.ready) return;
+    const amb = AMBIENCE[this._station];
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const tc = opts && opts.instant ? 0.04 : 0.85;
+    if (this.droneFilter) this.droneFilter.frequency.setTargetAtTime(amb.drone, now, tc);
+    if (this.windFilter) this.windFilter.frequency.setTargetAtTime(amb.wind, now, tc);
+    if (this.windGain) this.windGain.gain.setTargetAtTime(amb.windGain, now, tc);
+    if (this.windFilter) this.windFilter.Q.setTargetAtTime(amb.windQ, now, tc);
+    if (this.shimmerGain) this.shimmerGain.gain.setTargetAtTime(amb.shimmerGain, now, tc);
+    if (this.shimmerOsc) this.shimmerOsc.frequency.setTargetAtTime(amb.shimmer, now, tc);
+    if (this.padFilter) this.padFilter.frequency.setTargetAtTime(amb.padCut, now, tc);
+    if (this.padGain) this.padGain.gain.setTargetAtTime(amb.padGain, now, tc);
+    this.padOscs.forEach((osc, i) => {
+      const f = amb.pad[i % amb.pad.length] * (i === 3 ? 2 : 1);
+      osc.frequency.setTargetAtTime(f, now, tc);
+    });
+  };
+
+  SolarAudio.prototype.setPaused = function setPaused(paused) {
+    this._paused = !!paused;
+    if (!this.ready) return;
+    if (!this._duckTimer) this._setAmbient(this._ambientLevel(), 0.35);
+  };
+
   SolarAudio.prototype.setMuted = function setMuted(muted) {
     this.muted = !!muted;
+    if (this.muted) this.focusStop();
     if (this.ready) this._rampMaster(this.muted ? 0.0001 : this.volume, 0.45);
   };
 
@@ -6140,33 +6959,30 @@ window.SOLAR_ASSETS = {
     }
   };
 
-  // A gentle FM bell, different pitch for every world.
-  SolarAudio.prototype.chime = function chime(index, strength) {
-    if (!this.ready || this.muted) return;
+  // A gently modulated FM bell. Used for arrivals, collections and sparkles.
+  SolarAudio.prototype._bell = function _bell(freq, amp, at, decay) {
     const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const note = NOTES[((index % NOTES.length) + NOTES.length) % NOTES.length];
-    const amp = Math.max(0.02, Math.min(0.16, strength == null ? 0.075 : strength));
-
+    const now = at == null ? ctx.currentTime : at;
+    const len = decay == null ? 3.8 : decay;
     const carrier = ctx.createOscillator();
     carrier.type = 'sine';
-    carrier.frequency.value = note;
+    carrier.frequency.value = freq;
     const mod = ctx.createOscillator();
     mod.type = 'sine';
-    mod.frequency.value = note * 2.004;
+    mod.frequency.value = freq * 2.004;
     const modGain = ctx.createGain();
-    modGain.gain.setValueAtTime(note * 1.8, now);
-    modGain.gain.exponentialRampToValueAtTime(1, now + 2.6);
+    modGain.gain.setValueAtTime(freq * 1.8, now);
+    modGain.gain.exponentialRampToValueAtTime(1, now + len * 0.7);
     mod.connect(modGain);
     modGain.connect(carrier.frequency);
 
     const tone = ctx.createGain();
     tone.gain.setValueAtTime(0.0001, now);
-    tone.gain.exponentialRampToValueAtTime(amp, now + 0.018);
-    tone.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
+    tone.gain.exponentialRampToValueAtTime(Math.max(0.001, amp), now + 0.018);
+    tone.gain.exponentialRampToValueAtTime(0.0001, now + len);
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = Math.min(6800, note * 8);
+    filter.frequency.value = Math.min(6800, freq * 8);
     carrier.connect(filter);
     filter.connect(tone);
     tone.connect(this.master);
@@ -6174,15 +6990,15 @@ window.SOLAR_ASSETS = {
     // a quiet upper octave for sparkle
     const air = ctx.createOscillator();
     air.type = 'sine';
-    air.frequency.value = note * 2;
+    air.frequency.value = freq * 2;
     const airGain = ctx.createGain();
     airGain.gain.setValueAtTime(0.0001, now);
     airGain.gain.exponentialRampToValueAtTime(amp * 0.17, now + 0.05);
-    airGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, now + len * 0.58);
     air.connect(airGain);
     airGain.connect(this.master);
 
-    const stopAt = now + 4.2;
+    const stopAt = now + len + 0.4;
     [carrier, mod, air].forEach((node) => {
       node.start(now);
       node.stop(stopAt);
@@ -6190,8 +7006,121 @@ window.SOLAR_ASSETS = {
     [tone, airGain, modGain, filter].forEach((node) => {
       setTimeout(() => {
         try { node.disconnect(); } catch (_) {}
-      }, 4800);
+      }, (len + 1.0) * 1000);
     });
+  };
+
+  // A gentle FM bell, different pitch for every world.
+  SolarAudio.prototype.chime = function chime(index, strength) {
+    if (!this.ready || this.muted) return;
+    const note = NOTES[((index % NOTES.length) + NOTES.length) % NOTES.length];
+    const amp = Math.max(0.02, Math.min(0.16, strength == null ? 0.075 : strength));
+    this._bell(note, amp, null, 3.8);
+  };
+
+  // Small tactile voices for interface actions: speed, pause, nav, zoom, page.
+  SolarAudio.prototype.ui = function ui(kind) {
+    if (!this.ready || this.muted) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const map = {
+      tick:   { f0: 720, f1: 560, dur: 0.06, amp: 0.028, type: 'sine' },
+      press:  { f0: 440, f1: 392, dur: 0.08, amp: 0.034, type: 'triangle' },
+      nav:    { f0: 523.25, f1: 783.99, dur: 0.16, amp: 0.040, type: 'sine' },
+      speed:  { f0: 493.88, f1: 880, dur: 0.16, amp: 0.046, type: 'triangle' },
+      pause:  { f0: 523.25, f1: 261.63, dur: 0.26, amp: 0.055, type: 'sine' },
+      resume: { f0: 293.66, f1: 587.33, dur: 0.26, amp: 0.055, type: 'sine' },
+      zoom:   { f0: 1500, f1: 1050, dur: 0.045, amp: 0.018, type: 'sine' },
+      page:   { f0: 659.25, f1: 523.25, dur: 0.14, amp: 0.032, type: 'triangle' },
+      stamp:  { f0: 880, f1: 1318.5, dur: 0.3, amp: 0.05, type: 'sine' }
+    };
+    const s = map[kind] || map.tick;
+    const osc = ctx.createOscillator();
+    osc.type = s.type;
+    osc.frequency.setValueAtTime(s.f0, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, s.f1), now + s.dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(s.amp, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + s.dur);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(now);
+    osc.stop(now + s.dur + 0.04);
+    setTimeout(() => {
+      try { osc.disconnect(); g.disconnect(); } catch (_) {}
+    }, (s.dur + 0.25) * 1000);
+  };
+
+  // Focus lock-on: a two-voice tone that climbs as the reticle charges.
+  SolarAudio.prototype.focusStart = function focusStart() {
+    if (!this.ready || this.muted || this._focus) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 293.66;
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = 440.0;
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    osc.connect(g);
+    osc2.connect(g);
+    g.connect(this.master);
+    osc.start(now);
+    osc2.start(now);
+    this._focus = { osc, osc2, g };
+  };
+
+  SolarAudio.prototype.focusSet = function focusSet(progress) {
+    if (!this._focus) return;
+    const p = Math.min(1, Math.max(0, progress));
+    const now = this.ctx.currentTime;
+    const mul = Math.pow(2, p * 0.75);
+    this._focus.osc.frequency.setTargetAtTime(293.66 * mul, now, 0.05);
+    this._focus.osc2.frequency.setTargetAtTime(440.0 * mul, now, 0.05);
+    this._focus.g.gain.setTargetAtTime(0.006 + p * 0.042, now, 0.05);
+  };
+
+  SolarAudio.prototype.focusStop = function focusStop() {
+    const f = this._focus;
+    this._focus = null;
+    if (!f || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    f.g.gain.cancelScheduledValues(now);
+    f.g.gain.setTargetAtTime(0.0001, now, 0.06);
+    try {
+      f.osc.stop(now + 0.35);
+      f.osc2.stop(now + 0.35);
+    } catch (_) {}
+    setTimeout(() => {
+      try { f.osc.disconnect(); f.osc2.disconnect(); f.g.disconnect(); } catch (_) {}
+    }, 520);
+  };
+
+  // Star-mark collected: a rising three-note pentatonic answer plus a sub thump.
+  SolarAudio.prototype.collect = function collect(index) {
+    if (!this.ready || this.muted) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    this._duckPulse();
+    const base = Math.min(7, ((index == null ? 0 : index) % 5) * 2);
+    const seq = [NOTES[base], NOTES[base + 1], NOTES[base + 2]];
+    seq.forEach((f, i) => this._bell(f * 2, 0.082 - i * 0.006, now + i * 0.11, 2.8));
+    this.thumpAt(now, 0.075);
+  };
+
+  // All nine marks lit: a short rising run into a warm major-pentatonic chord.
+  SolarAudio.prototype.allCollected = function allCollected() {
+    if (!this.ready || this.muted) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    this._duckPulse();
+    const run = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5];
+    run.forEach((f, i) => this._bell(f * 2, 0.06 + i * 0.004, now + i * 0.085, 3.4));
+    [261.63, 392.0, 523.25].forEach((f, i) => this._bell(f, 0.05, now + 0.7 + i * 0.06, 4.6));
+    this.thumpAt(now, 0.09);
   };
 
   // Travel whoosh: filtered noise sweeping past the camera.
@@ -6224,17 +7153,17 @@ window.SOLAR_ASSETS = {
   };
 
   // Departure: a low, soft sub thump.
-  SolarAudio.prototype.thump = function thump() {
+  SolarAudio.prototype.thumpAt = function thumpAt(at, amp) {
     if (!this.ready || this.muted) return;
     const ctx = this.ctx;
-    const now = ctx.currentTime;
+    const now = at == null ? ctx.currentTime : at;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(64, now);
     osc.frequency.exponentialRampToValueAtTime(34, now + 1.4);
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.10, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(amp == null ? 0.10 : amp, now + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
     osc.connect(gain);
     gain.connect(this.master);
@@ -6243,6 +7172,10 @@ window.SOLAR_ASSETS = {
     setTimeout(() => {
       try { osc.disconnect(); gain.disconnect(); } catch (_) {}
     }, 2300);
+  };
+
+  SolarAudio.prototype.thump = function thump() {
+    this.thumpAt(null, 0.10);
   };
 
   SolarAudio.prototype.setDroneIntensity = function setDroneIntensity(value) {
@@ -6670,7 +7603,7 @@ window.SOLAR_ASSETS = {
       startAngle: 2.1,
       orbitSpeed: 0.075,
       inclination: 0.045,
-      spin: 0.018,
+      spin: 0.042,
       tilt: 0.002,
       distance: 6.6,
       pitch: 0.18,
@@ -6698,7 +7631,7 @@ window.SOLAR_ASSETS = {
       startAngle: 4.0,
       orbitSpeed: 0.052,
       inclination: 0.03,
-      spin: -0.008,
+      spin: -0.024,
       tilt: 3.05,
       distance: 10.2,
       pitch: 0.2,
@@ -6726,7 +7659,7 @@ window.SOLAR_ASSETS = {
       startAngle: 0.7,
       orbitSpeed: 0.042,
       inclination: 0.0,
-      spin: 0.22,
+      spin: 0.12,
       tilt: 0.41,
       distance: 11.0,
       pitch: 0.24,
@@ -6758,7 +7691,7 @@ window.SOLAR_ASSETS = {
       startAngle: 3.4,
       orbitSpeed: 0.034,
       inclination: 0.028,
-      spin: 0.2,
+      spin: 0.06,
       tilt: 0.44,
       distance: 8.0,
       pitch: 0.2,
@@ -6786,7 +7719,7 @@ window.SOLAR_ASSETS = {
       startAngle: 1.6,
       orbitSpeed: 0.017,
       inclination: 0.016,
-      spin: 0.4,
+      spin: 0.05,
       tilt: 0.055,
       distance: 36,
       pitch: 0.2,
@@ -6820,7 +7753,7 @@ window.SOLAR_ASSETS = {
       startAngle: 5.2,
       orbitSpeed: 0.012,
       inclination: 0.02,
-      spin: 0.32,
+      spin: 0.05,
       tilt: 0.47,
       distance: 44,
       pitch: 0.46,
@@ -6852,7 +7785,7 @@ window.SOLAR_ASSETS = {
       startAngle: 2.7,
       orbitSpeed: 0.008,
       inclination: 0.024,
-      spin: 0.18,
+      spin: 0.06,
       tilt: 1.71,
       distance: 17,
       pitch: 0.13,
@@ -6881,7 +7814,7 @@ window.SOLAR_ASSETS = {
       startAngle: 0.3,
       orbitSpeed: 0.006,
       inclination: 0.018,
-      spin: 0.16,
+      spin: 0.05,
       tilt: 0.49,
       distance: 16,
       pitch: 0.18,
@@ -6926,6 +7859,75 @@ window.SOLAR_ASSETS = {
     nav: false
   };
 
+  /* ── wonders: nine star marks to collect ───────────────────────────────── */
+  // Every station hides one observable wonder. Surface wonders are anchored
+  // in the planet's own rotating frame (the [x,y,z] directions were read off
+  // the source maps); Earth's night lights and the two ring seams are
+  // anchored dynamically. On arrival the spin phase is aligned so the wonder
+  // sits in the sunlit, camera-facing quarter, a little off centre.
+  const WONDERS = [
+    {
+      id: 'sun-flare', station: 'sun', name: '太阳耀斑', en: 'SOLAR FLARE',
+      hint: '太阳边缘最亮的那团日珥，像一枚燃烧的耳坠。',
+      card: '对准日珥、拉近并停住凝神',
+      anchor: { kind: 'sun', dir: [0.62, 0.42, 0.66] }
+    },
+    {
+      id: 'mercury-crater', station: 'mercury', name: '放射纹陨坑', en: 'RAYED CRATER',
+      hint: '水星表面最亮的那颗放射纹陨石坑，像落进灰烬里的星芒。',
+      card: '对准亮陨坑、拉近并停住凝神',
+      anchor: { kind: 'surface', dir: [0.758, 0.562, -0.329] }
+    },
+    {
+      id: 'venus-vortex', station: 'venus', name: '云顶漩涡', en: 'CLOUD VORTEX',
+      hint: '硫酸云海顶上那团缓缓旋转的涡流，已经卷了千百年。',
+      card: '对准云顶涡流、拉近并停住凝神',
+      anchor: { kind: 'surface', dir: [0.992, 0.125, 0.0] }
+    },
+    {
+      id: 'earth-lights', station: 'earth', name: '夜半球灯火', en: 'NIGHT LIGHTS',
+      hint: '绕到地球的夜面，看城市的灯火在黑暗里连成星河。',
+      card: '拖到夜半球，对准灯火、拉近并停住凝神',
+      anchor: { kind: 'nightside' }
+    },
+    {
+      id: 'mars-canyon', station: 'mars', name: '水手谷', en: 'VALLES MARINERIS',
+      hint: '赤色荒原上那道狭长的伤痕，曾经有水流过。',
+      card: '对准水手谷、拉近并停住凝神',
+      anchor: { kind: 'surface', dir: [0.031, -0.111, 0.993] }
+    },
+    {
+      id: 'jupiter-spot', station: 'jupiter', name: '大红斑', en: 'GREAT RED SPOT',
+      hint: '木星南半球那场刮了几百年的风暴，比整个地球还大。',
+      card: '对准大红斑、拉近并停住凝神',
+      anchor: { kind: 'surface', dir: [0.628, -0.353, 0.692] }
+    },
+    {
+      id: 'saturn-cassini', station: 'saturn', name: '卡西尼环缝', en: 'CASSINI DIVISION',
+      hint: '土星环上最宽的那道暗缝，夹在两道明亮的光带之间。',
+      card: '对准环上的暗缝、拉近并停住凝神',
+      anchor: { kind: 'ring', radius: 2.17, azimuth: 0.55 }
+    },
+    {
+      id: 'uranus-ring', station: 'uranus', name: '侧躺的光环', en: 'SIDEWAYS RING',
+      hint: '几乎竖直立在赤道外的那一圈细环，随它侧躺的轴线一起倾斜。',
+      card: '对准那圈细环、拉近并停住凝神',
+      anchor: { kind: 'ring', radius: 1.87, azimuth: 0.85 }
+    },
+    {
+      id: 'neptune-spot', station: 'neptune', name: '大暗斑', en: 'GREAT DARK SPOT',
+      hint: '深蓝星体上被两千公里时速的狂风撕开的暗斑与卷云。',
+      card: '对准大暗斑、拉近并停住凝神',
+      anchor: { kind: 'surface', dir: [0.9648, 0.0941, -0.2449] }
+    }
+  ];
+
+  const WONDER_BY_STATION = new Map(WONDERS.map((w) => [w.station, w]));
+  const STORE_KEY = 'solarOdyssey.marks.v1';
+  const CHARGE_TIME = 1.25;
+  const CHARGE_DECAY = 1.7;
+  const ZOOM_HOLD = 0.93;
+
   const STATIONS = [SUN_DEF].concat(PLANET_DEFS.map((p) => p), [SYSTEM_OVERVIEW, FINALE]);
 
   /* ── app state ─────────────────────────────────────────────────────────── */
@@ -6948,7 +7950,9 @@ window.SOLAR_ASSETS = {
     renderScale: 1,
     shot: !!SHOT,
     loadStart: 0,
-    loadEnd: 0
+    loadEnd: 0,
+    marks: {},
+    bookOpen: false
   };
 
   const app = {
@@ -6981,6 +7985,27 @@ window.SOLAR_ASSETS = {
   let audioReady = false;
   let maxAnisotropy = 8;
   let atmosphereHaloMap = null;
+  let sunFlare = null;
+  const SUN_RADIUS = 20;
+
+  const wonderState = {
+    charging: 0,
+    visible: false,
+    inZone: false,
+    zoomOk: false,
+    screenX: 0,
+    screenY: 0,
+    dist: 1e9,
+    zone: 140,
+    stationId: null
+  };
+  let toastTimer = 0;
+  let zoomTickAt = 0;
+  const tmpWonder = new T.Vector3();
+  const tmpWonderDir = new T.Vector3();
+  const tmpWonderCam = new T.Vector3();
+  const UP_Y = new T.Vector3(0, 1, 0);
+  const UP_Z = new T.Vector3(0, 0, 1);
 
   function getAtmosphereHaloMap() {
     if (atmosphereHaloMap) return atmosphereHaloMap;
@@ -7077,6 +8102,7 @@ window.SOLAR_ASSETS = {
      ═══════════════════════════════════════════════════════════════════════ */
   function boot() {
     cacheDom();
+    loadMarks();
     setupUI();
     state.loadStart = performance.now();
 
@@ -7097,6 +8123,8 @@ window.SOLAR_ASSETS = {
         try {
           buildScene(textures);
           buildNav();
+          buildBook();
+          syncBookUI();
           setupPost();
           setupInput();
           resize();
@@ -7150,11 +8178,30 @@ window.SOLAR_ASSETS = {
     dom.cinemaBtn = $('#cinemaBtn');
     dom.cinemaHint = $('#cinemaHint');
     dom.end = $('#end');
+    dom.endLead = $('#endLead');
     dom.replayBtn = $('#replayBtn');
     dom.dismissEndBtn = $('#dismissEndBtn');
     dom.endMeta = $('#endMeta');
     dom.fatal = $('#fatal');
     dom.fatalText = $('#fatalText');
+    dom.bookBtn = $('#bookBtn');
+    dom.bookCount = $('#bookCount');
+    dom.cardWonder = $('#cardWonder');
+    dom.cardWonderText = $('#cardWonderText');
+    dom.toast = $('#toast');
+    dom.toastText = $('#toastText');
+    dom.sight = $('#sight');
+    dom.sightLabel = $('#sightLabel');
+    dom.aimRing = $('#aimRing');
+    dom.aimFill = $('#aimFill');
+    dom.aimTip = $('#aimTip');
+    dom.burst = $('#burst');
+    dom.bookPanel = $('#bookPanel');
+    dom.bookGrid = $('#bookGrid');
+    dom.bookPanelCount = $('#bookPanelCount');
+    dom.bookClose = $('#bookClose');
+    dom.bookReset = $('#bookReset');
+    dom.bookHint = $('#bookHint');
   }
 
   function onTextureProgress(progress, label) {
@@ -7360,7 +8407,8 @@ window.SOLAR_ASSETS = {
         uIntensity: { value: 1.28 },
         uHot: { value: new T.Color(0xf53a10) },
         uWarm: { value: new T.Color(0xa41403) },
-        uDeep: { value: new T.Color(0x2a0200) }
+        uDeep: { value: new T.Color(0x2a0200) },
+        uFlareDir: { value: new T.Vector3(0.62, 0.42, 0.66).normalize() }
       },
       vertexShader: `
         out vec3 vPos;
@@ -7383,6 +8431,7 @@ window.SOLAR_ASSETS = {
         uniform vec3 uHot;
         uniform vec3 uWarm;
         uniform vec3 uDeep;
+        uniform vec3 uFlareDir;
 
         in vec3 vPos;
         in vec3 vNormalW;
@@ -7440,6 +8489,11 @@ window.SOLAR_ASSETS = {
           float rim = pow(1.0 - facing, 2.6);
           col += vec3(1.0, 0.10, 0.01) * rim * 0.55;
 
+          // an active region: one boiling flare on the surface, breathing slowly
+          float fl = clamp(dot(normalize(vPos), normalize(uFlareDir)), 0.0, 1.0);
+          float flick = 0.70 + 0.20 * sin(uTime * 2.1) * sin(uTime * 0.83 + 0.6) + 0.10 * sin(uTime * 5.3);
+          col += (vec3(1.0, 0.86, 0.58) * pow(fl, 140.0) * 1.7 + vec3(1.0, 0.42, 0.12) * pow(fl, 16.0) * 0.30) * flick;
+
           fragColor = vec4(col * uIntensity, 1.0);
         }
       `
@@ -7476,6 +8530,22 @@ window.SOLAR_ASSETS = {
     sunGlowOuter.renderOrder = 3;
     scene.add(sunGlowInner, sunGlowOuter);
 
+    // a warm sprite hugging the flare site so it also glows past the limb
+    const flareMat = new T.SpriteMaterial({
+      map: textures.glow,
+      color: 0xffe2b0,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      depthTest: true,
+      blending: T.AdditiveBlending,
+      toneMapped: false
+    });
+    sunFlare = new T.Sprite(flareMat);
+    sunFlare.scale.set(SUN_RADIUS * 1.9, SUN_RADIUS * 1.9, 1);
+    sunFlare.renderOrder = 4;
+    scene.add(sunFlare);
+
     sunLight = new T.PointLight(0xffd2a8, 5.6, 0, 0);
     scene.add(sunLight);
   }
@@ -7502,6 +8572,185 @@ window.SOLAR_ASSETS = {
     scene.add(ambient);
   }
 
+  /* ── surface detail: band flow, storm swirls and Saturn's ring shadow ─── */
+  const DETAIL_CONFIG = {
+    venus: {
+      flow: 0.0055, rate: 0.5, flowMix: 0.36,
+      stormUv: [0.5, 0.54], stormHalf: [0.085, 0.06],
+      stormDark: 0xb08a4a, stormLight: 0xf5e3b4, stormStrength: 0.55, stormRim: 0xfff0c8, stormRimMix: 0.2
+    },
+    jupiter: {
+      flow: 0.0042, rate: 0.42, flowMix: 0.34,
+      stormUv: [0.3674, 0.385], stormHalf: [0.037, 0.034],
+      stormDark: 0x9a3c18, stormLight: 0xe2a066, stormStrength: 0.74, stormRim: 0xfbe3bd, stormRimMix: 0.3
+    },
+    saturn: { flow: 0.004, rate: 0.35, flowMix: 0.3 },
+    uranus: { flow: 0.0032, rate: 0.3, flowMix: 0.22 },
+    neptune: {
+      flow: 0.004, rate: 0.4, flowMix: 0.32,
+      stormUv: [0.54, 0.53], stormHalf: [0.052, 0.036],
+      stormDark: 0x06143a, stormLight: 0x7ea8ee, stormStrength: 0.62, stormRim: 0xdfeaff, stormRimMix: 0.35
+    }
+  };
+
+  function patchPlanetMaterial(material, def, textures, ctxOut) {
+    const detail = DETAIL_CONFIG[def.id] || null;
+    const useRingShadow = def.id === 'saturn' && !!textures.ring && !!def.ring;
+    if (!detail && !useRingShadow) return;
+    const storm = detail && detail.stormUv ? detail : null;
+    const uniforms = {
+      uFlowTime: { value: 0 },
+      uFlowSpeed: { value: detail ? detail.flow : 0.0 },
+      uFlowRate: { value: detail ? detail.rate : 0.0 },
+      uFlowMix: { value: detail ? detail.flowMix : 0.0 },
+      uStormUv: { value: new T.Vector2(storm ? storm.stormUv[0] : 0.5, storm ? storm.stormUv[1] : 0.5) },
+      uStormHalf: { value: new T.Vector2(storm ? storm.stormHalf[0] : 1, storm ? storm.stormHalf[1] : 1) },
+      uStormDark: { value: new T.Color(storm ? storm.stormDark : 0x000000) },
+      uStormLight: { value: new T.Color(storm ? storm.stormLight : 0xffffff) },
+      uStormStrength: { value: storm ? storm.stormStrength : 0.0 },
+      uStormRim: { value: new T.Color(storm && storm.stormRim != null ? storm.stormRim : 0xffffff) },
+      uStormRimMix: { value: storm && storm.stormRimMix != null ? storm.stormRimMix : 0.0 },
+      uRingTex: { value: textures.ring || null },
+      uRingInner: { value: def.ring ? def.radius * def.ring.inner : 1 },
+      uRingOuter: { value: def.ring ? def.radius * def.ring.outer : 2 },
+      // ring plane normal in world space; the axis only ever tilts around z
+      uRingNormal: { value: new T.Vector3(-Math.sin(def.tilt), Math.cos(def.tilt), 0) },
+      uRingShadow: { value: useRingShadow ? 0.86 : 0.0 }
+    };
+    ctxOut.detailUniforms = uniforms;
+
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vDetWorld;\nvarying vec3 vDetCenter;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvDetWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvDetCenter = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;');
+      const decl = `
+        uniform float uFlowTime;
+        uniform float uFlowSpeed;
+        uniform float uFlowRate;
+        uniform float uFlowMix;
+        uniform vec2 uStormUv;
+        uniform vec2 uStormHalf;
+        uniform vec3 uStormDark;
+        uniform vec3 uStormLight;
+        uniform float uStormStrength;
+        uniform vec3 uStormRim;
+        uniform float uStormRimMix;
+        uniform sampler2D uRingTex;
+        uniform float uRingInner;
+        uniform float uRingOuter;
+        uniform vec3 uRingNormal;
+        uniform float uRingShadow;
+        varying vec3 vDetWorld;
+        varying vec3 vDetCenter;
+      `;
+      let frag = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + decl);
+      const inject = `
+        {
+          float detLat = vMapUv.y;
+          // bounded band shimmer: keeps the map's detail while clouds drift
+          float drift = sin(uFlowTime * uFlowRate + detLat * 26.0) * 0.55 + sin(uFlowTime * uFlowRate * 1.37 - detLat * 13.0) * 0.45;
+          vec2 flowUv = vMapUv + vec2(drift * uFlowSpeed, 0.0);
+          vec3 flowCol = texture2D(map, flowUv).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, flowCol, uFlowMix);
+          if (uStormStrength > 0.001) {
+            vec2 sd = vMapUv - uStormUv;
+            sd.x = fract(sd.x + 0.5) - 0.5;
+            vec2 q = sd / uStormHalf;
+            float e = length(q);
+            if (e < 1.3) {
+              float ang = atan(q.y, q.x);
+              float swirl = 0.5 + 0.5 * sin(ang * 2.0 + e * 9.0 - uFlowTime * 1.7);
+              float band = 0.5 + 0.5 * sin(e * 22.0 - uFlowTime * 2.4 + ang * 3.0);
+              vec3 stormCol = mix(uStormDark, uStormLight, swirl * 0.58 + band * 0.42);
+              diffuseColor.rgb = mix(diffuseColor.rgb, stormCol, smoothstep(1.12, 0.52, e) * uStormStrength);
+              float rim = smoothstep(1.3, 1.0, e) * (1.0 - smoothstep(1.0, 0.84, e));
+              diffuseColor.rgb += uStormRim * rim * uStormRimMix;
+            }
+          }
+          if (uRingShadow > 0.001) {
+            vec3 rl = normalize(-vDetWorld);
+            vec3 rn = normalize(uRingNormal);
+            float rd = dot(rl, rn);
+            if (abs(rd) > 1e-4) {
+              float rt = dot(vDetCenter - vDetWorld, rn) / rd;
+              if (rt > 0.0) {
+                vec3 rh = vDetWorld + rl * rt;
+                float rr = length(rh - vDetCenter);
+                float ru = (rr - uRingInner) / (uRingOuter - uRingInner);
+                if (ru > 0.0 && ru < 1.0) {
+                  float dens = texture2D(uRingTex, vec2(ru, 0.5)).a;
+                  diffuseColor.rgb *= 1.0 - dens * uRingShadow;
+                }
+              }
+            }
+          }
+        }
+      `;
+      frag = frag.replace('#include <map_fragment>', '#include <map_fragment>\n' + inject);
+      shader.fragmentShader = frag;
+    };
+    material.customProgramCacheKey = () => 'solar-detail-' + def.id;
+  }
+
+  // A ring that knows about the planet's shadow: each ring fragment tests the
+  // ray toward the sun against the planet sphere for a soft umbra.
+  function makeRingMaterial(def, textures) {
+    const uniforms = {
+      tRing: { value: textures.ring },
+      uTint: { value: new T.Color(def.ring.tint || 0xffffff) },
+      uOpacity: { value: def.ring.opacity },
+      uCenter: { value: new T.Vector3(0, 0, 0) },
+      uPlanetRadius: { value: def.radius },
+      uShadow: { value: def.id === 'saturn' ? 1.0 : 0.3 }
+    };
+    const material = new T.ShaderMaterial({
+      glslVersion: T.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      uniforms,
+      vertexShader: `
+        out vec2 vRingUv;
+        out vec3 vRingWorld;
+        void main() {
+          vRingUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vRingWorld = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D tRing;
+        uniform vec3 uTint;
+        uniform float uOpacity;
+        uniform vec3 uCenter;
+        uniform float uPlanetRadius;
+        uniform float uShadow;
+        in vec2 vRingUv;
+        in vec3 vRingWorld;
+        out vec4 fragColor;
+        void main() {
+          vec4 c = texture(tRing, vRingUv);
+          vec3 col = c.rgb * uTint;
+          float alpha = c.a * uOpacity;
+          vec3 l = normalize(-vRingWorld);
+          vec3 oc = vRingWorld - uCenter;
+          float b = dot(oc, l);
+          if (b < 0.0) {
+            float d2 = dot(oc, oc) - b * b;
+            float rr = uPlanetRadius;
+            float lit = smoothstep(rr * rr * 0.94, rr * rr * 1.1, d2);
+            col *= mix(1.0 - uShadow, 1.0, lit);
+          }
+          fragColor = vec4(col, alpha);
+        }
+      `
+    });
+    return { material, uniforms };
+  }
+
   function buildPlanet(def, textures) {
     const tex = textures.planets[def.id];
     if (tex && tex.map) tex.map.anisotropy = Math.min(8, maxAnisotropy);
@@ -7519,7 +8768,7 @@ window.SOLAR_ASSETS = {
     const hasNormalMap = !!(tex && tex.normalMap);
     const material = new T.MeshStandardMaterial({
       map: tex ? tex.map : null,
-      bumpMap: tex ? tex.bumpMap : null,
+      bumpMap: tex && tex.bumpMap ? tex.bumpMap : null,
       normalMap: hasNormalMap ? tex.normalMap : null,
       normalScale: new T.Vector2(0.72, 0.72),
       roughnessMap: hasRoughnessMap ? tex.roughnessMap : null,
@@ -7528,6 +8777,8 @@ window.SOLAR_ASSETS = {
       metalness: 0,
       color: 0xffffff
     });
+    const detailCtx = {};
+    patchPlanetMaterial(material, def, textures, detailCtx);
     const mesh = new T.Mesh(geometry, material);
     axis.add(mesh);
 
@@ -7656,6 +8907,7 @@ window.SOLAR_ASSETS = {
     }
 
     let ring = null;
+    let ringInfo = null;
     if (def.ring && textures.ring) {
       const inner = def.radius * def.ring.inner;
       const outer = def.radius * def.ring.outer;
@@ -7667,15 +8919,8 @@ window.SOLAR_ASSETS = {
         uv.setXY(i, (r - inner) / (outer - inner), 0.5);
       }
       ringGeometry.rotateX(-Math.PI / 2);
-      const ringMaterial = new T.MeshBasicMaterial({
-        map: textures.ring,
-        color: def.ring.tint || 0xffffff,
-        transparent: true,
-        opacity: def.ring.opacity,
-        side: T.DoubleSide,
-        depthWrite: false
-      });
-      ring = new T.Mesh(ringGeometry, ringMaterial);
+      ringInfo = makeRingMaterial(def, textures);
+      ring = new T.Mesh(ringGeometry, ringInfo.material);
       ring.renderOrder = 1;
       axis.add(ring);
     }
@@ -7720,6 +8965,10 @@ window.SOLAR_ASSETS = {
       night,
       atmosphere,
       ring,
+      ringUniforms: ringInfo ? ringInfo.uniforms : null,
+      detailUniforms: detailCtx.detailUniforms || null,
+      spinOffset: 0,
+      wonderAz: 0,
       moons,
       orbitLine: null
     };
@@ -7854,7 +9103,17 @@ window.SOLAR_ASSETS = {
     if (!state.shot) state.time += dt * state.speed;
     const time = state.time;
 
-    if (sunCore) sunCore.material.uniforms.uTime.value = time;
+    if (sunCore) {
+      sunCore.material.uniforms.uTime.value = time;
+    }
+    if (sunFlare && sunCore) {
+      const fd = sunCore.material.uniforms.uFlareDir.value;
+      sunFlare.position.copy(fd).multiplyScalar(SUN_RADIUS * 1.01);
+      const flick = 0.62 + 0.22 * Math.sin(time * 2.1) * Math.sin(time * 0.83 + 0.6) + 0.10 * Math.sin(time * 5.3);
+      sunFlare.material.opacity = 0.30 * clamp01(flick);
+      const fs = SUN_RADIUS * (1.35 + 0.2 * flick);
+      sunFlare.scale.set(fs, fs, 1);
+    }
     if (sunGlowInner) {
       sunGlowInner.material.rotation = time * 0.005;
       sunGlowOuter.material.rotation = -time * 0.003;
@@ -7865,8 +9124,10 @@ window.SOLAR_ASSETS = {
       const def = p.def;
       const angle = def.startAngle + time * def.orbitSpeed;
       orbitPoint(def, angle, p.root.position);
-      p.mesh.rotation.y = time * def.spin;
+      p.mesh.rotation.y = time * def.spin + p.spinOffset;
       if (p.clouds) p.clouds.rotation.y = time * def.spin * 1.12 + 1.3;
+      if (p.detailUniforms) p.detailUniforms.uFlowTime.value = time;
+      if (p.ringUniforms) p.ringUniforms.uCenter.value.copy(p.root.position);
       if (p.atmosphere) {
         const sunDir = tmpV3.copy(p.root.position).multiplyScalar(-1).normalize();
         p.atmosphere.children.forEach((layer) => {
@@ -7947,7 +9208,7 @@ window.SOLAR_ASSETS = {
     return 47;
   }
 
-  const OVERVIEW = { distance: 780, pitch: 0.64, hold: 2.2 };
+  const OVERVIEW = { distance: 780, pitch: 0.64, hold: 1.0 };
 
   function globalCameraPosition(yaw) {
     const cp = Math.cos(OVERVIEW.pitch);
@@ -8042,7 +9303,7 @@ window.SOLAR_ASSETS = {
         fromStation,
         fromLook,
         t: 0,
-        dur: clamp(2.6 + curve.dist * 0.008, 3.4, 6.6),
+        dur: clamp(1.7 + curve.dist * 0.0035, 2.0, 3.9),
         p0: fromPos,
         p1: curve.p1,
         p2: curve.p2,
@@ -8054,6 +9315,7 @@ window.SOLAR_ASSETS = {
       showCaption('前往 · ' + st.cn + ' / ' + st.en, 'NEXT DESTINATION');
       if (audioReady && !REDUCED_MOTION) {
         audio.whoosh(clamp(curve.dist / 260, 0.4, 1.1));
+        audio.setStation(st.id);
       }
       return;
     }
@@ -8069,7 +9331,7 @@ window.SOLAR_ASSETS = {
       fromStation,
       fromLook,
       t: 0,
-      dur: clamp(2.0 + pull.dist * 0.0015, 2.2, 3.2),
+      dur: clamp(1.3 + pull.dist * 0.0007, 1.4, 1.9),
       p0: fromPos,
       p1: pull.p1,
       p2: pull.p2,
@@ -8084,6 +9346,7 @@ window.SOLAR_ASSETS = {
     if (audioReady && !REDUCED_MOTION) {
       audio.whoosh(0.85);
       audio.thump();
+      audio.setStation('overview');
     }
   }
 
@@ -8101,7 +9364,7 @@ window.SOLAR_ASSETS = {
     tr.p2 = curve.p2;
     tr.look0 = fromLook;
     tr.lookStart = 0.22;
-    tr.dur = clamp(3.2 + curve.dist * 0.006, 3.6, 6.8);
+    tr.dur = clamp(2.0 + curve.dist * 0.003, 2.4, 3.8);
     tr.kick = clamp(3.5 + curve.dist * 0.006, 4, 8);
 
     state.stationId = tr.st.id;
@@ -8110,6 +9373,7 @@ window.SOLAR_ASSETS = {
     showCaption('前往 · ' + tr.st.cn + ' / ' + tr.st.en, 'NEXT DESTINATION');
     if (audioReady && !REDUCED_MOTION) {
       audio.whoosh(clamp(curve.dist / 320, 0.35, 0.9));
+      audio.setStation(tr.st.id);
     }
   }
 
@@ -8193,6 +9457,10 @@ window.SOLAR_ASSETS = {
     camera.fov = fitFov();
     camera.updateProjectionMatrix();
 
+    // line the hidden wonder up with this arrival shot
+    const arrivedPlanet = planetById.get(st.id);
+    if (arrivedPlanet) alignWonderPhase(arrivedPlanet);
+
     hideCaption();
     if (st.id === 'finale' || st.id === 'overview') {
       hideInfo();
@@ -8201,9 +9469,12 @@ window.SOLAR_ASSETS = {
     }
     updateNav(st.id);
 
-    if (!silent && audioReady) {
-      const idx = Math.max(0, STATIONS.indexOf(st));
-      audio.chime(idx, st.id === 'sun' ? 0.09 : 0.07);
+    if (audioReady) {
+      audio.setStation(st.id);
+      if (!silent) {
+        const idx = Math.max(0, STATIONS.indexOf(st));
+        audio.chime(idx, st.id === 'sun' ? 0.09 : 0.07);
+      }
     }
 
     if (st.id === 'finale') {
@@ -8275,7 +9546,7 @@ window.SOLAR_ASSETS = {
      ═══════════════════════════════════════════════════════════════════════ */
   function setupUI() {
     if (window.matchMedia('(max-width: 760px)').matches && dom.hint) {
-      dom.hint.textContent = '双指缩放 · 拖动环视 · 点右上角速度按钮调速';
+      dom.hint.textContent = '双指缩放 · 拖动环视 · 对准星标停住凝神';
     }
     const startBtn = dom.startBtn;
     if (startBtn) {
@@ -8306,6 +9577,20 @@ window.SOLAR_ASSETS = {
     if (dom.dismissEndBtn) {
       dom.dismissEndBtn.addEventListener('click', () => dismissEnd());
     }
+    if (dom.bookBtn) {
+      dom.bookBtn.addEventListener('click', () => toggleBook());
+    }
+    if (dom.bookClose) {
+      dom.bookClose.addEventListener('click', () => closeBook());
+    }
+    if (dom.bookReset) {
+      dom.bookReset.addEventListener('click', () => resetMarks());
+    }
+    if (dom.bookPanel) {
+      dom.bookPanel.addEventListener('pointerdown', (event) => {
+        if (event.target === dom.bookPanel) closeBook();
+      });
+    }
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', (event) => {
@@ -8331,6 +9616,8 @@ window.SOLAR_ASSETS = {
       btn.addEventListener('click', () => {
         if (!state.started) return;
         hideEnd();
+        if (audioReady) audio.ui('nav');
+        pulseButton(btn);
         goTo(st.id);
       });
       dom.nav.appendChild(btn);
@@ -8339,8 +9626,10 @@ window.SOLAR_ASSETS = {
   }
 
   function updateNav(id) {
+    // the finale looks back over the whole system, so the overview stays lit
+    const activeId = id === 'finale' ? 'overview' : id;
     navButtons.forEach((btn, key) => {
-      btn.classList.toggle('active', key === id);
+      btn.classList.toggle('active', key === activeId);
     });
   }
 
@@ -8351,10 +9640,27 @@ window.SOLAR_ASSETS = {
     // Orbit guides belong to the wide shots; close to a world they would
     // cut across its disc, so they fade away as the camera arrives.
     const fade = smoothstep(45, 120, distance);
+    const allLit = markCount() >= WONDERS.length;
     orbitLines.forEach((entry) => {
       const active = entry.def.id === state.stationId;
-      entry.material.opacity = (active ? 0.34 : 0.09) * fade;
+      entry.material.opacity = (active ? (allLit ? 0.46 : 0.36) : (allLit ? 0.2 : 0.09)) * fade;
+      entry.material.color.setHex(active || allLit ? 0xd9bd85 : 0x7b9fc4);
     });
+  }
+
+  function refreshWonderCard(st) {
+    if (!dom.cardWonder || !dom.cardWonderText) return;
+    const w = st ? WONDER_BY_STATION.get(st.id) : null;
+    if (!w) {
+      dom.cardWonder.hidden = true;
+      return;
+    }
+    const done = !!state.marks[w.station];
+    dom.cardWonder.hidden = false;
+    dom.cardWonder.classList.toggle('done', done);
+    dom.cardWonderText.textContent = done
+      ? `已收录 · ${w.name}`
+      : `寻访奇观 · ${w.name} — ${w.card || '转到画面中央、拉近并停住凝视'}`;
   }
 
   function showInfo(st) {
@@ -8372,6 +9678,7 @@ window.SOLAR_ASSETS = {
     dom.infoCard.classList.remove('in');
     void dom.infoCard.offsetWidth;
     dom.infoCard.classList.add('in');
+    refreshWonderCard(st);
   }
 
   function hideInfo() {
@@ -8398,10 +9705,23 @@ window.SOLAR_ASSETS = {
     if (dom.pauseLabel) dom.pauseLabel.textContent = state.paused ? '继续' : '暂停';
   }
 
+  function pulseButton(btn) {
+    if (!btn) return;
+    btn.classList.remove('pulse');
+    void btn.offsetWidth;
+    btn.classList.add('pulse');
+  }
+
   function togglePause() {
     if (!state.started) return;
     state.paused = !state.paused;
     updatePauseUI();
+    if (audioReady) {
+      audio.setPaused(state.paused);
+      audio.ui(state.paused ? 'pause' : 'resume');
+    }
+    showToast(state.paused ? '已暂停 · 拖动镜头自由环视' : '继续巡游', 1500);
+    pulseButton(dom.pauseBtn);
     if (!state.paused) state.lastInteract = state.tourTime - 4;
   }
 
@@ -8409,6 +9729,7 @@ window.SOLAR_ASSETS = {
     if (!state.started) return;
     state.paused = !!value;
     updatePauseUI();
+    if (audioReady) audio.setPaused(state.paused);
   }
 
   function syncSpeedUI() {
@@ -8427,6 +9748,15 @@ window.SOLAR_ASSETS = {
     if (next >= PLAYBACK_SPEEDS.length) next = 0;
     state.speed = PLAYBACK_SPEEDS[next];
     syncSpeedUI();
+    if (audioReady) audio.ui('speed');
+    showToast(`速度 ${state.speed === 1 ? '1×' : `${state.speed}×`} · 过场与公转同步加快`, 1500);
+    pulseButton(dom.speedBtn);
+  }
+
+  function ambienceId(id) {
+    if (!id) return 'title';
+    if (id === 'finale') return 'overview';
+    return id;
   }
 
   function toggleSound() {
@@ -8435,11 +9765,17 @@ window.SOLAR_ASSETS = {
     if (!audio.ready) {
       const ok = audio.init();
       audioReady = !!ok;
-      if (ok) audio.connectVisibility();
+      if (ok) {
+        audio.connectVisibility();
+        audio.setStation(ambienceId(currentStation && currentStation.id), { instant: true });
+        audio.setPaused(state.paused);
+      }
     } else {
       audio.toggleMuted();
+      if (!audio.muted) audio.setStation(ambienceId(currentStation && currentStation.id));
     }
     syncSoundUI();
+    pulseButton(dom.soundBtn);
   }
 
   function syncSoundUI() {
@@ -8453,10 +9789,12 @@ window.SOLAR_ASSETS = {
   function setCinema(on) {
     const cinema = !!on;
     if (cinema && !state.started) return;
+    if (cinema) closeBook(true);
     document.body.classList.toggle('cinema', cinema);
     if (dom.cinemaHint) dom.cinemaHint.hidden = !cinema;
     if (cinema) {
       dom.cinemaHint.textContent = '按 H 或点击此处退出纯净模式';
+      if (audioReady) audio.ui('page');
     }
   }
 
@@ -8478,10 +9816,20 @@ window.SOLAR_ASSETS = {
         if (window.SolarAudio) {
           if (!audio) audio = new window.SolarAudio();
           audioReady = audio.init();
-          if (audioReady) audio.connectVisibility();
+          if (audioReady) {
+            audio.connectVisibility();
+            audio.setStation('sun', { instant: true });
+          }
           syncSoundUI();
         }
       }
+      syncBookUI();
+      showToast('自动巡游已开启 · 拖动 / 滚轮可随时接管', 3600);
+      setTimeout(() => {
+        if (state.started && !state.ended && markCount() === 0) {
+          showToast('✦ 对准金色星标并拉近镜头，停住凝神即可收录奇观', 4200);
+        }
+      }, 4200);
     }
     goTo('sun', { force: true });
   }
@@ -8501,7 +9849,13 @@ window.SOLAR_ASSETS = {
     }
     if (dom.endMeta) {
       const seconds = Math.max(1, Math.round(state.tourTime));
-      dom.endMeta.textContent = `SOLAR ODYSSEY · 本次航行 ${seconds} 秒 · 行星贴图 Solar System Scope / CC BY 4.0`;
+      dom.endMeta.textContent = `SOLAR ODYSSEY · 本次航行 ${seconds} 秒 · 星图印记 ${markCount()}/9 · 行星贴图 Solar System Scope / CC BY 4.0`;
+    }
+    if (dom.endLead) {
+      const all = markCount() >= WONDERS.length;
+      dom.endLead.innerHTML = all
+        ? '九枚星图印记已全部点亮，整片星海都记得你的航线。<br>光从太阳出发，抵达海王星需要四个小时——而你，只用了几分钟。'
+        : '你走完了八颗行星。<br>光从太阳出发，抵达海王星需要四个小时——而你，只用了几分钟。';
     }
     setCinema(false);
   }
@@ -8555,7 +9909,16 @@ window.SOLAR_ASSETS = {
       toggleSound();
       return;
     }
+    if (code === 'KeyB') {
+      event.preventDefault();
+      if (state.started) toggleBook();
+      return;
+    }
     if (code === 'Escape') {
+      if (state.bookOpen) {
+        closeBook();
+        return;
+      }
       setCinema(false);
       return;
     }
@@ -8690,6 +10053,11 @@ window.SOLAR_ASSETS = {
       event.preventDefault();
       orbit.zoom = clamp(orbit.zoom * Math.exp(event.deltaY * 0.0011), 0.55, 2.6);
       state.lastInteract = state.tourTime;
+      const now = performance.now();
+      if (audioReady && now - zoomTickAt > 110) {
+        zoomTickAt = now;
+        audio.ui('zoom');
+      }
     }, { passive: false });
 
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -8718,6 +10086,7 @@ window.SOLAR_ASSETS = {
       post.setSize(size.x, size.y);
     }
     if (starField) starField.material.uniforms.uPixelRatio.value = ratio;
+    updateZoneSize();
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -8740,8 +10109,12 @@ window.SOLAR_ASSETS = {
 
     setTimeout(() => {
       if (dom.boot) dom.boot.classList.add('done');
-      setTimeout(() => { if (dom.boot) dom.boot.hidden = true; }, 1000);
-      if (dom.title && !AUTOSTART) dom.title.hidden = false;
+      // reveal the title only after the boot veil has fully faded, so the
+      // two "星穹巡礼" wordmarks never overlap
+      setTimeout(() => {
+        if (dom.boot) dom.boot.hidden = true;
+        if (dom.title && !AUTOSTART) dom.title.hidden = false;
+      }, 920);
     }, 320);
 
     if (AUTOSTART) {
@@ -8777,6 +10150,13 @@ window.SOLAR_ASSETS = {
     camera.lookAt(currentLook);
     camera.fov = fitFov();
     camera.updateProjectionMatrix();
+    const shotPlanet = planetById.get(st.id);
+    if (shotPlanet) {
+      alignWonderPhase(shotPlanet);
+      orbit.userYaw = 0;
+      orbit.userPitch = 0;
+      updateWorld(0);
+    }
     if (dom.hud) dom.hud.hidden = true;
     if (dom.title) dom.title.hidden = true;
     if (dom.boot) dom.boot.hidden = true;
@@ -8800,6 +10180,7 @@ window.SOLAR_ASSETS = {
     if (!state.started || state.paused || state.shot || !state.autoTour) return;
     if (state.mode !== 'orbit' || !currentStation) return;
     if (state.ended) return;
+    if (wonderState.charging > 0.01) return;
 
     const st = currentStation;
     if (st.id === 'overview') return;
@@ -8834,21 +10215,25 @@ window.SOLAR_ASSETS = {
     const dt = Math.min(0.05, Math.max(0.0001, (now - lastNow) / 1000));
     lastNow = now;
 
+    const frozen = state.started && state.paused && !state.shot;
     if (state.started && !state.paused && !state.shot) {
       state.tourTime += dt * state.speed;
     }
 
-    updateWorld(state.shot ? 0 : dt);
+    updateWorld(state.shot ? 0 : (frozen ? 0 : dt));
 
     if (!state.shot) {
       if (state.mode === 'title') {
         updateTitleCamera(dt);
       } else if (state.mode === 'transition') {
-        updateTransition(dt);
+        updateTransition(frozen ? 0 : dt);
       } else if (state.mode === 'orbit') {
         updateOrbitCamera(dt);
       }
       updateAutoTour();
+      updateWonders(dt);
+    } else {
+      hideSight();
     }
 
     updateOrbitLineVisibility();
@@ -8893,6 +10278,384 @@ window.SOLAR_ASSETS = {
     dom.stats.textContent = `${fps} FPS · ${info.calls} calls · ${(info.triangles / 1000).toFixed(1)}k tris · ${qualityName}`;
   }
 
+  /* ═══════════════════════════════════════════════════════════════════════
+     star atlas — wonders, focus lock-on, handbook
+     ═══════════════════════════════════════════════════════════════════════ */
+  function loadMarks() {
+    state.marks = {};
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) {
+        list.forEach((id) => {
+          if (WONDER_BY_STATION.has(id)) state.marks[id] = true;
+        });
+      }
+    } catch (_) {}
+  }
+
+  function saveMarks() {
+    try {
+      const list = Object.keys(state.marks).filter((id) => state.marks[id] && WONDER_BY_STATION.has(id));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function markCount() {
+    let n = 0;
+    WONDERS.forEach((w) => { if (state.marks[w.station]) n++; });
+    return n;
+  }
+
+  // Hide the spin phase so a surface wonder sits in the lit, camera-facing
+  // quarter on arrival — offset from the bisector so the player still steers.
+  function alignWonderPhase(p) {
+    if (!p) return;
+    const w = WONDER_BY_STATION.get(p.def.id);
+    if (!w) return;
+    const def = p.def;
+    const focus = p.root.position;
+    if (w.anchor.kind === 'surface') {
+      const v = tmpWonder.set(w.anchor.dir[0], w.anchor.dir[1], w.anchor.dir[2]).normalize().clone();
+      const sunDir = tmpWonderDir.copy(focus).multiplyScalar(-1).normalize();
+      const camDir = tmpWonderCam.copy(camera.position).sub(focus).normalize();
+      // aim ~0.62 rad off the camera axis, on the sunlit side, so the wonder
+      // shows on the lit disc and the player still has to drag it to centre
+      const sunH = new T.Vector3(sunDir.x, 0, sunDir.z).normalize();
+      const camH = new T.Vector3(camDir.x, 0, camDir.z).normalize();
+      const perp = sunH.clone().addScaledVector(camH, -sunH.dot(camH));
+      if (perp.lengthSq() < 1e-6) perp.set(0, 0, 1);
+      perp.normalize();
+      const target = camH.clone().multiplyScalar(Math.cos(0.52)).addScaledVector(perp, Math.sin(0.52)).normalize();
+      target.applyAxisAngle(UP_Z, -def.tilt);
+      const targetAlpha = Math.atan2(target.x, target.z);
+      const localAlpha = Math.atan2(v.x, v.z);
+      p.spinOffset = (targetAlpha - localAlpha) - state.time * def.spin;
+    } else if (w.anchor.kind === 'ring') {
+      const camWorld = tmpWonderCam.copy(camera.position).sub(focus);
+      camWorld.applyAxisAngle(UP_Z, -def.tilt);
+      const bias = w.anchor.azimuth - 0.68;
+      p.wonderAz = Math.atan2(camWorld.z, camWorld.x) + bias;
+    }
+  }
+
+  function isHiddenBySphere(point, center, radius) {
+    // the segment camera → point dips inside the planet sphere?
+    const dx = point.x - camera.position.x;
+    const dy = point.y - camera.position.y;
+    const dz = point.z - camera.position.z;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 1e-6) return false;
+    const ux = dx / len;
+    const uy = dy / len;
+    const uz = dz / len;
+    const ox = camera.position.x - center.x;
+    const oy = camera.position.y - center.y;
+    const oz = camera.position.z - center.z;
+    const b = ox * ux + oy * uy + oz * uz;
+    const c = ox * ox + oy * oy + oz * oz - radius * radius;
+    const disc = b * b - c;
+    if (disc <= 0) return false;
+    const sq = Math.sqrt(disc);
+    const t0 = -b - sq;
+    const t1 = -b + sq;
+    const tail = radius * 0.05;
+    return (t0 > 0 && t0 < len - tail) || (t1 > 0 && t1 < len - tail);
+  }
+
+  function wonderWorldPoint(st, w, target) {
+    if (w.anchor.kind === 'sun') {
+      target.set(w.anchor.dir[0], w.anchor.dir[1], w.anchor.dir[2]).normalize();
+      return target.multiplyScalar(SUN_RADIUS * 1.01);
+    }
+    const p = planetById.get(st.id);
+    if (!p) return null;
+    if (w.anchor.kind === 'nightside') {
+      const sunDir = tmpWonderDir.copy(p.root.position).normalize();
+      return target.copy(p.root.position).addScaledVector(sunDir, st.radius * 1.01);
+    }
+    if (w.anchor.kind === 'ring') {
+      const r = st.radius * w.anchor.radius;
+      target.set(Math.cos(p.wonderAz) * r, 0, Math.sin(p.wonderAz) * r);
+      target.applyAxisAngle(UP_Z, st.tilt);
+      return target.add(p.root.position);
+    }
+    target.set(w.anchor.dir[0], w.anchor.dir[1], w.anchor.dir[2]).normalize();
+    target.applyAxisAngle(UP_Y, state.time * st.spin + p.spinOffset);
+    target.applyAxisAngle(UP_Z, st.tilt);
+    return target.multiplyScalar(st.radius * 1.01).add(p.root.position);
+  }
+
+  function updateZoneSize() {
+    wonderState.zone = Math.round(clamp(Math.min(window.innerWidth, window.innerHeight) * 0.145, 64, 150));
+    if (dom.aimRing) {
+      const d = wonderState.zone * 2;
+      dom.aimRing.style.width = `${d}px`;
+      dom.aimRing.style.height = `${d}px`;
+    }
+  }
+
+  function hideSight() {
+    const wasActive = wonderState.visible || wonderState.charging > 0;
+    wonderState.visible = false;
+    wonderState.inZone = false;
+    wonderState.charging = 0;
+    wonderState.dist = 1e9;
+    if (!wasActive) return;
+    if (audioReady && audio && audio._focus) audio.focusStop();
+    if (dom.sight) dom.sight.classList.remove('onscreen', 'in-zone', 'charging');
+    if (dom.aimRing) dom.aimRing.classList.remove('show', 'hot');
+    if (dom.aimTip) dom.aimTip.textContent = '';
+  }
+
+  function updateWonders(dt) {
+    const active = state.started && state.mode === 'orbit' && !state.shot && !state.ended
+      && !document.body.classList.contains('cinema');
+    const st = currentStation;
+    const w = active && st ? WONDER_BY_STATION.get(st.id) : null;
+    if (!w || state.marks[w.station]) {
+      hideSight();
+      return;
+    }
+    const point = wonderWorldPoint(st, w, tmpWonder);
+    if (!point) {
+      hideSight();
+      return;
+    }
+
+    // facing / occlusion
+    let facing = true;
+    if (w.anchor.kind === 'ring') {
+      const p = planetById.get(st.id);
+      facing = !!p && !isHiddenBySphere(point, p.root.position, st.radius * 0.98);
+    } else if (w.anchor.kind === 'nightside') {
+      const p = planetById.get(st.id);
+      if (p) {
+        tmpWonderDir.copy(point).sub(p.root.position).normalize();
+        tmpWonderCam.copy(camera.position).sub(point);
+        facing = tmpWonderDir.dot(tmpWonderCam) > 0;
+      }
+    } else {
+      const center = w.anchor.kind === 'sun' ? zero : planetById.get(st.id).root.position;
+      tmpWonderDir.copy(point).sub(center).normalize();
+      tmpWonderCam.copy(camera.position).sub(point);
+      facing = tmpWonderDir.dot(tmpWonderCam) > 0;
+    }
+    if (!facing) {
+      hideSight();
+      return;
+    }
+
+    tmpV1.copy(point).project(camera);
+    const onScreen = tmpV1.z > -1 && tmpV1.z < 1 && Math.abs(tmpV1.x) < 0.97 && Math.abs(tmpV1.y) < 0.97;
+    if (!onScreen) {
+      hideSight();
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const sx = (tmpV1.x * 0.5 + 0.5) * vw;
+    const sy = (-tmpV1.y * 0.5 + 0.5) * vh;
+    const zone = wonderState.zone;
+    const dist = Math.hypot(sx - vw * 0.5, sy - vh * 0.5);
+    const zoomOk = orbit.zoom <= ZOOM_HOLD;
+    const inZone = dist <= zone && zoomOk;
+
+    wonderState.visible = true;
+    wonderState.screenX = sx;
+    wonderState.screenY = sy;
+    wonderState.dist = dist;
+    wonderState.zoomOk = zoomOk;
+    wonderState.inZone = inZone;
+    wonderState.stationId = st.id;
+
+    if (dom.sight) {
+      dom.sight.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+      dom.sight.classList.add('onscreen');
+      dom.sight.classList.toggle('in-zone', inZone);
+      dom.sight.classList.toggle('charging', wonderState.charging > 0.02);
+      if (dom.sightLabel && dom.sightLabel.textContent !== w.name) dom.sightLabel.textContent = w.name;
+    }
+    const ringVisible = dist <= zone * 2.5 || wonderState.charging > 0;
+    if (dom.aimRing) {
+      dom.aimRing.classList.toggle('show', ringVisible);
+      dom.aimRing.classList.toggle('ready', zoomOk);
+      dom.aimRing.classList.toggle('hot', inZone || wonderState.charging > 0);
+    }
+
+    if (inZone) {
+      wonderState.charging = Math.min(1, wonderState.charging + dt / CHARGE_TIME);
+    } else {
+      wonderState.charging = Math.max(0, wonderState.charging - dt / CHARGE_DECAY);
+    }
+    if (dom.aimFill) {
+      const C = 2 * Math.PI * 46;
+      dom.aimFill.style.strokeDasharray = C.toFixed(1);
+      dom.aimFill.style.strokeDashoffset = (C * (1 - wonderState.charging)).toFixed(2);
+    }
+    if (dom.aimTip) {
+      let tip = '';
+      if (!zoomOk && dist <= zone * 2.5) tip = '滚轮 / 双指拉近';
+      else if (inZone) tip = wonderState.charging > 0.05 ? '凝神注视…' : '停住凝视';
+      if (dom.aimTip.textContent !== tip) dom.aimTip.textContent = tip;
+    }
+
+    if (audioReady && audio) {
+      if (wonderState.charging > 0.02) {
+        if (!audio._focus) audio.focusStart();
+        audio.focusSet(wonderState.charging);
+      } else if (audio._focus) {
+        audio.focusStop();
+      }
+    }
+
+    if (wonderState.charging >= 1) {
+      wonderState.charging = 0;
+      if (audioReady && audio) audio.focusStop();
+      collectWonder(w, sx, sy);
+    }
+  }
+
+  function burstAt(x, y, scale) {
+    if (!dom.burst) return;
+    dom.burst.style.left = `${x}px`;
+    dom.burst.style.top = `${y}px`;
+    dom.burst.style.setProperty('--burst-scale', String(scale || 1));
+    dom.burst.classList.remove('go');
+    void dom.burst.offsetWidth;
+    dom.burst.classList.add('go');
+  }
+
+  function collectWonder(w, sx, sy) {
+    if (state.marks[w.station]) return;
+    state.marks[w.station] = true;
+    saveMarks();
+    if (audioReady && audio) audio.collect(WONDERS.indexOf(w));
+    const n = markCount();
+    syncBookUI();
+    refreshWonderCard(currentStation);
+    burstAt(
+      sx == null ? window.innerWidth * 0.5 : sx,
+      sy == null ? window.innerHeight * 0.5 : sy,
+      n >= WONDERS.length ? 1.5 : 1
+    );
+    if (n >= WONDERS.length) {
+      showToast('星图全亮 · 九枚印记已集齐', 4400);
+      setTimeout(() => {
+        if (audioReady && audio) audio.allCollected();
+      }, 420);
+    } else {
+      showToast(`星图印记 ${n}/9 · ${w.name}`, 2600);
+    }
+    hideSight();
+    updateOrbitLineVisibility();
+  }
+
+  function buildBook() {
+    if (!dom.bookGrid) return;
+    dom.bookGrid.innerHTML = '';
+    WONDERS.forEach((w, i) => {
+      const st = getStation(w.station);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'book-cell';
+      cell.dataset.station = w.station;
+      cell.innerHTML = `
+        <span class="cell-top"><span class="cell-no">${String(i + 1).padStart(2, '0')}</span><span class="cell-state">待寻访</span></span>
+        <span class="cell-star" aria-hidden="true">✦</span>
+        <span class="cell-name">${st.cn}</span>
+        <span class="cell-wonder">${w.name}</span>
+        <span class="cell-hint">${w.hint}</span>
+      `;
+      cell.addEventListener('click', () => {
+        if (audioReady && audio) audio.ui('nav');
+        if (!state.marks[w.station] && state.started) {
+          closeBook();
+          hideEnd();
+          goTo(w.station);
+        }
+      });
+      dom.bookGrid.appendChild(cell);
+    });
+  }
+
+  function syncBookUI() {
+    const n = markCount();
+    if (dom.bookCount) dom.bookCount.textContent = `${n}/9`;
+    if (dom.bookPanelCount) dom.bookPanelCount.textContent = String(n);
+    if (dom.bookBtn) {
+      dom.bookBtn.classList.toggle('complete', n >= WONDERS.length);
+      dom.bookBtn.setAttribute('aria-label', `星图手账，已收录 ${n} / 9`);
+    }
+    if (dom.bookGrid) {
+      Array.from(dom.bookGrid.children).forEach((cell) => {
+        const done = !!state.marks[cell.dataset.station];
+        cell.classList.toggle('done', done);
+        const stateEl = cell.querySelector('.cell-state');
+        if (stateEl) stateEl.textContent = done ? '已点亮' : '待寻访';
+      });
+    }
+    document.body.classList.toggle('all-marks', n >= WONDERS.length);
+  }
+
+  function openBook() {
+    if (!dom.bookPanel) return;
+    if (dom.bookPanel.hidden) {
+      state.bookOpen = true;
+      dom.bookPanel.hidden = false;
+      dom.bookPanel.classList.remove('open');
+      void dom.bookPanel.offsetWidth;
+      dom.bookPanel.classList.add('open');
+      if (dom.bookBtn) dom.bookBtn.setAttribute('aria-expanded', 'true');
+      if (audioReady && audio) audio.ui('page');
+    }
+  }
+
+  function closeBook(silent) {
+    if (!dom.bookPanel || dom.bookPanel.hidden) {
+      state.bookOpen = false;
+      return;
+    }
+    state.bookOpen = false;
+    dom.bookPanel.classList.remove('open');
+    if (dom.bookBtn) dom.bookBtn.setAttribute('aria-expanded', 'false');
+    if (silent) {
+      dom.bookPanel.hidden = true;
+    } else {
+      if (audioReady && audio) audio.ui('page');
+      setTimeout(() => {
+        if (!state.bookOpen && dom.bookPanel) dom.bookPanel.hidden = true;
+      }, 320);
+    }
+  }
+
+  function toggleBook() {
+    if (state.bookOpen) closeBook();
+    else openBook();
+  }
+
+  function resetMarks() {
+    state.marks = {};
+    saveMarks();
+    syncBookUI();
+    refreshWonderCard(currentStation);
+    showToast('星图印记已清空 · 九处奇观可以重新寻访', 2200);
+    if (audioReady && audio) audio.ui('press');
+  }
+
+  function showToast(text, ms) {
+    if (!dom.toast || !dom.toastText) return;
+    dom.toastText.textContent = text;
+    dom.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastTimer = 0;
+      if (dom.toast) dom.toast.classList.remove('show');
+    }, ms == null ? 2400 : ms);
+  }
+
   /* ── public handles for QA / debugging ─────────────────────────────────── */
   app.goTo = (id) => {
     hideEnd();
@@ -8902,6 +10665,36 @@ window.SOLAR_ASSETS = {
   app.setPaused = setPaused;
   app.toggleCinema = () => setCinema(!document.body.classList.contains('cinema'));
   app.toggleSound = toggleSound;
+  app.toggleBook = toggleBook;
+  app.showEnd = showEnd;
+  app.hideEnd = hideEnd;
+  app.resetMarks = resetMarks;
+  app.marks = () => Object.keys(state.marks).filter((id) => state.marks[id]);
+  app.collectWonder = (stationId) => {
+    const w = WONDER_BY_STATION.get(stationId);
+    if (w && !state.marks[w.station]) collectWonder(w, wonderState.screenX, wonderState.screenY);
+  };
+  app.getWonderInfo = () => {
+    const st = currentStation;
+    const w = st ? WONDER_BY_STATION.get(st.id) : null;
+    return {
+      station: st ? st.id : null,
+      wonder: w ? w.name : null,
+      collected: w ? !!state.marks[w.station] : false,
+      visible: wonderState.visible,
+      screenX: Math.round(wonderState.screenX),
+      screenY: Math.round(wonderState.screenY),
+      dist: Math.round(wonderState.dist),
+      zone: wonderState.zone,
+      zoomOk: wonderState.zoomOk,
+      zoom: Math.round(orbit.zoom * 1000) / 1000,
+      charging: Math.round(wonderState.charging * 100) / 100,
+      marks: markCount(),
+      bookOpen: state.bookOpen,
+      mode: state.mode,
+      paused: state.paused
+    };
+  };
   app.stats = () => {
     const info = renderer ? renderer.info.render : { calls: 0, triangles: 0 };
     return {
@@ -8920,6 +10713,8 @@ window.SOLAR_ASSETS = {
       time: state.time,
       tourTime: state.tourTime,
       speed: state.speed,
+      paused: state.paused,
+      audio: audioReady && audio ? { ready: audio.ready, muted: audio.muted, station: audio._station, focus: !!audio._focus } : null,
       post: !!post,
       halfFloat: post ? post.halfFloat : false,
       errors: app.errors.slice()

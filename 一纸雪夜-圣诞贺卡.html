@@ -4816,7 +4816,7 @@ void main() {
   function toTexture(cv, opts = {}) {
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = opts.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-    t.anisotropy = opts.aniso || 8;
+    t.anisotropy = opts.aniso || 16;
     if (opts.repeat) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(opts.repeat[0], opts.repeat[1]);
@@ -6877,11 +6877,43 @@ void main() {
     }
   `;
 
+  const FXAA_FRAG = `
+    precision highp float;
+    uniform sampler2D tSrc;
+    uniform vec2 uTexel;
+    in vec2 vUv;
+    out vec4 fragColor;
+
+    float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+    void main() {
+      vec3 rgbNW = texture(tSrc, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
+      vec3 rgbNE = texture(tSrc, vUv + vec2( 1.0, -1.0) * uTexel).rgb;
+      vec3 rgbSW = texture(tSrc, vUv + vec2(-1.0,  1.0) * uTexel).rgb;
+      vec3 rgbSE = texture(tSrc, vUv + vec2( 1.0,  1.0) * uTexel).rgb;
+      vec3 rgbM  = texture(tSrc, vUv).rgb;
+      float lNW = lum(rgbNW), lNE = lum(rgbNE), lSW = lum(rgbSW), lSE = lum(rgbSE), lM = lum(rgbM);
+      float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+      float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+      vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), ((lNW + lSW) - (lNE + lSE)));
+      float dirReduce = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+      float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+      dir = clamp(dir * rcpDirMin, vec2(-8.0), vec2(8.0)) * uTexel;
+      vec3 rgbA = 0.5 * (texture(tSrc, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture(tSrc, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+      vec3 rgbB = rgbA * 0.5 + 0.25 * (texture(tSrc, vUv + dir * -0.5).rgb + texture(tSrc, vUv + dir * 0.5).rgb);
+      float lB = lum(rgbB);
+      fragColor = vec4((lB < lMin || lB > lMax) ? rgbA : rgbB, 1.0);
+    }
+  `;
+
   const MIPS = 5;
 
   class PostChain {
-    constructor(renderer) {
+    constructor(renderer, opts = {}) {
       this.renderer = renderer;
+      const maxSamples = (renderer.capabilities && renderer.capabilities.maxSamples) || 0;
+      this.samples = Math.min(opts.samples != null ? opts.samples : 4, maxSamples);
+      this.fxaa = opts.fxaa !== false;
       this.width = 1;
       this.height = 1;
       this.hdr = !!(
@@ -6902,9 +6934,17 @@ void main() {
         generateMipmaps: false
       };
 
-      this.sceneRT = new THREE.WebGLRenderTarget(1, 1, { ...base, depthBuffer: true });
+      // 场景 RT 开 MSAA：几何硬边（卡片、雪坡、书脊）在斜角下不再出现阶梯锯齿
+      this.sceneRT = new THREE.WebGLRenderTarget(1, 1, { ...base, depthBuffer: true, samples: this.samples });
       this.sceneRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
       this.sceneRT.texture.name = 'sceneRT';
+      this.ldrRT = new THREE.WebGLRenderTarget(1, 1, { ...base, type: THREE.UnsignedByteType, depthBuffer: false });
+      this.ldrRT.texture.colorSpace = THREE.NoColorSpace;
+      this.ldrRT.texture.name = 'ldrRT';
+      this.fxaaPass = this.makePass(FXAA_FRAG, {
+        tSrc: { value: null },
+        uTexel: { value: new THREE.Vector2() }
+      });
 
       this.down = [];
       this.up = [];
@@ -6965,7 +7005,7 @@ void main() {
         uVignette: { value: 0.5 },
         uGrain: { value: 0.022 },
         uFade: { value: 1.0 },
-        uCA: { value: 0.012 },
+        uCA: { value: 0.0035 },
         uSaturation: { value: 1.06 },
         uContrast: { value: 1.04 },
         uNear: { value: 0.1 },
@@ -6983,7 +7023,7 @@ void main() {
         bloomKnee: 0.22,
         vignette: 0.5,
         grain: 0.022,
-        ca: 0.012,
+        ca: 0.0035,
         saturation: 1.06,
         contrast: 1.04,
         fade: 1.0,
@@ -7031,7 +7071,9 @@ void main() {
       }
       const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
       this.dofRT.setSize(hw, hh);
+      this.ldrRT.setSize(w, h);
       this.finalPass.uniforms.uResolution.value.set(w, h);
+      this.fxaaPass.uniforms.uTexel.value.set(1 / w, 1 / h);
     }
 
     blit(material, target) {
@@ -7106,7 +7148,13 @@ void main() {
       f.uFocus.value = focusZ;
       f.uDofBias.value = p.dofBias;
       f.uDofFalloff.value = p.dofFalloff;
-      this.blit(this.finalPass, null);
+      if (this.fxaa) {
+        this.blit(this.finalPass, this.ldrRT);
+        this.fxaaPass.uniforms.tSrc.value = this.ldrRT.texture;
+        this.blit(this.fxaaPass, null);
+      } else {
+        this.blit(this.finalPass, null);
+      }
     }
 
     dispose() {
@@ -7115,7 +7163,8 @@ void main() {
       for (const t of this.down) t.dispose();
       for (const t of this.up) t.dispose();
       this.dofRT.dispose();
-      for (const m of [this.prefilter, this.downPass, this.upPass, this.dofPass, this.finalPass]) m.dispose();
+      this.ldrRT.dispose();
+      for (const m of [this.prefilter, this.downPass, this.upPass, this.dofPass, this.finalPass, this.fxaaPass]) m.dispose();
       this.quad.geometry.dispose();
     }
   }
@@ -7741,8 +7790,8 @@ void main() {
         wirePts.push(new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r));
       }
       const wireCurve = new THREE.CatmullRomCurve3(wirePts);
-      const wire = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 210, 0.0032, 4, false),
-        new THREE.MeshStandardMaterial({ color: 0x1b3422, roughness: 0.78, metalness: 0.1 }));
+      const wire = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 210, 0.0022, 4, false),
+        new THREE.MeshStandardMaterial({ color: 0x2b5137, roughness: 0.86, metalness: 0.0 }));
       root.add(wire);
     }
 
@@ -7997,25 +8046,26 @@ void main() {
       snow.castShadow = true; snow.receiveShadow = true;
       g.add(snow);
       // rounded eave lip
-      const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, D + 0.2, 12), M.snow);
+      const lip = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, D + 0.2 - 0.1, 4, 12), M.snow);
       const eaveX = side * (W / 2 + over * ux + nx * 0.045);
       const eaveY = WH + over * uy + ny * 0.062;
       lip.position.set(eaveX, eaveY, 0);
       lip.rotation.x = Math.PI / 2;
       lip.castShadow = true;
       g.add(lip);
-      // icicles under the front eave
+      // icicles under the front eave：只在屋檐雪唇的跨度内（z ∈ ±0.38）排布，别飘出檐端
       const rl = rng(200 + side);
       for (let i = 0; i < 7; i++) {
         const len = 0.05 + rl() * 0.10;
         const ic = new THREE.Mesh(new THREE.ConeGeometry(0.013 + rl() * 0.008, len, 6), M.ice);
-        ic.position.set(eaveX - side * 0.01, eaveY - 0.055 - len / 2, 0.15 + i * 0.055 + (rl() - 0.5) * 0.03);
+        const zc = -0.32 + i * (0.64 / 6) + (rl() - 0.5) * 0.02;
+        ic.position.set(eaveX - side * 0.01, eaveY - 0.055 - len / 2, zc);
         ic.rotation.x = Math.PI;
         g.add(ic);
       }
     }
     // snow ridge cap
-    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, D + 0.2, 12), M.snow);
+    const ridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, D + 0.2 - 0.124, 4, 14), M.snow);
     ridge.rotation.x = Math.PI / 2;
     ridge.position.set(0, WH + RH + 0.065, 0);
     ridge.castShadow = true;
@@ -8153,14 +8203,6 @@ void main() {
     lanternGlow.scale.set(0.22, 0.22, 1);
     g.add(lanternGlow);
 
-    // snow drifts against the front corners（压扁、贴墙根，避免圆鼓鼓的雪包挡住屋前）
-    for (const [dx, dz, sc] of [[-0.385, 0.265, 0.13], [0.36, 0.255, 0.145], [0.315, 0.3, 0.07]]) {
-      const drift = new THREE.Mesh(new THREE.SphereGeometry(sc, 16, 10), M.snow);
-      drift.scale.set(1.32, 0.34, 0.58);
-      drift.position.set(dx, 0.012, dz);
-      drift.receiveShadow = true;
-      g.add(drift);
-    }
     // 烟囱石檐
     const chimEave = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.03, 0.165), new THREE.MeshStandardMaterial({ map: tex.stone, roughness: 0.9 }));
     chimEave.position.set(0.17, 0.985, -0.12);
@@ -8412,25 +8454,39 @@ void main() {
 
   // ──────────────────────────────────────────────────────────────── fence ──
 
-  function buildFence(M, length, posts) {
+  function buildFence(M, length, posts, groundAt) {
     const g = new THREE.Group();
     const n = posts || Math.max(2, Math.round(length / 0.16) + 1);
+    const xs = [], bases = [], tops = [];
     for (let i = 0; i < n; i++) {
       const x = -length / 2 + (i / (n - 1)) * length;
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.19, 0.032), M.wood);
-      post.position.set(x, 0.095, 0);
+      const base = groundAt ? groundAt(x) : 0;
+      xs.push(x); bases.push(base); tops.push(base + 0.185);
+    }
+    // 每根立柱按自己脚下的雪面高度立起，雪坡上不再一端悬空
+    for (let i = 0; i < n; i++) {
+      const x = xs[i], base = bases[i], top = tops[i];
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, top - base + 0.03, 0.032), M.wood);
+      post.position.set(x, (base + top) / 2 - 0.015, 0);
       post.castShadow = true;
       g.add(post);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), M.snow);
       cap.scale.set(1.15, 0.55, 1.15);
-      cap.position.set(x, 0.196, 0);
+      cap.position.set(x, top + 0.01, 0);
       g.add(cap);
     }
-    for (const yy of [0.07, 0.145]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(length + 0.04, 0.022, 0.016), M.wood);
-      rail.position.set(0, yy, 0.02);
-      rail.castShadow = true;
-      g.add(rail);
+    // 横梁分段落连接相邻立柱，顺着坡面起伏
+    for (let i = 0; i < n - 1; i++) {
+      const x0 = xs[i], x1 = xs[i + 1], t0 = tops[i], t1 = tops[i + 1];
+      const segLen = Math.hypot(x1 - x0, t1 - t0) + 0.03;
+      const ang = Math.atan2(t1 - t0, x1 - x0);
+      for (const off of [0.12, 0.055]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.022, 0.016), M.wood);
+        rail.position.set((x0 + x1) / 2, (t0 + t1) / 2 - off, 0.02);
+        rail.rotation.z = ang;
+        rail.castShadow = true;
+        g.add(rail);
+      }
     }
     return g;
   }
@@ -8459,6 +8515,19 @@ void main() {
       m.castShadow = true;
       g.add(m);
     }
+    // 树尖雪帽 + 三颗暖色小灯，小松树不再光秃秃
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.42, 10, 8), M.snow);
+    cap.scale.set(1, 0.55, 1);
+    cap.position.y = height * 0.89;
+    g.add(cap);
+    const bulbGeo = new THREE.SphereGeometry(0.0075, 6, 5);
+    [[0.2, 0.96], [0.37, 0.76], [0.54, 0.56]].forEach(([fy, rf], k) => {
+      const ang = k * 2.1 + (seed || 1) * 0.37;
+      const rr = radius * rf * 0.98 + 0.004;
+      const b = new THREE.Mesh(bulbGeo, k % 2 ? M.flameSoft : M.flame);
+      b.position.set(Math.cos(ang) * rr, height * fy, Math.sin(ang) * rr);
+      g.add(b);
+    });
     return g;
   }
 
@@ -8486,6 +8555,102 @@ void main() {
     return { group, layers: [far, near] };
   }
 
+  // ──────────────────────────────────────────────── plush bunny (gift box) ──
+
+  function buildPlushBunny(M) {
+    const g = new THREE.Group();
+    const fur = new THREE.MeshStandardMaterial({ color: 0xf6ece0, roughness: 0.96, metalness: 0.0 });
+    const furPink = new THREE.MeshStandardMaterial({ color: 0xf0b3b1, roughness: 0.9, metalness: 0.0 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a1414, roughness: 0.22, metalness: 0.0 });
+    const noseMat = new THREE.MeshStandardMaterial({ color: 0xe28a98, roughness: 0.5 });
+    const bowMat = M.ribbonRed;
+    const body = new THREE.Group();
+    g.add(body);
+    // 梨形布偶身体
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 16), fur);
+    torso.scale.set(1.0, 1.02, 0.9);
+    torso.position.y = 0.06;
+    torso.castShadow = true;
+    body.add(torso);
+    // 头（独立 group 做歪头）
+    const head = new THREE.Group();
+    head.position.set(0, 0.152, 0.004);
+    body.add(head);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 16), fur);
+    skull.scale.set(1.04, 0.96, 0.96);
+    skull.castShadow = true;
+    head.add(skull);
+    // 长耳朵（独立 pivot，可摆动）+ 粉色内耳
+    const earGeo = new THREE.SphereGeometry(0.0165, 12, 10);
+    const earL = new THREE.Group(), earR = new THREE.Group();
+    earL.position.set(-0.023, 0.036, -0.002);
+    earR.position.set(0.023, 0.036, -0.002);
+    head.add(earL, earR);
+    const mkEar = (parent, sign) => {
+      const e = new THREE.Mesh(earGeo, fur);
+      e.scale.set(0.95, 2.55, 0.62);
+      e.position.y = 0.036;
+      e.castShadow = true;
+      parent.add(e);
+      const inner = new THREE.Mesh(earGeo, furPink);
+      inner.scale.set(0.5, 1.85, 0.3);
+      inner.position.set(0, 0.034, 0.0085);
+      parent.add(inner);
+      parent.rotation.z = -sign * 0.22;
+    };
+    mkEar(earL, -1);
+    mkEar(earR, 1);
+    // 眼睛、腮红、鼻子
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 10, 8), eyeMat);
+      eye.position.set(sx * 0.019, 0.008, 0.043);
+      head.add(eye);
+      const blush = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), furPink);
+      blush.scale.set(1, 0.7, 0.35);
+      blush.position.set(sx * 0.031, -0.008, 0.032);
+      blush.rotation.y = sx * 0.55;
+      head.add(blush);
+    }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 8, 6), noseMat);
+    nose.scale.set(1.2, 0.85, 0.7);
+    nose.position.set(0, -0.003, 0.049);
+    head.add(nose);
+    // 短手臂与脚
+    const armGeo = new THREE.SphereGeometry(0.019, 12, 10);
+    const armL = new THREE.Mesh(armGeo, fur); armL.scale.set(0.8, 1.5, 0.8); armL.position.set(-0.058, 0.085, 0.012); armL.rotation.z = 0.65; armL.castShadow = true; body.add(armL);
+    const armR = new THREE.Mesh(armGeo, fur); armR.scale.set(0.8, 1.5, 0.8); armR.position.set(0.058, 0.085, 0.012); armR.rotation.z = -0.65; armR.castShadow = true; body.add(armR);
+    const footGeo = new THREE.SphereGeometry(0.024, 12, 10);
+    const footL = new THREE.Mesh(footGeo, fur); footL.scale.set(1.0, 0.72, 1.35); footL.position.set(-0.03, 0.018, 0.016); footL.castShadow = true; body.add(footL);
+    const footR = new THREE.Mesh(footGeo, fur); footR.scale.set(1.0, 0.72, 1.35); footR.position.set(0.03, 0.018, 0.016); footR.castShadow = true; body.add(footR);
+    // 尾巴
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), fur);
+    tail.position.set(0, 0.045, -0.055);
+    body.add(tail);
+    // 领口红蝴蝶结
+    const bow = new THREE.Group();
+    bow.position.set(0, 0.12, 0.044);
+    bow.scale.setScalar(1.3);
+    body.add(bow);
+    for (const sx of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), bowMat);
+      loop.scale.set(1.25, 0.72, 0.55);
+      loop.position.set(sx * 0.016, 0, 0.006);
+      loop.rotation.z = sx * 0.3;
+      bow.add(loop);
+    }
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 6), bowMat);
+    knot.position.set(0, 0, 0.01);
+    bow.add(knot);
+    // 交互命中
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = 0.11;
+    hit.userData.interactive = 'bunny';
+    g.add(hit);
+
+    g.visible = false;
+    return { group: g, body, head, earL, earR, armL, armR, hit };
+  }
+
   // ──────────────────────────────────────────────────── sleigh paper cut-out ──
 
   function makeSleighCutout(tex, fx, shared) {
@@ -8494,10 +8659,6 @@ void main() {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.57), mat);
     plane.userData.interactive = 'sleigh';
     g.add(plane);
-    // thin hanging wire up to the card top
-    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.42, 5), new THREE.MeshBasicMaterial({ color: 0x9aa4b8 }));
-    wire.position.set(0.02, 0.42, 0);
-    g.add(wire);
     // sparkle trail points
     const items = [];
     const rl = rng(31);
@@ -8506,7 +8667,9 @@ void main() {
     }
     const trail = makeGlowPoints(items, fx.flareTex, shared, { twinkle: 1.0, intensity: 0.8 });
     g.add(trail);
-    return { group: g, plane, trail };
+    // 吊线挂点（雪橇顶中央），由 app 每帧从页顶金钉连到这里
+    const anchor = new THREE.Vector3(0.02, 0.25, 0);
+    return { group: g, plane, trail, anchor };
   }
 
 
@@ -8602,7 +8765,7 @@ void main() {
   window.Props = {
     HILL, hillHeight, makeMaterials, makeGlowPoints, makeSmoke, makeHill, makeSnowSkirt, makeSnowFloor, makePond,
     makeTierGeometry, buildTree, buildCabin, buildSnowman, buildGift, buildLamp, buildPostbox,
-    buildFence, buildMiniPine, makeForestFlats, makeSleighCutout, buildPath, makeAOBlob, flockMaterial
+    buildFence, buildMiniPine, makeForestFlats, makeSleighCutout, buildPlushBunny, buildPath, makeAOBlob, flockMaterial
   };
 })();
 
@@ -9312,7 +9475,7 @@ void main() {
       candyStripe: Tex.candyStripe()
     };
 
-    const post = usePost ? new PostChain(renderer) : null;
+    const post = usePost ? new PostChain(renderer, { samples: lowQ ? 2 : 4 }) : null;
     const M = Props.makeMaterials(shared);
     const stage = Stage.build({ scene, renderer, tex: { wood: fx.wood, bokeh: fx.bokeh, snowSprite: fx.snowTex }, fx, shared, M });
 
@@ -9355,10 +9518,48 @@ void main() {
     addPop(dio.skirt, 0.56, 0.5, 'floor');
     // contact shadows painted onto the snow, pop together with the hill
     [[-0.50, 0.42, 0.66, 0.60, 0.5], [0.60, 0.46, 0.62, 0.50, 0.48], [-1.12, 0.86, 0.30, 0.24, 0.42], [1.12, 0.64, 0.17, 0.17, 0.42],
-     [-1.26, 0.52, 0.24, 0.2, 0.34], [1.32, 0.56, 0.26, 0.22, 0.34], [0.06, 0.86, 0.2, 0.17, 0.42], [-0.26, 0.72, 0.14, 0.12, 0.34],
-     [0.34, 0.74, 0.13, 0.11, 0.32], [0.82, 0.66, 0.11, 0.1, 0.32], [-0.62, 1.04, 0.1, 0.09, 0.32], [0.30, 1.20, 0.1, 0.09, 0.32],
+     [-1.00, 1.12, 0.2, 0.11, 0.34], [1.32, 0.56, 0.26, 0.22, 0.34], [0.06, 0.86, 0.2, 0.17, 0.42], [-0.26, 0.72, 0.14, 0.12, 0.34],
+     [0.56, 0.88, 0.13, 0.11, 0.32], [0.82, 0.66, 0.11, 0.1, 0.32], [-0.62, 1.04, 0.1, 0.09, 0.32], [0.30, 1.20, 0.1, 0.09, 0.32],
      [-0.30, 1.28, 0.1, 0.09, 0.3], [0.96, 1.18, 0.11, 0.1, 0.3], [0.82, 0.94, 0.13, 0.11, 0.3], [-0.72, 0.62, 0.11, 0.1, 0.3]
     ].forEach(([x, z, rx, rz, op]) => dio.hill.add(Props.makeAOBlob(fx.ao, x, z, rx, rz, op)));
+
+    // 雪地细节：从木屋门口踩向前坡的两行小脚印，以及脚边的几处松软雪堆
+    {
+      const printMat = new THREE.MeshStandardMaterial({
+        color: 0x7f97c6, roughness: 0.96, metalness: 0.0,
+        transparent: true, opacity: 0.88, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+      });
+      const printGeo = new THREE.CircleGeometry(0.031, 10);
+      const printDefs = [[0.49, 0.76], [0.53, 0.83], [0.565, 0.91], [0.60, 1.0], [0.635, 1.09], [0.67, 1.18], [0.70, 1.26]];
+      const prints = new THREE.InstancedMesh(printGeo, printMat, 16);
+      const pd = new THREE.Object3D();
+      let pk = 0;
+      for (let i = 0; i < printDefs.length - 1; i++) {
+        const [x0, z0] = printDefs[i], [x1, z1] = printDefs[i + 1];
+        const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1;
+        const nx = -dz / l, nz = dx / l;
+        for (const s of [-1, 1]) {
+          const x = x0 + dx * 0.5 + nx * 0.032 * s, z = z0 + dz * 0.5 + nz * 0.032 * s;
+          pd.position.set(x, H(x, z) + 0.006, z);
+          pd.rotation.set(-Math.PI / 2, 0, Math.atan2(-dx, -dz));
+          pd.scale.set(0.62, 1, 1);
+          pd.updateMatrix();
+          prints.setMatrixAt(pk++, pd.matrix);
+        }
+      }
+      prints.count = pk;
+      prints.renderOrder = 1;
+      prints.frustumCulled = false;
+      dio.hill.add(prints);
+      [[-0.86, 0.80, 0.085], [-0.16, 0.62, 0.06]].forEach(([mx, mz, mr]) => {
+        const mound = new THREE.Mesh(new THREE.SphereGeometry(mr, 14, 10), M.snow);
+        mound.scale.set(1.4, 0.26, 0.85);
+        mound.position.set(mx, H(mx, mz) + 0.004, mz);
+        mound.receiveShadow = true;
+        dio.hill.add(mound);
+      });
+    }
 
     dio.pond = Props.makePond(M);
     dioRoot.add(dio.pond);
@@ -9388,6 +9589,19 @@ void main() {
     dioRoot.add(cabin.group);
     addPop(cabin.group, 1.02, 0.7);
     dio.cabin = cabin;
+    // 墙根雪堆按地形贴地：原先挂在木屋局部坐标上（屋基在雪丘峰顶、外侧更低），会悬空
+    [[-0.385, 0.265, 0.13], [0.36, 0.255, 0.145], [0.315, 0.3, 0.07]].forEach(([dx, dz, sc], i) => {
+      const cr = Math.cos(cabin.group.rotation.y), sr = Math.sin(cabin.group.rotation.y);
+      const wx = cabin.group.position.x + cr * dx + sr * dz;
+      const wz = cabin.group.position.z - sr * dx + cr * dz;
+      const drift = new THREE.Mesh(new THREE.SphereGeometry(sc, 16, 10), M.snow);
+      drift.scale.set(1.32, 0.34, 0.58);
+      drift.position.set(wx, H(wx, wz) + 0.006, wz);
+      drift.rotation.y = cabin.group.rotation.y;
+      drift.receiveShadow = true;
+      dioRoot.add(drift);
+      addPop(drift, 1.05 + i * 0.03, 0.5);
+    });
     const smoke = Props.makeSmoke(cabin.smokeOrigin, fx.smokeTex, shared);
     cabin.group.add(smoke);
     dio.smoke = smoke;
@@ -9422,7 +9636,7 @@ void main() {
     const giftDefs = [
       { x: 0.06, z: 0.86, w: 0.23, h: 0.185, d: 0.21, color: 0xa5121c, ribbon: M.ribbon, rot: 0.32, hero: true },
       { x: -0.26, z: 0.72, w: 0.15, h: 0.125, d: 0.15, color: 0x1d6a4c, ribbon: M.ribbonCream, rot: -0.42, delay: 1.24 },
-      { x: 0.34, z: 0.74, w: 0.13, h: 0.165, d: 0.13, color: 0xf0e5cf, wrap: fx.wrapDots, ribbon: M.ribbonRed, rot: 0.18, delay: 1.3 },
+      { x: 0.56, z: 0.88, w: 0.13, h: 0.165, d: 0.13, color: 0xf0e5cf, wrap: fx.wrapDots, ribbon: M.ribbonRed, rot: 0.18, delay: 1.3 },
       { x: -0.72, z: 0.62, w: 0.125, h: 0.10, d: 0.125, color: 0x264f94, ribbon: M.ribbon, rot: 0.6, delay: 1.34 },
       { x: 0.82, z: 0.66, w: 0.11, h: 0.095, d: 0.11, color: 0xc8933a, metal: 0.55, ribbon: M.ribbonRed, rot: -0.2, delay: 1.38 },
       { x: 0.82, z: 0.94, w: 0.145, h: 0.12, d: 0.14, color: 0x7c1630, ribbon: M.ribbonCream, rot: 0.52, delay: 1.42 }
@@ -9442,6 +9656,12 @@ void main() {
       dio.gifts.push(gift.group);
     });
     dio.giftHero = giftHero;
+    // 礼物盒里跳出的布偶兔：开盒后跳到盒子前面的雪地上
+    const bunny = Props.buildPlushBunny(M);
+    dioRoot.add(bunny.group);
+    dio.bunny = bunny;
+    const bunnyFrom = new THREE.Vector3(0.06, H(0.06, 0.86) - 0.006 + 0.10, 0.86);
+    const bunnyLand = new THREE.Vector3(0.142, H(0.142, 1.107) + 0.002, 1.107);
     // contents of the hero gift: a glowing star + light column + halo
     {
       const sg = new THREE.Shape();
@@ -9512,13 +9732,16 @@ void main() {
 
     // fences
     const fences = [
-      { x: -1.22, z: 0.98, len: 0.58, ry: 0.42, d: 1.32 },
+      { x: -1.00, z: 1.10, len: 0.36, ry: 0.15, d: 1.32 },
       { x: 1.36, z: 0.58, len: 0.5, ry: -1.2, d: 1.3 },
       { x: 1.46, z: 0.84, len: 0.4, ry: 0.95, d: 1.36 }
     ];
     dio.fences = fences.map((f) => {
-      const mesh = Props.buildFence(M, f.len, Math.round(f.len / 0.15) + 1);
-      mesh.position.set(f.x, H(f.x, f.z) - 0.012, f.z);
+      const cy = Math.cos(f.ry), sy = Math.sin(f.ry);
+      // 逐柱按雪面高度落地（原先前端出丘/坡面高处悬空）
+      const mesh = Props.buildFence(M, f.len, Math.round(f.len / 0.15) + 1,
+        (lx) => H(f.x + cy * lx, f.z - sy * lx));
+      mesh.position.set(f.x, 0, f.z);
       mesh.rotation.y = f.ry;
       dioRoot.add(mesh);
       addPop(mesh, f.d, 0.5);
@@ -9529,7 +9752,7 @@ void main() {
     const skyRig = new THREE.Group();
     card.rightPivot.add(skyRig);
     // 极光纱幕：两愿之后才点亮，在右页夜空前流动的光带
-    const auroraMat = new THREE.ShaderMaterial({
+    const makeAuroraMat = () => new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       uniforms: { uTime: shared.uTime, uStrength: { value: 0 } },
       vertexShader: `
@@ -9573,16 +9796,48 @@ void main() {
       `,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false
     });
+    const auroraMat = makeAuroraMat();
     const aurora = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 1.16), auroraMat);
     aurora.position.set(1.05, 2.22, 0.024);
     aurora.renderOrder = 4;
     skyRig.add(aurora);
+    // 场景极光天幕：二愿起从右页漫出，横跨立体场景上空
+    const auroraSkyMat = makeAuroraMat();
+    const auroraSky = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.32), auroraSkyMat);
+    auroraSky.position.set(0.0, 2.22, 1.15);
+    auroraSky.rotation.x = -0.08;
+    auroraSky.renderOrder = 4;
+    auroraSky.visible = false;
+    dioRoot.add(auroraSky);
     const sleighCut = Props.makeSleighCutout(fx, fx, shared);
     const sleighRest = new THREE.Vector3(1.10, 2.06, 0.18);
     sleighCut.group.position.copy(sleighRest);
     skyRig.add(sleighCut.group);
     addPop(sleighCut.group, 1.38, 0.7);
     sleighCut.plane.userData.interactive = 'sleigh';
+    // 悬线雪橇的吊线：上端金钉钉在右页顶部，下端每帧连到雪橇顶；起飞时被斜着拉起
+    const sleighWire = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 1, 5), new THREE.MeshBasicMaterial({ color: 0x9aa4b8 }));
+    sleighWire.renderOrder = 2;
+    skyRig.add(sleighWire);
+    const wireTop = new THREE.Vector3(1.10, 2.885, 0.048);
+    const wireTack = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), M.gold);
+    wireTack.position.copy(wireTop);
+    wireTack.scale.set(1, 1, 0.55);
+    skyRig.add(wireTack);
+    const _wA = new THREE.Vector3(), _wB = new THREE.Vector3(), _wD = new THREE.Vector3(), _wUp = new THREE.Vector3(0, 1, 0);
+    function updateSleighWire() {
+      const g = sleighCut.group;
+      sleighWire.visible = g.visible;
+      wireTack.visible = g.visible;
+      if (!g.visible) return;
+      _wA.copy(wireTop);
+      _wB.copy(sleighCut.anchor).applyQuaternion(g.quaternion).add(g.position);
+      _wD.subVectors(_wB, _wA);
+      const len = Math.max(0.001, _wD.length());
+      sleighWire.position.addVectors(_wA, _wB).multiplyScalar(0.5);
+      sleighWire.scale.set(1, len, 1);
+      sleighWire.quaternion.setFromUnitVectors(_wUp, _wD.normalize());
+    }
 
     // diorama snowfall
     const dioSnow = Stage.makeSnowfall(170, { min: [-1.55, 0.25, -0.3], max: [1.55, 2.8, 1.35] }, {
@@ -9732,7 +9987,7 @@ void main() {
     card.seal.traverse((o) => { if (o.isMesh) pickTargets.push(o); });
 
     // ── collect interactive refs by id for hover + updates
-    const HOVER_LABEL = { seal: '开启贺卡', open: '开启贺卡', tree: '点亮星愿', cabin: '敲敲门', gift: '拆开礼物', snowman: '打个招呼', postbox: '读一读祝福', sleigh: '让雪橇起飞' };
+    const HOVER_LABEL = { seal: '开启贺卡', open: '开启贺卡', tree: '点亮星愿', cabin: '敲敲门', gift: '拆开礼物', snowman: '打个招呼', postbox: '读一读祝福', sleigh: '让雪橇起飞', bunny: '和小兔子玩' };
 
     // ── state / FX
     const FX = {
@@ -9758,6 +10013,8 @@ void main() {
       kickT: -1,
       kickPower: 0,
       beamT: -1,
+      bunnyT: -1,
+      bunnyHop: -1,
       wishFinaleDone: false,
       lastWishAt: 0,
       meteorQueue: []
@@ -9830,8 +10087,8 @@ void main() {
       const t = S.time;
       // pointer / idle / user offsets only apply once open (mild in closed)
       const openK = S.phase === 'open' ? 1 : S.phase === 'closed' ? 0.55 : 0.0;
-      const idleYaw = Math.sin(t * 0.21) * 0.05 + Math.sin(t * 0.11 + 1.3) * 0.025;
-      const idlePitch = Math.sin(t * 0.16 + 0.5) * 0.012;
+      const idleYaw = Math.sin(t * 0.21) * 0.03 + Math.sin(t * 0.11 + 1.3) * 0.015;
+      const idlePitch = Math.sin(t * 0.16 + 0.5) * 0.007;
       const parYaw = pointer.seen ? -pointer.nx * 0.055 : 0;
       const parPitch = pointer.seen ? pointer.ny * 0.03 : 0;
 
@@ -10271,19 +10528,26 @@ void main() {
       showToast('🎄 圣诞快乐');
     }
     function triggerGift() {
-      if (FX.giftOpened) { audio.chime(); return; }
+      if (FX.giftOpened) { if (FX.bunnyT >= 0) triggerBunny(); else audio.chime(); return; }
       FX.giftOpened = true;
       FX.giftT = 0;
-      giftHero.star.visible = true;
-      giftHero.column.visible = true;
-      giftHero.glow.visible = true;
+      FX.bunnyT = 0;
+      FX.bunnyHop = -1;
       audio.thump();
       setTimeout(() => audio.sparkle(84, 7), 160);
+      setTimeout(() => audio.pop(1.25), 240);
       const v = new THREE.Vector3();
       giftHero.group.getWorldPosition(v);
       v.y += 0.28;
-      fireBurst(v, 0.52, 1.5);
-      showToast('✦ 礼物里藏着一颗小星星');
+      fireBurst(v, 0.5, 1.4);
+      showToast('🐰 礼物盒里跳出一只布偶兔');
+    }
+    function triggerBunny() {
+      if (FX.bunnyT < 0.9 || FX.bunnyHop >= 0) return;
+      FX.bunnyHop = 0;
+      audio.chime();
+      audio.pop(1.5);
+      showToast('🐰 小兔子蹦了一下');
     }
     function triggerSnowman() {
       FX.snowmanHop = 0;
@@ -10307,6 +10571,7 @@ void main() {
       if (id === 'tree') triggerWish(0.45);
       else if (id === 'cabin') triggerCabin();
       else if (id === 'gift') triggerGift();
+      else if (id === 'bunny') triggerBunny();
       else if (id === 'snowman') triggerSnowman();
       else if (id === 'postbox') openLetter();
       else if (id === 'sleigh') triggerSleigh();
@@ -10398,6 +10663,8 @@ void main() {
       if (FX.kickT >= 0) { FX.kickT += dt; if (FX.kickT > 1.9) FX.kickT = -1; }
       FX.wishAura = Kit.damp(FX.wishAura, FX.wishAuraTarget, 1.8, dt);
       auroraMat.uniforms.uStrength.value = FX.wishAura;
+      auroraSky.visible = FX.wishAura > 0.004;
+      auroraSkyMat.uniforms.uStrength.value = FX.wishAura * 0.95;
       FX.starRain = Math.max(0, FX.starRain - dt / 3.8);
       const rainTarget = clamp(FX.starRain * 1.15 + (FX.wishLevel >= 3 ? 0.26 : 0), 0, 1);
       FX.rainCur = Kit.damp(FX.rainCur, rainTarget, 2.6, dt);
@@ -10485,6 +10752,66 @@ void main() {
         giftHero.light.intensity = 0.55 * clamp(tt / 0.5, 0, 1) * (0.9 + 0.1 * Math.sin(t * 4.3));
       }
 
+      // 布偶兔：开盒后从盒口跳到盒前雪地，落地回弹站定，点击可再蹦一下
+      if (FX.bunnyT >= 0) {
+        FX.bunnyT += dt;
+        const bt = FX.bunnyT;
+        const b = bunny.group;
+        b.visible = true;
+        const t0 = 0.24, tAir = 0.46, tLand = t0 + tAir;
+        let sy = 1, sx = 1, lean = 0, earSwing = 0;
+        if (bt < t0) {
+          // 还在盒里：从盒口慢慢探出来
+          const k = ease.outCubic(clamp(bt / t0, 0, 1));
+          b.position.copy(bunnyFrom);
+          b.position.y = bunnyFrom.y - 0.09 + 0.09 * k * 0.4;
+          sy = 0.6 + 0.4 * k;
+          sx = 1 / Math.sqrt(sy);
+        } else if (bt < tLand) {
+          const k = (bt - t0) / tAir;
+          b.position.lerpVectors(bunnyFrom, bunnyLand, k);
+          b.position.y = lerp(bunnyFrom.y, bunnyLand.y, k) + Math.sin(Math.PI * k) * 0.2;
+          sy = 1 + 0.12 * Math.sin(Math.PI * Math.min(1, k * 1.4)) - 0.06 * k;
+          sx = 1 / Math.sqrt(sy);
+          lean = -0.26 * Math.sin(Math.PI * k);
+          earSwing = -0.38 * Math.sin(Math.PI * k);
+        } else {
+          const kt = bt - tLand;
+          b.position.copy(bunnyLand);
+          if (kt < 0.28) {
+            // 落地挤压回弹
+            const q = Math.sin(Math.PI * clamp(kt / 0.28, 0, 1));
+            sy = 1 - 0.22 * q * (1 - kt / 0.28 * 0.4);
+            sx = 1 / Math.sqrt(sy);
+            earSwing = 0.32 * q;
+          } else {
+            // 站定：轻轻呼吸，耳朵微微摆
+            sy = 1 + 0.012 * Math.sin(t * 2.2);
+            sx = 1 / Math.sqrt(sy);
+            earSwing = Math.sin(t * 1.4) * 0.04;
+            if (!b.userData.picked) {
+              b.userData.picked = true;
+              if (pickTargets.indexOf(bunny.hit) < 0) pickTargets.push(bunny.hit);
+            }
+          }
+          if (FX.bunnyHop >= 0) {
+            FX.bunnyHop += dt;
+            const hp = clamp(FX.bunnyHop / 0.55, 0, 1);
+            b.position.y = bunnyLand.y + Math.sin(Math.PI * hp) * 0.075;
+            sy = 1 + 0.1 * Math.sin(Math.PI * hp);
+            sx = 1 / Math.sqrt(sy);
+            earSwing = -0.42 * Math.sin(Math.PI * hp);
+            if (hp >= 1) FX.bunnyHop = -1;
+          }
+        }
+        b.scale.set(sx, sy, sx);
+        b.rotation.x = lean;
+        b.rotation.y = 0.08 + (bt > tLand ? Math.sin(t * 0.7) * 0.04 : 0);
+        bunny.earL.rotation.z = 0.22 + earSwing - Math.sin(t * 1.4) * 0.03;
+        bunny.earR.rotation.z = -0.22 - earSwing + Math.sin(t * 1.4 + 0.5) * 0.03;
+        if (bt > tLand + 0.3 && FX.bunnyHop < 0) bunny.head.rotation.y = Math.sin(t * 0.9) * 0.12;
+      }
+
       // sleigh cut-out: idle sway + fly loop
       if (open) {
         const g = sleighCut.group;
@@ -10495,9 +10822,10 @@ void main() {
           if (tt < 2.5) p = ease.inOutSine(clamp(tt / 2.5, 0, 1));
           else if (tt < 3.5) p = 1 - ease.inOutCubic(clamp((tt - 2.5) / 1.0, 0, 1));
           else { p = 0; FX.sleighT = -1; }
-          g.position.x = lerp(sleighRest.x, 0.02, p);
+          // 雪橇只在右页画幅内滑翔：越过书脊会被对面的左页纸面截断
+          g.position.x = lerp(sleighRest.x, 0.66, p);
           g.position.y = sleighRest.y + Math.sin(Math.PI * p) * 0.34 + Math.sin(t * 1.6) * 0.02 * (1 - p);
-          g.position.z = sleighRest.z + Math.sin(Math.PI * p) * 0.05;
+          g.position.z = sleighRest.z + Math.sin(Math.PI * p) * 0.13;
           g.rotation.z = -Math.sin(Math.PI * p) * 0.10;
           g.rotation.y = -Math.sin(Math.PI * p) * 0.35;
         } else {
@@ -10507,8 +10835,9 @@ void main() {
           g.rotation.z = Math.sin(t * 1.3 + 0.6) * 0.035;
           g.rotation.y = -0.16 + Math.sin(t * 0.7) * 0.05;
         }
-        // hanging wire stays vertical-ish: cancel group rotation on wire? simple: keep
       }
+      // 吊线末端每帧跟随雪橇（雪橇未弹出时隐藏）
+      updateSleighWire();
 
       // shooting stars
       for (const sh of shooters) {
@@ -10617,6 +10946,7 @@ void main() {
     };
 
     // ── input handling ──────────────────────────────────────────────────
+    let pendingTap = null;
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     function pick(clientX, clientY) {
@@ -10626,7 +10956,10 @@ void main() {
       raycaster.setFromCamera(ndc, camera);
       const hits = raycaster.intersectObjects(pickTargets, false);
       for (const h of hits) {
-        let o = h.object;
+        let o = h.object, vis = true;
+        while (o) { if (o.visible === false) { vis = false; break; } o = o.parent; }
+        if (!vis) continue;
+        o = h.object;
         while (o) {
           if (o.userData && o.userData.interactive) return o.userData.interactive;
           o = o.parent;
@@ -10710,7 +11043,17 @@ void main() {
         if (S.phase === 'opening') { skipOpening(); return; }
         if (S.phase === 'open') {
           const id = pick(e.clientX, e.clientY);
-          if (id) trigger(id);
+          if (id) {
+            // 单击延迟 260ms 再触发：紧跟的第二击会被双击复位取消，避免复位视角时误触场景物件
+            const now = performance.now();
+            const isSecond = pendingTap && (now - pendingTap.t) < 300 && Math.hypot(e.clientX - pendingTap.x, e.clientY - pendingTap.y) < 26;
+            if (pendingTap) { clearTimeout(pendingTap.timer); pendingTap = null; }
+            if (!isSecond) {
+              const rec = { t: now, x: e.clientX, y: e.clientY, timer: 0, id };
+              rec.timer = setTimeout(() => { if (pendingTap === rec) { pendingTap = null; trigger(rec.id); } }, 260);
+              pendingTap = rec;
+            }
+          }
         }
       }
     };
@@ -10723,6 +11066,7 @@ void main() {
       user.tZoom = clamp(user.tZoom * (1 + e.deltaY * 0.0009), 0.8, 1.3);
     }, { passive: false });
     canvas.addEventListener('dblclick', () => {
+      if (pendingTap) { clearTimeout(pendingTap.timer); pendingTap = null; }
       user.tYaw = 0; user.tPitch = 0; user.tZoom = 1; user.vYaw = 0; user.vPitch = 0;
     });
 
@@ -10807,6 +11151,10 @@ void main() {
       shooters.forEach((sh) => { sh.t = -1; sh.sp.visible = false; });
       updateWishUI();
       for (const b of bursts) { b.pts.visible = false; b.age = 99; }
+      FX.bunnyT = -1; FX.bunnyHop = -1;
+      bunny.group.visible = false; bunny.group.userData.picked = false;
+      { const bi = pickTargets.indexOf(bunny.hit); if (bi >= 0) pickTargets.splice(bi, 1); }
+      auroraSky.visible = false; auroraSkyMat.uniforms.uStrength.value = 0;
       if (S.letterOpen) closeLetter();
       if (giftHero) {
         giftHero.lid.position.set(0, giftHero.bodyH, 0);
@@ -10889,7 +11237,7 @@ void main() {
     app.toggleDof = () => { if (post) post.params.dofEnabled = !post.params.dofEnabled; };
     app.params = () => (post ? post.params : null);
     app.audio = audio;
-    app._three = { renderer, scene, camera, card, cardRoot, tree, cabin, snowman, giftHero, post, stage, cam, shared, FX, S, aurora, starRain, riseDust, starBeam, shooters };
+    app._three = { renderer, scene, camera, card, cardRoot, tree, cabin, snowman, giftHero, post, stage, cam, shared, FX, S, aurora, auroraSky, bunny, starRain, riseDust, starBeam, shooters };
     for (const b of bursts) app._three['burst' + bursts.indexOf(b)] = b;
 
     // ── main loop ───────────────────────────────────────────────────────
