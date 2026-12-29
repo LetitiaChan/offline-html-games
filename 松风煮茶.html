@@ -5662,6 +5662,23 @@ void main() {
     caddy.position.set(0.315, GROUND, -0.115);
     group.add(caddy);
     const caddyRest = { x: 0.315, z: -0.115 };
+    // 收束后罩在茶叶罐脚边的一圈暖光：提示「点这里换新茶」，不靠冒烟
+    const halo = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.26, 0.26),
+      new THREE.MeshBasicMaterial({
+        map: T.softSprite(1.8),
+        color: new THREE.Color(1.0, 0.62, 0.30),
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false
+      })
+    );
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.set(0.315, GROUND + 0.0012, -0.115);
+    halo.renderOrder = 2;
+    group.add(halo);
     const caddyShadow = addShadow(0.315, -0.115, 0.11, 0.11, 0.5);
 
     // ── 窗：窗纸 + 细窗棂 + 窗套 + 窗台 ─────────────────────────────
@@ -5776,6 +5793,7 @@ void main() {
       caddy,
       caddyLid,
       caddyMat,
+      halo,
       paper,
       windowUniforms: paper.material.uniforms,
       /** t=1 横屏摆位，t=0 竖屏摆位：竖屏把茶叶罐收进画面、松枝挪进可见窗格 */
@@ -5784,6 +5802,7 @@ void main() {
         const z = -0.20 + (-0.115 + 0.20) * t;
         caddyRest.x = x;
         caddyRest.z = z;
+        halo.position.set(x, GROUND + 0.0012, z);
         caddy.position.set(x, GROUND, z);
         caddyShadow.position.set(x, GROUND + 0.0006, z);
         paper.material.uniforms.uPineX.value = 0.17 * (1 - t);
@@ -6209,7 +6228,20 @@ void main() {
     // ── 炭块 ────────────────────────────────────────────────────────
     const coals = [];
     const coalTex = T.coal();
-    const coalGeo = new THREE.DodecahedronGeometry(0.014, 0);
+    const coalGeo = new THREE.IcosahedronGeometry(0.014, 1);
+    {
+      const p = coalGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i);
+        const y = p.getY(i);
+        const z = p.getZ(i);
+        // 位移只由顶点位置决定：同一位置的顶点得到同样的位移，面片之间不会裂开
+        const h = Math.sin(x * 9173.1 + y * 6311.7 + z * 4477.3) * 43758.5453;
+        const k = 0.78 + (h - Math.floor(h)) * 0.5;
+        p.setXYZ(i, x * k, y * k, z * k);
+      }
+      coalGeo.computeVertexNormals();
+    }
     for (let i = 0; i < 8; i++) {
       const a = rand() * Math.PI * 2;
       const r = 0.006 + rand() * 0.024;
@@ -6556,6 +6588,17 @@ void main() {
     fanRim.castShadow = true;
     fan.add(fanRim);
     for (const o of [fanLeaf, fanHandle]) o.userData.act = 'fan';
+    // 拾取用的隐形面：把扇面、包边和柄都罩住，点到边角也算扇火；随扇子一起动
+    const pickMat = new THREE.MeshBasicMaterial({ visible: false });
+    const fanPick = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.014, 24), pickMat);
+    fanPick.rotation.x = Math.PI / 2;
+    fanPick.position.set(0, 0.036, 0.001);
+    const handlePick = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.078, 0.018), pickMat);
+    handlePick.position.set(0, -0.03, 0.001);
+    for (const o of [fanPick, handlePick]) {
+      o.userData.act = 'fan';
+      fan.add(o);
+    }
 
     const fanRest = { pos: new THREE.Vector3(-0.235, ground + 0.004, 0.185), quat: new THREE.Quaternion() };
     fanRest.quat.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0.9, 'YXZ'));
@@ -6678,7 +6721,7 @@ void main() {
       stream,
       tipWorld,
       restPos,
-      pickables: [stovePick, body, lid, spoutMesh, handle, fanLeaf, fanHandle],
+      pickables: [stovePick, body, lid, spoutMesh, handle, fanLeaf, fanHandle, fanPick, handlePick],
       /** t=1 横屏摆位，t=0 竖屏摆位：竖屏把炭炉与蒲扇收进画面，返回新的炉位 x */
       setLayout(t) {
         stoveX = STOVE_X_PORT + (STOVE_X_LAND - STOVE_X_PORT) * t;
@@ -7834,7 +7877,7 @@ void main() {
           S.sips = 0;
           S.poured = false;
           S.sipTarget = -1;
-          note(INFUSION[S.infusion - 1] + (S.heat >= 0.78 ? ' · 再注水' : ' · 先把水扇沸'), 2.6);
+          note(INFUSION[S.infusion - 1] + (S.heat >= 0.78 ? ' · 再注水' : ' · 先把水扇沸'), 3.6);
         } else {
           S.done = true;
           S.fireFloor = 0.45;
@@ -8032,7 +8075,8 @@ void main() {
       // 收束后茶叶罐朝炉一侧的暖光轻轻呼吸，指给玩家「点这里换新茶」
       const cue = S.done ? 0.6 + 0.4 * Math.sin(time * 2.2) : 0;
       room.caddyMat.emissive.setRGB(0.02 * cue, 0.011 * cue, 0.004 * cue);
-      caddyGlow.intensity = 0.02 * cue;
+      caddyGlow.intensity = 0.035 * cue;
+      room.halo.material.opacity = 0.5 * cue;
 
       // 换新茶：茶叶罐离席移到茶盏上方，掀盖倾身倒出新茶，再合盖归位
       const rt = S.resetT;
