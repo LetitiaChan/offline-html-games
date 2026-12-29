@@ -3,154 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07191f">
-<meta name="description" content="一针一线，把新年绣亮。可离线把玩的 2027 星光刺绣贺卡。">
+<meta name="theme-color" content="#f4e3cf">
+<meta name="description" content="一针一线，把新年织成暖暖的礼物。可离线把玩的 2027 布艺刺绣贺卡。">
 <title>织光 · 2027</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23081920'/%3E%3Cpath d='M12 40L48 16M18 50L52 26' stroke='%23e9c983' stroke-width='3'/%3E%3Ccircle cx='17' cy='42' r='6' fill='%23f6e8bd'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23fff4df'/%3E%3Ccircle cx='30' cy='32' r='18' fill='%23e99b8c' stroke='%23a85f5b' stroke-width='2'/%3E%3Cpath d='M17 29c8-9 20-8 27 0M16 36c10-8 21-7 29 1M23 18c-3 10-2 21 4 29M49 43l10 8' fill='none' stroke='%23fff4df' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
-  color-scheme: dark;
-  --ink: #07181e;
-  --cream: #f4eddc;
-  --muted: #a6b6b4;
-  --gold: #e6c27e;
-  --gold-bright: #ffe4a6;
-  --line: rgba(224, 205, 158, .22);
-  --glass: rgba(9, 28, 34, .66);
+  color-scheme: light;
+  --ink: #634843;
+  --cream: #fffaf0;
+  --muted: #9b7870;
+  --rose: #df887d;
+  --rose-dark: #aa5c5b;
+  --gold: #d5a35e;
+  --sage: #8da783;
+  --line: rgba(137, 92, 77, .28);
+  --glass: rgba(255, 250, 240, .88);
 }
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 body {
-  background: var(--ink);
-  color: var(--cream);
+  background: #f4e3cf;
+  color: var(--ink);
   font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
 button, input, textarea { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(197, 111, 102, .34); outline-offset: 3px; }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: crosshair; }
-#scene:focus-visible { box-shadow: inset 0 0 0 2px rgba(255, 226, 164, .48); }
-.topbar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; padding: 26px 34px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.brand { display: flex; gap: 12px; align-items: center; }
-.brand-mark { width: 36px; height: 36px; fill: none; stroke: var(--gold); stroke-width: 1.2; }
-.brand-mark .brand-knot { fill: var(--gold-bright); stroke: none; }
+#scene:focus-visible { box-shadow: inset 0 0 0 3px rgba(187, 112, 94, .35); }
+.topbar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 8px 15px 8px 10px; border: 1px solid rgba(153, 105, 84, .2); border-radius: 15px 18px 14px 17px; background: rgba(255, 250, 239, .82); box-shadow: 0 4px 0 rgba(164, 115, 86, .1); transform: rotate(-1deg); }
+.brand-mark { width: 34px; height: 34px; fill: #f7cfbd; stroke: #a96462; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.brand-mark .brand-knot { fill: #fff8e9; stroke: #a96462; }
 .brand-en, .brand-cn { display: block; }
-.brand-en { font: 600 10px/1.4 Georgia, serif; letter-spacing: .24em; color: #eed7a8; }
-.brand-cn { margin-top: 4px; font-size: 10px; letter-spacing: .18em; color: #8ca29f; }
+.brand-en { font: 700 9px/1.4 "Arial Rounded MT Bold", "Comic Sans MS", sans-serif; letter-spacing: .16em; color: #875952; }
+.brand-cn { margin-top: 3px; font-size: 9px; letter-spacing: .12em; color: #ae8274; }
 .tools { display: flex; gap: 8px; pointer-events: auto; }
-.icon-button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #d6d9ca; background: rgba(6, 24, 30, .4); backdrop-filter: blur(10px); cursor: pointer; transition: color .2s, border-color .2s, background .2s, transform .2s; }
-.icon-button:hover { color: var(--gold-bright); border-color: rgba(236, 204, 139, .6); background: rgba(30, 48, 48, .7); transform: translateY(-1px); }
-.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 1.5px solid rgba(137, 92, 77, .28); border-radius: 14px 16px 13px 15px; color: #815c55; background: #fff8eb; box-shadow: 0 3px 0 rgba(157, 108, 82, .18); cursor: pointer; transition: color .2s, border-color .2s, background .2s, transform .2s, box-shadow .2s; }
+.icon-button::after { content: ""; position: absolute; inset: 4px; border: 1px dashed rgba(139, 93, 78, .22); border-radius: 9px 11px 9px 10px; pointer-events: none; }
+.icon-button:nth-child(2) { background: #f6e5cf; transform: rotate(2deg); }
+.icon-button:nth-child(3) { background: #eaf0dd; transform: rotate(-2deg); }
+.icon-button:hover { color: #a85252; border-color: rgba(177, 91, 81, .5); background: #fffdf6; transform: translateY(-2px) rotate(1deg); box-shadow: 0 5px 0 rgba(157, 108, 82, .15); }
+.icon-button:active { transform: translateY(2px); box-shadow: none; }
+.icon-button svg { position: relative; z-index: 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #sound-btn .sound-on { display: none; }
 #sound-btn[aria-pressed="true"] .sound-on { display: block; }
 #sound-btn[aria-pressed="true"] .sound-off { display: none; }
-.editorial { position: fixed; z-index: 3; left: clamp(34px, 5.2vw, 100px); top: 50%; width: min(330px, 28vw); transform: translateY(-48%); pointer-events: none; }
-.eyebrow { display: flex; align-items: center; gap: 10px; color: #c5ab76; font: 500 9px/1.4 Georgia, serif; letter-spacing: .18em; white-space: nowrap; }
-.eyebrow > span { display: block; width: 26px; height: 1px; background: #aa8d57; }
-h1 { margin: 24px 0 20px; color: #f1eee2; font: 400 clamp(30px, 3.2vw, 52px)/1.38 "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif; letter-spacing: .04em; }
-h1 em { color: #eacb8e; font-style: normal; }
-.intro-copy { color: #a6b7b2; font-size: 12px; line-height: 2.1; letter-spacing: .1em; }
-.progress-wrap { margin-top: 42px; width: 236px; }
-.progress-meta { display: flex; align-items: baseline; justify-content: space-between; color: #a9b6af; font-size: 10px; letter-spacing: .16em; }
-.progress-meta strong { color: #efdbb0; font: 400 20px/1 Georgia, serif; letter-spacing: .06em; }
-.progress-meta small { color: #748d89; font-size: 11px; }
-.progress-track { position: relative; height: 1px; margin-top: 13px; background: rgba(193, 209, 195, .16); }
-.progress-track i { position: absolute; left: 0; top: -1px; width: 0; height: 3px; background: linear-gradient(90deg, #a6814b, #f5dca0); box-shadow: 0 0 12px rgba(243, 208, 137, .35); transition: width .35s ease; }
-.digit-marks { display: flex; justify-content: space-between; margin-top: 12px; padding: 0 2px; }
-.digit-marks span { color: #657c78; font: 12px/1 Georgia, serif; transition: color .4s, text-shadow .4s; }
-.digit-marks span.done { color: #f1d18d; text-shadow: 0 0 10px rgba(242, 205, 127, .55); }
-.bottom-bar { position: fixed; z-index: 4; left: 34px; right: 34px; bottom: 24px; display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none; }
-.hint { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 10px 16px; border: 1px solid rgba(220, 203, 160, .16); border-radius: 24px; background: rgba(6, 24, 30, .48); backdrop-filter: blur(12px); color: #d8dace; font-size: 11px; letter-spacing: .05em; }
-.hint small { padding-left: 10px; border-left: 1px solid rgba(216, 211, 183, .16); color: #849a94; font-size: 9px; }
-.hint-spark { color: #f0cc82; font-size: 15px; animation: breathe 2.2s ease-in-out infinite; }
-.edition { color: #607b77; font: 8px/1.7 Georgia, serif; letter-spacing: .18em; text-align: right; }
-.edition span { display: block; color: #9caa99; font-size: 10px; }
+.editorial { position: fixed; z-index: 3; left: clamp(32px, 5vw, 88px); top: 50%; width: min(334px, 28vw); padding: 31px 29px 28px; transform: translateY(-47%) rotate(-.4deg); border: 2px solid rgba(157, 111, 87, .22); border-radius: 27px 31px 25px 29px; background: linear-gradient(145deg, rgba(255, 252, 243, .96), rgba(250, 235, 215, .94)); box-shadow: 0 18px 40px rgba(122, 78, 55, .12), 0 5px 0 rgba(165, 115, 85, .1); pointer-events: none; }
+.editorial::before { content: ""; position: absolute; inset: 9px; border: 1.5px dashed rgba(161, 108, 88, .22); border-radius: 20px 23px 19px 22px; pointer-events: none; }
+.editorial::after { content: ""; position: absolute; top: -13px; left: 50%; width: 84px; height: 25px; transform: translateX(-50%) rotate(-2deg); background: repeating-linear-gradient(90deg, rgba(218, 139, 126, .32) 0 9px, rgba(241, 183, 160, .32) 9px 18px); box-shadow: 0 1px 2px rgba(105, 66, 47, .06); pointer-events: none; }
+.eyebrow { position: relative; display: flex; align-items: center; gap: 9px; color: #b66f66; font: 700 9px/1.4 "Comic Sans MS", "Arial Rounded MT Bold", sans-serif; letter-spacing: .14em; white-space: nowrap; }
+.eyebrow > span { display: block; width: 25px; height: 5px; border-top: 2px dashed #d79a83; }
+h1 { position: relative; margin: 23px 0 17px; color: #684943; font: 700 clamp(30px, 3.05vw, 47px)/1.4 "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: .015em; }
+h1 em { color: #c66f67; font-style: normal; }
+.intro-copy { position: relative; margin: 0; color: #98736a; font-size: 12px; line-height: 2; letter-spacing: .055em; }
+.progress-wrap { position: relative; margin-top: 27px; width: 100%; padding: 13px 14px 11px; border: 1px dashed rgba(150, 103, 81, .3); border-radius: 15px 17px 14px 16px; background: rgba(244, 222, 196, .52); }
+.progress-meta { display: flex; align-items: baseline; justify-content: space-between; color: #947066; font-size: 10px; letter-spacing: .1em; }
+.progress-meta strong { color: #a55f58; font: 700 20px/1 "Arial Rounded MT Bold", "Comic Sans MS", sans-serif; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.progress-meta small { color: #b29282; font-size: 11px; }
+.progress-track { position: relative; height: 10px; margin-top: 11px; overflow: hidden; border: 1px solid rgba(153, 105, 80, .2); border-radius: 8px; background: #fffaf0; }
+.progress-track i { position: absolute; left: 0; top: 0; width: 0; height: 100%; border-radius: 7px; background: repeating-linear-gradient(135deg, #d77d74 0 6px, #edaa91 6px 12px); transition: width .35s ease; }
+.digit-marks { display: flex; justify-content: space-between; margin-top: 11px; padding: 0 2px; }
+.digit-marks span { width: 23px; height: 23px; display: grid; place-items: center; border: 1px dashed rgba(142, 96, 78, .3); border-radius: 50%; background: rgba(255, 250, 239, .8); color: #b39786; font: 700 11px/1 "Arial Rounded MT Bold", sans-serif; transition: color .3s, background .3s, transform .3s; }
+.digit-marks span.done { color: #fffaf0; border-style: solid; border-color: #b96862; background: #d9897c; transform: rotate(-7deg) scale(1.06); }
+.digit-marks span:nth-child(2).done { background: #d5a45e; border-color: #a8773f; transform: rotate(5deg) scale(1.06); }
+.digit-marks span:nth-child(3).done { background: #a48cb6; border-color: #756482; transform: rotate(-4deg) scale(1.06); }
+.digit-marks span:nth-child(4).done { background: #8fa982; border-color: #5f7b57; transform: rotate(7deg) scale(1.06); }
+.bottom-bar { position: fixed; z-index: 4; left: 32px; right: 32px; bottom: 23px; display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+.hint { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 16px; border: 1.5px solid rgba(140, 94, 77, .26); border-radius: 14px 17px 13px 16px; background: rgba(255, 250, 239, .91); box-shadow: 0 4px 0 rgba(155, 105, 80, .13); color: #76554d; font-size: 11px; letter-spacing: .035em; }
+.hint small { padding-left: 10px; border-left: 1px dashed rgba(137, 93, 76, .3); color: #ab8878; font-size: 9px; }
+.hint-spark { color: #d47871; font-size: 17px; animation: breathe 2.4s ease-in-out infinite; }
+.edition { color: #a17f70; font: 700 8px/1.7 "Comic Sans MS", sans-serif; letter-spacing: .15em; text-align: right; }
+.edition span { display: block; color: #b86f65; font-size: 10px; }
 .finish-only { display: none; }
-.finish-actions { margin-top: 26px; align-items: center; flex-wrap: wrap; gap: 9px; pointer-events: auto; }
-body.is-finished .finish-actions { display: flex; animation: rise .7s both; }
-body.is-finished .progress-wrap { margin-top: 24px; }
-.button { min-height: 40px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid rgba(225, 204, 155, .32); border-radius: 24px; background: rgba(15, 39, 42, .75); color: #e8e6d8; cursor: pointer; font-size: 11px; letter-spacing: .06em; transition: transform .2s, background .2s, border-color .2s; }
-.button:hover { transform: translateY(-2px); border-color: #d8b875; background: rgba(33, 55, 51, .9); }
-.button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.button-primary { color: #1b2b28; border-color: #e2c07d; background: linear-gradient(135deg, #f0d79d, #c8a260); font-weight: 600; }
-.button-primary:hover { background: linear-gradient(135deg, #ffe6ae, #d5b16e); }
-.text-button { padding: 8px 5px; border: 0; background: transparent; color: #9bada5; cursor: pointer; font-size: 10px; text-decoration: underline; text-underline-offset: 4px; }
-.text-button:hover { color: #f0d59d; }
-.wish-preview { margin-top: 18px; max-width: 280px; padding-left: 12px; border-left: 1px solid #ad905d; color: #d6cba9; font: 12px/1.8 "Songti SC", "STSong", serif; }
+.finish-actions { position: relative; margin-top: 21px; align-items: center; flex-wrap: wrap; gap: 9px; pointer-events: auto; }
+body.is-finished .finish-actions { display: flex; animation: rise .55s both; }
+body.is-finished .progress-wrap { margin-top: 20px; }
+.button { position: relative; min-height: 42px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #c9a78c; border-radius: 14px 16px 13px 15px; outline: 1px dashed rgba(131, 85, 70, .22); outline-offset: -5px; background: #fff9ed; color: #7b5850; box-shadow: 0 3px 0 #d7b79d; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: .04em; transition: transform .18s, background .18s, box-shadow .18s; }
+.button:hover { transform: translateY(-2px) rotate(-1deg); background: #fffdf7; box-shadow: 0 5px 0 #d7b79d; }
+.button:active { transform: translateY(2px); box-shadow: none; }
+.button:disabled { opacity: .65; cursor: wait; }
+.button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.button-primary { color: #fffaf1; border-color: #ad625d; background: #df8b7d; box-shadow: 0 3px 0 #ac625b; outline-color: rgba(255, 250, 236, .48); }
+.button-primary:hover { background: #e99a88; box-shadow: 0 5px 0 #ac625b; }
+.text-button { padding: 8px 5px; border: 0; background: transparent; color: #a07768; cursor: pointer; font-size: 10px; text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 4px; }
+.text-button:hover { color: #b45f5c; }
+.wish-preview { position: relative; margin-top: 17px; max-width: 100%; padding: 10px 12px; border: 1px dashed rgba(163, 106, 82, .32); border-radius: 11px; background: rgba(255, 244, 214, .72); color: #8b6356; font: 12px/1.75 "PingFang SC", "Microsoft YaHei", sans-serif; }
 .wish-preview p { margin: 0; white-space: pre-wrap; }
-.wish-preview span { display: block; margin-top: 3px; color: #869b92; font-size: 10px; }
-.digit-toast { position: fixed; z-index: 6; top: 96px; left: clamp(34px, 5.2vw, 100px); min-width: 220px; padding: 12px 22px; transform: translateY(-14px); border: 1px solid rgba(226, 195, 132, .24); border-radius: 4px; background: rgba(6, 24, 29, .82); backdrop-filter: blur(14px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
-.digit-toast.show { opacity: 1; transform: translateY(0); }
+.wish-preview span { display: block; margin-top: 3px; color: #ad8977; font-size: 10px; }
+.digit-toast { position: fixed; z-index: 6; top: 100px; left: clamp(32px, 5vw, 88px); min-width: 232px; padding: 12px 21px; transform: translateY(-12px) rotate(-1deg); border: 2px solid rgba(163, 108, 84, .25); border-radius: 16px 18px 15px 17px; background: rgba(255, 249, 232, .96); box-shadow: 0 5px 0 rgba(157, 107, 79, .12); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+.digit-toast.show { opacity: 1; transform: translateY(0) rotate(-1deg); }
 .digit-toast span, .digit-toast strong { display: block; }
-.digit-toast span { color: #8ba09a; font-size: 9px; letter-spacing: .16em; }
-.digit-toast strong { margin-top: 5px; color: #e9d4a4; font: 400 13px/1.5 "Songti SC", serif; letter-spacing: .06em; }
-.modal { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid rgba(220, 192, 132, .3); border-radius: 12px; background: linear-gradient(145deg, rgba(15, 40, 43, .98), rgba(6, 23, 30, .98)); color: var(--cream); box-shadow: 0 30px 100px rgba(0, 0, 0, .5); }
-.modal::backdrop { background: rgba(1, 10, 14, .68); backdrop-filter: blur(8px); }
+.digit-toast span { color: #b08371; font-size: 9px; letter-spacing: .12em; }
+.digit-toast strong { margin-top: 5px; color: #a65f59; font: 700 13px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: .04em; }
+.modal { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 2px solid rgba(156, 105, 82, .32); border-radius: 25px 28px 24px 27px; outline: 1px dashed rgba(153, 101, 78, .25); outline-offset: -9px; background: linear-gradient(145deg, #fffdf5, #f8e8d3); color: var(--ink); box-shadow: 0 26px 80px rgba(97, 59, 45, .25); }
+.modal::backdrop { background: rgba(94, 66, 53, .34); backdrop-filter: blur(7px); }
 .modal > form, .modal > div { position: relative; padding: 34px; }
-.modal-close { position: absolute; right: 16px; top: 12px; width: 32px; height: 32px; border: 0; background: transparent; color: #92a69f; cursor: pointer; font-size: 25px; font-weight: 200; }
-.modal h2 { margin: 20px 0 10px; color: #f0dfb8; font: 400 25px/1.4 "Songti SC", "STSong", serif; }
-.modal p { color: #8fa49e; font-size: 11px; line-height: 1.8; }
-.modal label { position: relative; display: block; margin-top: 20px; color: #c9d0c4; font-size: 11px; letter-spacing: .08em; }
-.modal label small { position: absolute; right: 0; color: #6e8881; }
-.modal textarea, .modal input { width: 100%; margin-top: 9px; padding: 12px 14px; border: 1px solid rgba(200, 207, 179, .18); border-radius: 5px; outline: none; background: rgba(3, 18, 23, .55); color: #f0e6cd; resize: none; user-select: text; font-size: 13px; line-height: 1.7; transition: border-color .2s; }
-.modal textarea:focus, .modal input:focus { border-color: #c3a466; }
+.modal-close { position: absolute; right: 17px; top: 13px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f3ddc6; color: #a36f63; cursor: pointer; font-size: 23px; }
+.modal h2 { margin: 20px 0 10px; color: #85564f; font: 700 25px/1.4 "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif; }
+.modal p { color: #9b776b; font-size: 11px; line-height: 1.8; }
+.modal label { position: relative; display: block; margin-top: 20px; color: #835f55; font-size: 11px; letter-spacing: .06em; }
+.modal label small { position: absolute; right: 0; color: #b08b79; font-variant-numeric: tabular-nums; }
+.modal textarea, .modal input { width: 100%; margin-top: 9px; padding: 12px 14px; border: 1.5px dashed rgba(153, 102, 79, .3); border-radius: 12px; outline: none; background: rgba(255, 252, 243, .9); color: #76534b; resize: none; user-select: text; font-size: 13px; line-height: 1.7; transition: border-color .2s, background .2s; }
+.modal textarea:focus, .modal input:focus { border-style: solid; border-color: #cf8377; background: #fffdf8; }
 .modal-submit { width: 100%; margin-top: 24px; }
 .help-modal ol { list-style: none; margin: 24px 0; padding: 0; }
-.help-modal li { display: grid; grid-template-columns: 72px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(214, 205, 172, .1); font-size: 11px; line-height: 1.7; }
-.help-modal li strong { color: #dbc18a; font-weight: 500; }
-.help-modal li span { color: #a5b5ac; }
+.help-modal li { display: grid; grid-template-columns: 72px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px dashed rgba(148, 100, 78, .2); font-size: 11px; line-height: 1.7; }
+.help-modal li strong { color: #b36c62; font-weight: 700; }
+.help-modal li span { color: #947369; }
 .modal .key-help { font-size: 10px; }
-kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radius: 3px; color: #cbd0bd; font: 9px/1.5 system-ui; }
-.download-note { position: fixed; z-index: 12; left: 50%; bottom: 80px; padding: 12px 20px; transform: translate(-50%, 12px); border: 1px solid rgba(229, 202, 143, .3); border-radius: 24px; background: rgba(8, 29, 34, .9); color: #ecd6a7; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+kbd { padding: 2px 5px; border: 1px solid rgba(148, 101, 79, .28); border-radius: 5px; background: #fff9ec; color: #8c685b; font: 9px/1.5 system-ui; }
+.download-note { position: fixed; z-index: 12; left: 50%; bottom: 80px; padding: 12px 20px; transform: translate(-50%, 12px); border: 1.5px solid rgba(151, 99, 78, .28); border-radius: 15px 18px 14px 17px; background: rgba(255, 249, 232, .96); box-shadow: 0 4px 0 rgba(148, 99, 74, .12); color: #a46059; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
 .download-note.show { opacity: 1; transform: translate(-50%, 0); }
-@keyframes breathe { 50% { opacity: .45; transform: scale(.82) rotate(25deg); } }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes breathe { 50% { opacity: .58; transform: scale(.86) rotate(18deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1100px) and (min-width: 761px) {
-  .editorial { left: 34px; width: 260px; }
-  h1 { font-size: 34px; }
+  .editorial { left: 28px; width: 275px; padding: 28px 24px 24px; }
+  h1 { font-size: 32px; }
   .intro-copy { font-size: 11px; }
-  .progress-wrap { width: 210px; }
   .edition { display: none; }
 }
 @media (max-width: 760px), (max-height: 560px) and (max-width: 950px) {
-  .topbar { padding: 18px 18px; }
-  .brand-mark { width: 30px; height: 30px; }
-  .brand-en { font-size: 8px; }
-  .brand-cn { font-size: 8px; }
+  .topbar { padding: 12px 12px; }
+  .brand { gap: 7px; padding: 6px 9px 6px 7px; border-radius: 12px; }
+  .brand-mark { width: 28px; height: 28px; }
+  .brand-en { font-size: 7.5px; }
+  .brand-cn { font-size: 7.5px; }
   .tools { gap: 5px; }
-  .icon-button { width: 36px; height: 36px; }
-  .editorial { top: 78px; left: 16px; right: 16px; width: auto; transform: none; text-align: center; }
+  .icon-button { width: 36px; height: 36px; border-radius: 11px 13px 11px 12px; }
+  .icon-button svg { width: 16px; height: 16px; }
+  .editorial { top: 76px; left: 18px; right: 18px; width: auto; padding: 10px 16px 11px; transform: none; border-radius: 16px 19px 15px 18px; text-align: center; background: rgba(255, 250, 239, .88); box-shadow: 0 4px 0 rgba(155, 105, 80, .1); }
+  .editorial::before { inset: 5px; border-radius: 11px 14px 10px 13px; }
+  .editorial::after { top: -7px; width: 58px; height: 14px; }
   .editorial .eyebrow { display: none; }
-  h1 { margin: 0; font-size: 21px; line-height: 1.5; letter-spacing: .05em; }
+  h1 { margin: 0; font-size: 20px; line-height: 1.5; letter-spacing: .02em; }
   h1 br { display: none; }
   .intro-copy { display: none; }
-  .progress-wrap { position: fixed; left: 50%; bottom: 102px; width: 178px; margin: 0; transform: translateX(-50%); }
+  .progress-wrap { position: fixed; left: 50%; bottom: 101px; width: 184px; margin: 0; padding: 9px 12px 10px; transform: translateX(-50%); background: rgba(255, 248, 232, .92); }
   .progress-meta { font-size: 8px; }
   .progress-meta strong { font-size: 15px; }
-  .progress-track { margin-top: 8px; }
+  .progress-track { height: 8px; margin-top: 7px; }
   .digit-marks { display: none; }
   .bottom-bar { left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); justify-content: center; }
-  .hint { min-height: 38px; padding: 8px 13px; gap: 7px; font-size: 10px; }
+  .hint { min-height: 39px; max-width: 100%; padding: 8px 12px; gap: 7px; font-size: 9.5px; }
   .hint small { font-size: 8px; padding-left: 7px; }
   .edition { display: none; }
-  .finish-actions { position: fixed; left: 50%; bottom: 102px; width: calc(100% - 36px); margin: 0; transform: translateX(-50%); justify-content: center; gap: 7px; }
+  .finish-actions { position: fixed; left: 50%; bottom: 102px; width: calc(100% - 32px); margin: 0; transform: translateX(-50%); justify-content: center; gap: 7px; }
   body.is-finished .finish-actions { animation: none; }
   body.is-finished .progress-wrap { display: none; }
-  .button { min-height: 37px; padding: 0 13px; font-size: 10px; }
+  .button { min-height: 39px; padding: 0 13px; font-size: 10px; }
+  .finish-actions .text-button { min-height: 39px; padding: 8px 10px; border: 1px dashed rgba(137, 91, 73, .3); border-radius: 11px; background: rgba(255, 249, 235, .9); color: #8f6155; text-decoration: none; }
   .wish-preview { display: none; }
-  .digit-toast { top: 122px; left: 50%; min-width: 200px; padding: 9px 16px; transform: translate(-50%, -10px); }
-  .digit-toast.show { transform: translate(-50%, 0); }
+  .digit-toast { top: 132px; left: 50%; min-width: 210px; padding: 9px 16px; transform: translate(-50%, -10px) rotate(-1deg); }
+  .digit-toast.show { transform: translate(-50%, 0) rotate(-1deg); }
   .modal > form, .modal > div { padding: 28px 24px; }
   .download-note { bottom: 158px; width: max-content; max-width: calc(100% - 30px); text-align: center; }
 }
 @media (max-height: 700px) and (min-width: 761px) {
-  .topbar { padding-top: 18px; }
-  .editorial { transform: translateY(-43%); }
-  h1 { margin: 16px 0 12px; font-size: 34px; }
-  .progress-wrap { margin-top: 24px; }
+  .topbar { padding-top: 15px; }
+  .editorial { padding-top: 25px; padding-bottom: 22px; transform: translateY(-45%) rotate(-.4deg); }
+  h1 { margin: 15px 0 10px; font-size: 32px; }
+  .progress-wrap { margin-top: 19px; }
   .intro-copy { line-height: 1.8; }
-  .bottom-bar { bottom: 15px; }
+  .wish-preview { display: none; }
+  .digit-toast { display: none; }
+  .bottom-bar { bottom: 14px; }
 }
 @media (max-width: 380px) {
   .brand-cn { display: none; }
@@ -163,12 +183,12 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
 </style>
 </head>
 <body>
-<canvas id="scene" tabindex="0" role="img" aria-label="新年星光刺绣。拖动当前珠针到下一颗，或依次轻点两颗珠针。按回车可完成下一针。"></canvas>
+<canvas id="scene" tabindex="0" role="img" aria-label="新年布艺刺绣。拖动当前小线球到下一枚布扣，或依次轻点两枚布扣。按回车可完成下一针。"></canvas>
 
 <header class="topbar">
-  <div class="brand" aria-label="Starlit Atelier 新岁织光">
-    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M10 27L29 11M16 32L34 18"/><circle class="brand-knot" cx="12" cy="28" r="3"/></svg>
-    <div><span class="brand-en">STARLIT ATELIER</span><span class="brand-cn">新岁织光 · 二〇二七</span></div>
+  <div class="brand" aria-label="Cozy Stitch Club 新岁织光">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="19" cy="20" r="13"/><path d="M9 17c6-6 15-6 21 0M7 23c8-6 17-5 24 1M15 8c-3 8-2 17 3 24M29 29l7 6"/></svg>
+    <div><span class="brand-en">COZY STITCH CLUB</span><span class="brand-cn">新岁织光 · 二〇二七</span></div>
   </div>
   <nav class="tools" aria-label="作品工具">
     <button id="sound-btn" class="icon-button" type="button" aria-label="开启声音" aria-pressed="false" title="声音 M">
@@ -185,11 +205,11 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
 </header>
 
 <main class="editorial" aria-live="polite">
-  <div class="eyebrow"><span></span> A LITTLE NEW YEAR RITUAL</div>
-  <h1 id="hero-title">把新年，<br><em>一针针织亮。</em></h1>
-  <p id="hero-copy" class="intro-copy">接住一缕星光，穿过午夜丝绒。<br>完成四组针脚，迎来你的 2027。</p>
+  <div class="eyebrow"><span></span> A COZY NEW YEAR STITCH</div>
+  <h1 id="hero-title">把新年，<br><em>一针针织暖。</em></h1>
+  <p id="hero-copy" class="intro-copy">挑一缕软软的毛线，穿过奶油色绣布。<br>完成四组针脚，把 2027 织成礼物。</p>
   <div class="progress-wrap">
-    <div class="progress-meta"><span id="progress-label">星光针脚</span><strong><span id="stitch-count">00</span><small> / <span id="stitch-total">29</span></small></strong></div>
+    <div class="progress-meta"><span id="progress-label">暖暖针脚</span><strong><span id="stitch-count">00</span><small> / <span id="stitch-total">29</span></small></strong></div>
     <div class="progress-track" role="progressbar" aria-label="刺绣进度" aria-valuemin="0" aria-valuemax="29" aria-valuenow="0"><i id="progress-fill"></i></div>
     <div id="digit-marks" class="digit-marks" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span></div>
   </div>
@@ -201,11 +221,11 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
   </div>
 </main>
 
-<div id="digit-toast" class="digit-toast" aria-live="polite"><span>第一组针脚完成</span><strong>星光已落在「2」上</strong></div>
+<div id="digit-toast" class="digit-toast" aria-live="polite"><span>第一组针脚完成</span><strong>把一朵暖暖的小花别在「2」上</strong></div>
 
 <footer class="bottom-bar">
-  <div id="hint" class="hint"><span class="hint-spark">✦</span><span id="hint-text">按住起针的珍珠，拖向下一颗</span><small>也可以依次轻点</small></div>
-  <div class="edition">HAND-STITCHED IN STARLIGHT <span>№ 2027</span></div>
+  <div id="hint" class="hint"><span class="hint-spark">✿</span><span id="hint-text">按住起针的小线球，拖向下一枚布扣</span><small>也可以依次轻点</small></div>
+  <div class="edition">STITCHED WITH LOVE <span>№ 2027</span></div>
 </footer>
 
 <dialog id="wish-dialog" class="modal">
@@ -226,17 +246,17 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
     <div class="eyebrow"><span></span> HOW TO STITCH</div>
     <h2>一针，一线，一年。</h2>
     <ol>
-      <li><strong>拖动</strong><span>从发光的起针珍珠，拖到下一颗目标珍珠。</span></li>
-      <li><strong>轻点</strong><span>先点起针珍珠，再点目标珍珠，也能绣上一针。</span></li>
-      <li><strong>不怕松手</strong><span>停在别处不会丢针脚，从原亮点继续就好。</span></li>
+      <li><strong>拖动</strong><span>从起针的小线球，拖到下一枚目标布扣。</span></li>
+      <li><strong>轻点</strong><span>先点小线球，再点目标布扣，也能绣上一针。</span></li>
+      <li><strong>不怕松手</strong><span>停在别处不会丢针脚，从原线球继续就好。</span></li>
     </ol>
     <p class="key-help"><kbd>Enter</kbd> / <kbd>Space</kbd> 下一针　 <kbd>M</kbd> 声音　 <kbd>R</kbd> 重绣</p>
-    <p class="key-help">完成后轻点夜空放烟花，可保存 1600 × 1000 PNG 贺卡。</p>
+    <p class="key-help">完成后轻点背景放一束毛线烟花，可保存 1600 × 1000 PNG 贺卡。</p>
     <button class="button button-primary modal-submit" type="button" data-close="help-dialog">开始织光</button>
   </div>
 </dialog>
 
-<div id="download-note" class="download-note" role="status">贺卡已保存，愿你的 2027 闪闪发亮。</div>
+<div id="download-note" class="download-note" role="status">贺卡已保存，愿你的 2027 暖暖发亮。</div>
 
 <script>
 /* 纯 Web Audio：丝线与拨弦，无外部音频资源。 */
@@ -391,26 +411,26 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
 
 </script>
 <script>
-/* Canvas 2D 星夜绣框：所有纹理、针脚、烟火均程序化绘制。 */
+/* Canvas 2D 暖日手作绣框：所有织物、针脚、道具与毛线烟花均程序化绘制。 */
 (function () {
   'use strict';
 
   const TAU = Math.PI * 2;
   const PATHS = [
     {
-      digit: '2', color: '#e8bd68', light: '#fff0b5', dark: '#8c572b',
+      digit: '2', color: '#df887d', light: '#ffd0b9', dark: '#a95655',
       nodes: [[150, 430], [165, 375], [220, 345], [278, 360], [300, 412], [274, 468], [218, 522], [165, 585], [296, 585]]
     },
     {
-      digit: '0', color: '#e7dfc4', light: '#fffcef', dark: '#817d70',
+      digit: '0', color: '#dca857', light: '#ffe3a0', dark: '#9f6b39',
       nodes: [[420, 348], [378, 382], [358, 455], [367, 540], [408, 600], [465, 594], [506, 535], [519, 452], [495, 378], [420, 348]]
     },
     {
-      digit: '2', color: '#d99378', light: '#ffd6b4', dark: '#854d45',
+      digit: '2', color: '#a58db8', light: '#ded0e6', dark: '#715f83',
       nodes: [[555, 430], [572, 375], [627, 345], [685, 360], [707, 412], [681, 468], [625, 522], [570, 585], [705, 585]]
     },
     {
-      digit: '7', color: '#9fc9ae', light: '#e3f4c9', dark: '#466f62',
+      digit: '7', color: '#86a77d', light: '#d4e4b5', dark: '#52704f',
       nodes: [[765, 360], [885, 360], [850, 440], [820, 520], [790, 600]]
     }
   ];
@@ -566,7 +586,7 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * TAU;
         const speed = 18 + Math.random() * 55;
-        this.sparks.push({ x: p.x, y: p.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 8, life: 0.45 + Math.random() * 0.45, max: 0.9, color: path.light, size: 0.7 + Math.random() * 1.5 });
+        this.sparks.push({ x: p.x, y: p.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 8, life: 0.45 + Math.random() * 0.45, max: 0.9, color: path.color, size: 0.7 + Math.random() * 1.5 });
       }
     }
 
@@ -586,17 +606,17 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       this.autoQueue.length = 0;
       if (this.reduced) return;
       const shows = [
-        [0.1, 0.28, 0.22, '#f6cf7c'],
-        [0.75, 0.87, 0.20, '#eaa088'],
-        [1.45, 0.50, 0.12, '#b8e0c1'],
-        [2.2, 0.92, 0.43, '#f7dc9d'],
-        [3.0, 0.36, 0.35, '#d7b6db']
+        [0.1, 0.28, 0.22, '#d98276'],
+        [0.75, 0.87, 0.20, '#a58db8'],
+        [1.45, 0.50, 0.12, '#8ba77d'],
+        [2.2, 0.92, 0.43, '#dca857'],
+        [3.0, 0.36, 0.35, '#c98fa0']
       ];
       for (const [delay, x, y, color] of shows) this.autoQueue.push({ at: this.time + delay, x, y, color });
     }
 
     launchAt(clientX, clientY, color) {
-      const colors = ['#f6cf7c', '#eaa088', '#b8e0c1', '#d7b6db'];
+      const colors = ['#d98276', '#a58db8', '#8ba77d', '#dca857'];
       this.spawnFirework(clientX, clientY, color || colors[Math.floor(Math.random() * colors.length)], this.reduced ? 20 : 66);
     }
 
@@ -669,26 +689,40 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       const ctx = this.ctx;
       const w = this.w;
       const h = this.h;
-      const gradient = ctx.createRadialGradient(w * 0.62, h * 0.40, 0, w * 0.58, h * 0.45, Math.max(w, h) * 0.85);
-      gradient.addColorStop(0, '#173c3d');
-      gradient.addColorStop(0.38, '#0b292f');
-      gradient.addColorStop(1, '#04131b');
-      ctx.fillStyle = gradient;
+      const wall = ctx.createLinearGradient(0, 0, w, h);
+      wall.addColorStop(0, '#fff7e8');
+      wall.addColorStop(0.46, '#f5e3cf');
+      wall.addColorStop(1, '#e8cbb5');
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, w, h);
+
+      const sunlight = ctx.createRadialGradient(w * 0.28, h * 0.12, 0, w * 0.28, h * 0.12, Math.max(w, h) * 0.72);
+      sunlight.addColorStop(0, 'rgba(255,253,230,.78)');
+      sunlight.addColorStop(0.52, 'rgba(255,241,211,.22)');
+      sunlight.addColorStop(1, 'rgba(255,235,205,0)');
+      ctx.fillStyle = sunlight;
       ctx.fillRect(0, 0, w, h);
 
       for (const b of this.bokeh) {
         ctx.beginPath();
-        ctx.arc(b.x * w, b.y * h, b.r, 0, TAU);
-        ctx.fillStyle = b.warm ? `rgba(235,191,119,${b.a})` : `rgba(151,203,192,${b.a})`;
+        ctx.arc(b.x * w, b.y * h, b.r * 1.3, 0, TAU);
+        ctx.fillStyle = b.warm ? `rgba(255,250,222,${b.a * 2.1})` : `rgba(255,255,244,${b.a * 1.8})`;
         ctx.fill();
       }
-      for (const s of this.stars) {
-        const twinkle = this.reduced || this.exportMode ? 0.75 : 0.65 + Math.sin(this.time * 0.7 + s.phase) * 0.25;
-        const drift = this.reduced || this.exportMode ? 0 : Math.sin(this.time * 0.08 + s.phase) * 5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < this.stars.length; i++) {
+        const s = this.stars[i];
+        const x = s.x * w;
+        const y = s.y * h;
+        const r = 1.8 + s.r * 0.7;
         ctx.beginPath();
-        ctx.arc(s.x * w + drift, s.y * h, s.r, 0, TAU);
-        ctx.fillStyle = `rgba(225,231,202,${s.a * twinkle})`;
-        ctx.fill();
+        ctx.moveTo(x - r, y - r);
+        ctx.lineTo(x + r, y + r);
+        ctx.moveTo(x + r, y - r);
+        ctx.lineTo(x - r, y + r);
+        ctx.strokeStyle = `rgba(158,112,91,${0.045 + s.a * 0.08})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
       this.drawGarland(completedDigits(state.progress));
     }
@@ -696,41 +730,60 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
     drawGarland(done) {
       const ctx = this.ctx;
       const w = this.w;
-      const h = this.h;
       const mobile = w <= 760;
-      const start = mobile ? -30 : w * 0.27;
-      const end = mobile ? w + 30 : w * 0.97;
-      const baseY = mobile ? 64 : 38;
-      const sag = mobile ? 55 : 95;
+      const start = mobile ? -25 : w * 0.34;
+      const end = mobile ? w + 25 : w * 0.97;
+      const baseY = mobile ? 134 : 38;
+      const sag = mobile ? 22 : 58;
       ctx.beginPath();
       ctx.moveTo(start, baseY);
       ctx.quadraticCurveTo((start + end) / 2, baseY + sag * 2, end, baseY);
-      ctx.strokeStyle = 'rgba(113,128,104,.25)';
+      ctx.strokeStyle = '#b48c73';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = 'rgba(255,247,220,.72)';
       ctx.lineWidth = 1;
       ctx.stroke();
-      const count = mobile ? 15 : 22;
-      const litCount = done * (mobile ? 3 : 5);
+      ctx.setLineDash([]);
+
+      const count = mobile ? 10 : 18;
+      const litCount = done * (mobile ? 2 : 4);
+      const colors = ['#e79a8d', '#e8bd70', '#a9b991', '#b6a1c2', '#8fb6b5'];
+      const faded = ['#efd1c1', '#eddbb8', '#dce0c8', '#e2d6e6', '#d2dfdb'];
       for (let i = 0; i < count; i++) {
         const t = (i + 0.5) / count;
         const x = (1 - t) * (1 - t) * start + 2 * (1 - t) * t * ((start + end) / 2) + t * t * end;
         const y = (1 - t) * (1 - t) * baseY + 2 * (1 - t) * t * (baseY + sag * 2) + t * t * baseY;
         const lit = i < litCount || (done === 4 && i % 2 === 0);
+        const size = mobile ? 10 : 13;
+        ctx.save();
+        ctx.translate(x, y + 3);
+        ctx.rotate((i % 3 - 1) * 0.055);
         ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y + 7);
-        ctx.strokeStyle = 'rgba(119,130,105,.45)';
-        ctx.stroke();
-        if (lit) {
-          const glow = ctx.createRadialGradient(x, y + 11, 0, x, y + 11, 24);
-          glow.addColorStop(0, 'rgba(255,221,143,.38)');
-          glow.addColorStop(1, 'rgba(255,197,92,0)');
-          ctx.fillStyle = glow;
-          ctx.fillRect(x - 24, y - 13, 48, 48);
-        }
-        ctx.beginPath();
-        ctx.ellipse(x, y + 11, lit ? 3.2 : 2.3, lit ? 4.7 : 3.6, 0, 0, TAU);
-        ctx.fillStyle = lit ? '#f5d48c' : 'rgba(119,135,116,.34)';
+        ctx.moveTo(-size, 0);
+        ctx.quadraticCurveTo(0, 3, size, 0);
+        ctx.lineTo(size * 0.68, size * 1.45);
+        ctx.quadraticCurveTo(0, size * 1.8, -size * 0.68, size * 1.45);
+        ctx.closePath();
+        ctx.fillStyle = lit ? colors[i % colors.length] : faded[i % faded.length];
         ctx.fill();
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = lit ? 'rgba(255,250,230,.72)' : 'rgba(146,104,85,.28)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (lit) {
+          ctx.beginPath();
+          ctx.moveTo(-3.5, size * 0.75);
+          ctx.bezierCurveTo(-6, size * 0.2, -1, size * 0.15, 0, size * 0.52);
+          ctx.bezierCurveTo(1, size * 0.15, 6, size * 0.2, 3.5, size * 0.75);
+          ctx.lineTo(0, size * 1.08);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255,250,231,.88)';
+          ctx.fill();
+        }
+        ctx.restore();
       }
     }
 
@@ -741,13 +794,13 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       const l = this.layout;
       const y = l.cy + l.r * 0.73;
       const gradient = ctx.createLinearGradient(0, y, 0, h);
-      gradient.addColorStop(0, 'rgba(60,49,38,.55)');
-      gradient.addColorStop(0.08, 'rgba(43,38,33,.85)');
-      gradient.addColorStop(1, '#151e20');
+      gradient.addColorStop(0, '#e6c3a0');
+      gradient.addColorStop(0.08, '#d9af89');
+      gradient.addColorStop(1, '#ba8365');
       ctx.fillStyle = gradient;
       ctx.fillRect(0, y, w, h - y);
-      ctx.strokeStyle = 'rgba(202,166,106,.13)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(139,91,64,.22)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
@@ -757,9 +810,31 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
         ctx.beginPath();
         ctx.moveTo(0, gy);
         for (let x = 0; x <= w; x += 80) ctx.lineTo(x, gy + Math.sin(x * 0.013 + i * 1.7) * 2.2);
-        ctx.strokeStyle = `rgba(160,125,79,${0.018 + (i % 3) * 0.009})`;
+        ctx.strokeStyle = `rgba(116,75,53,${0.025 + (i % 3) * 0.012})`;
+        ctx.lineWidth = 1;
         ctx.stroke();
       }
+
+      const coasterY = l.cy + l.r * 0.94;
+      ctx.save();
+      ctx.translate(l.cx, coasterY);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, l.r * 0.64, l.r * 0.13, 0, 0, TAU);
+      ctx.fillStyle = '#f5e5c9';
+      ctx.shadowColor = 'rgba(105,67,48,.16)';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.setLineDash([4, 6]);
+      for (const scale of [1, 0.86, 0.7]) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, l.r * 0.64 * scale, l.r * 0.13 * scale, 0, 0, TAU);
+        ctx.strokeStyle = 'rgba(164,116,84,.32)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
     }
 
     drawHoop(state) {
@@ -768,13 +843,13 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       const s = l.scale;
 
       ctx.save();
-      ctx.translate(l.cx + 12 * s, l.cy + 20 * s);
+      ctx.translate(l.cx + 10 * s, l.cy + 18 * s);
       ctx.scale(s, s);
       ctx.beginPath();
       ctx.arc(0, 0, 474, 0, TAU);
-      ctx.fillStyle = 'rgba(0,4,8,.32)';
-      ctx.shadowColor = 'rgba(0,0,0,.6)';
-      ctx.shadowBlur = 50;
+      ctx.fillStyle = 'rgba(105,65,46,.16)';
+      ctx.shadowColor = 'rgba(96,57,39,.25)';
+      ctx.shadowBlur = 42;
       ctx.fill();
       ctx.restore();
 
@@ -787,7 +862,7 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.restore();
 
       this.drawSpool();
-      if (!this.exportMode) this.drawScissors();
+      if (!this.exportMode) this.drawPincushion();
     }
 
     drawFabricAndStitches(state) {
@@ -797,32 +872,32 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.arc(500, 500, 428, 0, TAU);
       ctx.clip();
 
-      const fabric = ctx.createRadialGradient(405, 350, 20, 500, 500, 520);
-      fabric.addColorStop(0, '#173d49');
-      fabric.addColorStop(0.55, '#0d2c39');
-      fabric.addColorStop(1, '#061824');
+      const fabric = ctx.createRadialGradient(390, 325, 20, 500, 500, 540);
+      fabric.addColorStop(0, '#fffdf3');
+      fabric.addColorStop(0.58, '#f7ead4');
+      fabric.addColorStop(1, '#e8ceb2');
       ctx.fillStyle = fabric;
       ctx.fillRect(60, 60, 880, 880);
 
-      ctx.lineWidth = 0.55;
-      for (let i = 75; i < 930; i += 7) {
+      ctx.lineWidth = 0.75;
+      for (let i = 72; i < 930; i += 6) {
         ctx.beginPath();
         ctx.moveTo(i, 70);
-        ctx.lineTo(i + 10, 930);
-        ctx.strokeStyle = i % 14 ? 'rgba(151,190,187,.034)' : 'rgba(2,11,20,.11)';
+        ctx.lineTo(i + 8, 930);
+        ctx.strokeStyle = i % 12 ? 'rgba(132,101,74,.055)' : 'rgba(255,255,245,.38)';
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(70, i);
-        ctx.lineTo(930, i + 7);
-        ctx.strokeStyle = i % 14 ? 'rgba(151,190,187,.028)' : 'rgba(2,11,20,.09)';
+        ctx.lineTo(930, i + 5);
+        ctx.strokeStyle = i % 12 ? 'rgba(132,101,74,.045)' : 'rgba(255,255,245,.32)';
         ctx.stroke();
       }
       for (const f of this.fibers) {
         ctx.beginPath();
         ctx.moveTo(f.x, f.y);
         ctx.lineTo(f.x + Math.cos(f.angle) * f.l, f.y + Math.sin(f.angle) * f.l);
-        ctx.strokeStyle = `rgba(189,213,198,${f.a})`;
-        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = `rgba(139,105,77,${f.a * 0.65})`;
+        ctx.lineWidth = 0.65;
         ctx.stroke();
       }
 
@@ -833,9 +908,9 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       if (progress < TOTAL) this.drawActiveStitch(state, progress);
       if (state.finished || this.exportMode) this.drawFinishedGreeting(state);
 
-      const innerShade = ctx.createRadialGradient(500, 500, 330, 500, 500, 430);
-      innerShade.addColorStop(0, 'rgba(0,5,14,0)');
-      innerShade.addColorStop(1, 'rgba(0,5,14,.58)');
+      const innerShade = ctx.createRadialGradient(500, 500, 350, 500, 500, 430);
+      innerShade.addColorStop(0, 'rgba(137,87,54,0)');
+      innerShade.addColorStop(1, 'rgba(137,87,54,.14)');
       ctx.fillStyle = innerShade;
       ctx.fillRect(70, 70, 860, 860);
       ctx.restore();
@@ -845,44 +920,67 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       const ctx = this.ctx;
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(197,190,150,.48)';
-      ctx.font = '11px Georgia, serif';
-      ctx.fillText('A  STITCH  FOR  A  BRAND-NEW  YEAR', 500, 266);
+      ctx.fillStyle = 'rgba(143,97,77,.58)';
+      ctx.font = '700 11px "Comic Sans MS", sans-serif';
+      ctx.fillText('HANDMADE WITH A LITTLE LOVE', 500, 254);
       ctx.beginPath();
-      ctx.moveTo(330, 283);
-      ctx.lineTo(670, 283);
-      ctx.strokeStyle = 'rgba(181,169,123,.2)';
-      ctx.lineWidth = 1;
+      ctx.moveTo(338, 280);
+      ctx.lineTo(480, 280);
+      ctx.moveTo(520, 280);
+      ctx.lineTo(662, 280);
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = 'rgba(163,111,88,.3)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(500, 289);
+      ctx.bezierCurveTo(484, 279, 486, 266, 495, 268);
+      ctx.bezierCurveTo(500, 269, 500, 275, 500, 275);
+      ctx.bezierCurveTo(500, 275, 502, 266, 509, 268);
+      ctx.bezierCurveTo(519, 271, 511, 282, 500, 289);
+      ctx.fillStyle = '#d99284';
+      ctx.fill();
 
-      const stars = [[280, 260, 7], [716, 253, 5], [185, 650, 5], [835, 655, 6], [500, 188, 5], [332, 718, 4], [677, 718, 4]];
-      for (const [x, y, r] of stars) this.drawStar(x, y, r, 'rgba(219,193,127,.52)');
+      const stars = [[280, 260, 6], [716, 253, 5], [185, 650, 5], [835, 655, 6], [332, 718, 4], [677, 718, 4]];
+      for (const [x, y, r] of stars) this.drawStar(x, y, r, 'rgba(205,151,93,.5)');
 
-      this.drawSprig(180, 705, -0.48, '#789584');
-      this.drawSprig(820, 705, Math.PI + 0.48, '#789584');
-      this.drawSprig(275, 785, -0.12, '#a18b5e');
-      this.drawSprig(725, 785, Math.PI + 0.12, '#a18b5e');
-      for (const [x, y, color] of [[205, 730, '#c38e77'], [795, 730, '#c38e77'], [315, 790, '#d6bc78'], [685, 790, '#d6bc78']]) {
+      this.drawSprig(180, 705, -0.48, '#819b75');
+      this.drawSprig(820, 705, Math.PI + 0.48, '#819b75');
+      this.drawSprig(275, 785, -0.12, '#b39a68');
+      this.drawSprig(725, 785, Math.PI + 0.12, '#b39a68');
+      for (const [x, y, color] of [[205, 730, '#d99284'], [795, 730, '#d99284'], [315, 790, '#a58db8'], [685, 790, '#a58db8']]) {
         for (let i = 0; i < 5; i++) {
-          const a = i / 5 * TAU;
+          const a = i / 5 * TAU - Math.PI / 2;
+          ctx.save();
+          ctx.translate(x + Math.cos(a) * 6, y + Math.sin(a) * 6);
+          ctx.rotate(a + Math.PI / 2);
           ctx.beginPath();
-          ctx.arc(x + Math.cos(a) * 5, y + Math.sin(a) * 5, 3.2, 0, TAU);
+          ctx.ellipse(0, 0, 4.4, 7, 0, 0, TAU);
           ctx.fillStyle = color;
-          ctx.globalAlpha = 0.65;
+          ctx.globalAlpha = 0.8;
           ctx.fill();
+          ctx.strokeStyle = 'rgba(255,244,218,.55)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
         }
         ctx.globalAlpha = 1;
         ctx.beginPath();
-        ctx.arc(x, y, 3.4, 0, TAU);
-        ctx.fillStyle = '#e2c99b';
+        ctx.arc(x, y, 4.2, 0, TAU);
+        ctx.fillStyle = '#e5b762';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x - 1, y - 1, 1.2, 0, TAU);
+        ctx.fillStyle = '#fff0c8';
         ctx.fill();
       }
 
       ctx.beginPath();
-      ctx.arc(500, 500, 392, 0.15, Math.PI - 0.15);
-      ctx.strokeStyle = 'rgba(203,177,113,.13)';
-      ctx.setLineDash([1, 10]);
-      ctx.lineWidth = 2;
+      ctx.arc(500, 500, 402, 0, TAU);
+      ctx.strokeStyle = 'rgba(151,105,79,.2)';
+      ctx.setLineDash([5, 9]);
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
@@ -912,8 +1010,9 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.translate(x, y);
       ctx.rotate(rotation);
       ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.58;
-      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.76;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.quadraticCurveTo(30, -32, 72, -55);
@@ -958,20 +1057,20 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
         ctx.setLineDash([]);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = 22;
-        ctx.strokeStyle = `${path.color}${active ? '22' : '14'}`;
+        ctx.lineWidth = 24;
+        ctx.strokeStyle = `${path.color}${active ? '26' : '13'}`;
         ctx.stroke();
         this.tracePath(path);
-        ctx.setLineDash([4, 8]);
+        ctx.setLineDash([5, 7]);
         ctx.lineDashOffset = 0;
-        ctx.lineWidth = active ? 2.4 : 2;
-        ctx.strokeStyle = active ? 'rgba(242,222,166,.58)' : 'rgba(199,208,179,.38)';
+        ctx.lineWidth = active ? 2.6 : 2.1;
+        ctx.strokeStyle = active ? 'rgba(143,91,76,.64)' : 'rgba(139,108,87,.4)';
         ctx.stroke();
         ctx.setLineDash([]);
         if (!active) {
           ctx.textAlign = 'center';
-          ctx.font = '10px Georgia, serif';
-          ctx.fillStyle = 'rgba(170,184,164,.19)';
+          ctx.font = '700 10px "Comic Sans MS", sans-serif';
+          ctx.fillStyle = 'rgba(133,99,79,.26)';
           const center = path.nodes[Math.floor(path.nodes.length / 2)];
           ctx.fillText(`0${digit + 1}`, center[0], 650);
         }
@@ -989,19 +1088,25 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.translate(1.8, 3.2);
-      ctx.lineWidth = 27;
-      ctx.strokeStyle = 'rgba(0,7,12,.55)';
+      ctx.translate(1.5, 3.4);
+      ctx.lineWidth = 29;
+      ctx.strokeStyle = 'rgba(103,66,47,.2)';
       strokeSamples(ctx, samples);
-      ctx.translate(-1.8, -3.2);
+      ctx.translate(-1.5, -3.4);
+
+      ctx.globalAlpha = 0.24;
+      ctx.lineWidth = 29;
+      ctx.strokeStyle = path.color;
+      strokeSamples(ctx, samples);
+      ctx.globalAlpha = 1;
 
       const gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      gradient.addColorStop(0, path.dark);
-      gradient.addColorStop(0.22, path.color);
-      gradient.addColorStop(0.52, path.light);
-      gradient.addColorStop(0.78, path.color);
-      gradient.addColorStop(1, path.dark);
-      ctx.lineWidth = 23;
+      gradient.addColorStop(0, path.color);
+      gradient.addColorStop(0.2, path.light);
+      gradient.addColorStop(0.5, path.color);
+      gradient.addColorStop(0.8, path.light);
+      gradient.addColorStop(1, path.color);
+      ctx.lineWidth = 24;
       ctx.strokeStyle = gradient;
       strokeSamples(ctx, samples);
 
@@ -1016,34 +1121,40 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
         const ty = dy / length;
         const nx = -ty;
         const ny = tx;
-        const half = 10.5 + Math.sin(i * 1.9 + globalIndex) * 1.25;
-        const slant = 3.5;
+        const half = 11.2 + Math.sin(i * 1.9 + globalIndex) * 1.15;
+        const slant = 4.5;
         ctx.beginPath();
         ctx.moveTo(p.x + nx * half - tx * slant, p.y + ny * half - ty * slant);
         ctx.lineTo(p.x - nx * half + tx * slant, p.y - ny * half + ty * slant);
         ctx.strokeStyle = i % 3 === 0 ? path.light : i % 3 === 1 ? path.color : path.dark;
-        ctx.globalAlpha = i % 3 === 2 ? 0.48 : 0.72;
-        ctx.lineWidth = i % 2 ? 1.15 : 0.8;
+        ctx.globalAlpha = i % 3 === 2 ? 0.35 : 0.62;
+        ctx.lineWidth = i % 2 ? 1.35 : 0.95;
         ctx.stroke();
       }
-      ctx.globalAlpha = 1;
-      ctx.lineWidth = 0.9;
-      ctx.strokeStyle = 'rgba(255,255,230,.38)';
+      ctx.globalAlpha = 0.2;
+      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = path.light;
       strokeSamples(ctx, samples);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
 
       for (const point of [a, b]) {
-        const knot = ctx.createRadialGradient(point.x - 1.5, point.y - 2, 0, point.x, point.y, 5.2);
-        knot.addColorStop(0, path.light);
-        knot.addColorStop(0.55, path.color);
-        knot.addColorStop(1, path.dark);
         ctx.beginPath();
-        ctx.arc(point.x, point.y, 4.2, 0, TAU);
-        ctx.fillStyle = knot;
+        ctx.arc(point.x, point.y, 2.4, 0, TAU);
+        ctx.fillStyle = path.light;
+        ctx.globalAlpha = 0.68;
         ctx.fill();
+        ctx.beginPath();
+        ctx.arc(point.x + 0.4, point.y + 0.5, 1.15, 0, TAU);
+        ctx.fillStyle = path.color;
+        ctx.globalAlpha = 0.72;
+        ctx.fill();
+        ctx.globalAlpha = 1;
       }
       if (flash > 0) {
-        ctx.globalAlpha = flash * 0.32;
-        ctx.lineWidth = 29;
+        ctx.globalAlpha = flash * 0.2;
+        ctx.lineWidth = 30;
         ctx.strokeStyle = path.light;
         strokeSamples(ctx, samples);
       }
@@ -1066,29 +1177,29 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.moveTo(current.x, current.y);
       const middle = SEGMENTS[progress].samples[14];
       ctx.quadraticCurveTo(middle.x, middle.y - 5, target.x, target.y);
-      ctx.setLineDash([2, 8]);
-      ctx.strokeStyle = 'rgba(241,221,166,.28)';
-      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 7]);
+      ctx.strokeStyle = 'rgba(155,99,80,.46)';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.setLineDash([]);
 
       for (let i = loc.segment + 2; i < path.nodes.length; i++) {
         const n = path.nodes[i];
         ctx.beginPath();
-        ctx.arc(n[0], n[1], 2.7, 0, TAU);
-        ctx.fillStyle = 'rgba(202,211,183,.28)';
+        ctx.arc(n[0], n[1], 3, 0, TAU);
+        ctx.fillStyle = 'rgba(137,101,78,.28)';
         ctx.fill();
       }
 
-      this.drawPearl(current.x, current.y, 8, path.light, state.armed ? 18 + pulse * 4 : 13);
-      this.drawPearl(target.x, target.y, hoveringTarget ? 9 : 6.5, path.light, 14 + pulse * 7 + (hoveringTarget ? 8 : 0));
+      this.drawPearl(current.x, current.y, 8.5, path.color, state.armed ? 18 + pulse * 4 : 13);
+      this.drawPearl(target.x, target.y, hoveringTarget ? 9 : 7, path.light, 14 + pulse * 6 + (hoveringTarget ? 8 : 0));
 
       if (progress === 0 && !state.dragging) {
-        ctx.font = '12px "Microsoft YaHei", sans-serif';
-        ctx.fillStyle = 'rgba(240,225,183,.8)';
+        ctx.font = '700 12px "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#9b665a';
         ctx.textAlign = 'center';
-        ctx.fillText('起针', current.x - 4, current.y - 26);
-        ctx.fillText('下一颗', target.x + 4, target.y - 24);
+        ctx.fillText('线球', current.x - 4, current.y - 27);
+        ctx.fillText('下一扣', target.x + 4, target.y - 25);
       }
       this.drawNeedleAndThread(state, loc, hoveringTarget);
       ctx.restore();
@@ -1099,26 +1210,44 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       if (ringRadius) {
         ctx.beginPath();
         ctx.arc(x, y, ringRadius, 0, TAU);
-        ctx.strokeStyle = 'rgba(242,215,148,.34)';
-        ctx.lineWidth = 1;
+        ctx.fillStyle = 'rgba(255,249,228,.34)';
+        ctx.fill();
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = 'rgba(184,112,91,.58)';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, ringRadius * 1.5);
-        glow.addColorStop(0, 'rgba(255,222,147,.22)');
-        glow.addColorStop(1, 'rgba(255,222,147,0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(x - ringRadius * 1.5, y - ringRadius * 1.5, ringRadius * 3, ringRadius * 3);
+        ctx.setLineDash([]);
       }
-      const pearl = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.4, 0, x, y, radius);
-      pearl.addColorStop(0, '#ffffff');
-      pearl.addColorStop(0.35, color);
-      pearl.addColorStop(1, '#8e7957');
+      const button = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.4, 0, x, y, radius);
+      button.addColorStop(0, '#fffdf4');
+      button.addColorStop(0.45, color);
+      button.addColorStop(1, '#b98572');
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, TAU);
-      ctx.fillStyle = pearl;
-      ctx.shadowColor = 'rgba(255,224,157,.65)';
-      ctx.shadowBlur = 10;
+      ctx.fillStyle = button;
+      ctx.shadowColor = 'rgba(109,70,50,.2)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 2;
       ctx.fill();
       ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = 'rgba(119,78,65,.48)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.69, 0, TAU);
+      ctx.setLineDash([1.5, 2]);
+      ctx.strokeStyle = 'rgba(255,250,232,.72)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#8b6558';
+      for (const dx of [-0.23, 0.23]) {
+        for (const dy of [-0.23, 0.23]) {
+          ctx.beginPath();
+          ctx.arc(x + dx * radius, y + dy * radius, Math.max(0.85, radius * 0.1), 0, TAU);
+          ctx.fill();
+        }
+      }
     }
 
     drawNeedleAndThread(state, loc, hoveringTarget) {
@@ -1145,9 +1274,9 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.moveTo(current[0], current[1]);
       ctx.quadraticCurveTo((current[0] + eye.x) / 2, (current[1] + eye.y) / 2 + sag, eye.x, eye.y);
       ctx.strokeStyle = path.color;
-      ctx.lineWidth = 2.1;
-      ctx.shadowColor = path.light;
-      ctx.shadowBlur = 5;
+      ctx.lineWidth = 2.6;
+      ctx.shadowColor = 'rgba(105,68,50,.18)';
+      ctx.shadowBlur = 2;
       ctx.stroke();
       ctx.shadowBlur = 0;
 
@@ -1155,10 +1284,10 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.translate(tip.x, tip.y);
       ctx.rotate(angle);
       const metal = ctx.createLinearGradient(-62, -3, 0, 3);
-      metal.addColorStop(0, '#8c7955');
-      metal.addColorStop(0.35, '#fff0bc');
-      metal.addColorStop(0.7, '#c7a76c');
-      metal.addColorStop(1, '#fff7d5');
+      metal.addColorStop(0, '#968e85');
+      metal.addColorStop(0.35, '#f6f0e5');
+      metal.addColorStop(0.7, '#b8b1a8');
+      metal.addColorStop(1, '#fffdf4');
       ctx.beginPath();
       ctx.moveTo(1, 0);
       ctx.lineTo(-48, -2.5);
@@ -1189,21 +1318,21 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.globalAlpha = alpha;
       ctx.textAlign = 'center';
       const small = this.layout.scale < 0.45 && !this.exportMode;
-      ctx.fillStyle = '#efd69b';
-      ctx.shadowColor = 'rgba(244,206,126,.35)';
-      ctx.shadowBlur = 14;
-      ctx.font = `${small ? 42 : 34}px "Songti SC", "STSong", "SimSun", serif`;
+      ctx.fillStyle = '#b96861';
+      ctx.shadowColor = 'rgba(170,105,75,.16)';
+      ctx.shadowBlur = 5;
+      ctx.font = `700 ${small ? 42 : 34}px "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif`;
       ctx.fillText('新 年 快 乐', 500, 704);
       ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(203,202,172,.72)';
-      ctx.font = `${small ? 12 : 10}px Georgia, serif`;
+      ctx.fillStyle = 'rgba(151,111,90,.68)';
+      ctx.font = `${small ? 12 : 10}px "Comic Sans MS", sans-serif`;
       ctx.fillText('H A P P Y   N E W   Y E A R', 500, 735);
       const wish = (state.wish || '愿新岁自在，所行皆有光。').trim();
-      ctx.fillStyle = 'rgba(228,217,181,.84)';
-      ctx.font = `${small ? 28 : 17}px "Songti SC", "STSong", "SimSun", serif`;
+      ctx.fillStyle = 'rgba(119,84,71,.88)';
+      ctx.font = `${small ? 28 : 17}px "PingFang SC", "Microsoft YaHei", sans-serif`;
       this.fillWrappedText(wish, 500, 792, small ? 440 : 400, small ? 31 : 25);
       if (state.name) {
-        ctx.fillStyle = 'rgba(178,190,169,.68)';
+        ctx.fillStyle = 'rgba(145,108,87,.76)';
         ctx.font = `${small ? 18 : 12}px "Microsoft YaHei", sans-serif`;
         ctx.fillText(`— ${state.name}`, 500, 850);
       }
@@ -1233,21 +1362,21 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.arc(500, 500, 455, 0, TAU);
       ctx.lineWidth = 74;
       const wood = ctx.createLinearGradient(170, 100, 820, 900);
-      wood.addColorStop(0, '#e0b77c');
-      wood.addColorStop(0.2, '#aa7343');
-      wood.addColorStop(0.47, '#7b4a2b');
-      wood.addColorStop(0.7, '#b37b47');
-      wood.addColorStop(1, '#5c3424');
+      wood.addColorStop(0, '#f0d1a2');
+      wood.addColorStop(0.2, '#dca977');
+      wood.addColorStop(0.47, '#bd835c');
+      wood.addColorStop(0.7, '#e0b180');
+      wood.addColorStop(1, '#a96f51');
       ctx.strokeStyle = wood;
       ctx.stroke();
       for (const grain of this.woodGrain) {
         ctx.beginPath();
         ctx.arc(500, 500, grain.r, grain.start, grain.start + grain.length);
-        ctx.strokeStyle = grain.i % 3 ? `rgba(57,28,18,${grain.a})` : `rgba(255,220,160,${grain.a})`;
+        ctx.strokeStyle = grain.i % 3 ? `rgba(111,70,43,${grain.a * 0.72})` : `rgba(255,240,203,${grain.a * 1.15})`;
         ctx.lineWidth = grain.width;
         ctx.stroke();
       }
-      for (const [radius, width, color] of [[490, 3, 'rgba(255,223,164,.52)'], [481, 2, 'rgba(67,34,20,.65)'], [428, 5, 'rgba(48,27,21,.72)'], [421, 2, 'rgba(232,184,111,.48)'], [442, 1, 'rgba(255,228,177,.25)']]) {
+      for (const [radius, width, color] of [[490, 3, 'rgba(255,241,205,.68)'], [481, 2, 'rgba(126,79,49,.38)'], [428, 5, 'rgba(125,78,51,.38)'], [421, 2, 'rgba(255,236,195,.68)'], [442, 1, 'rgba(255,245,215,.36)']]) {
         ctx.beginPath();
         ctx.arc(500, 500, radius, 0, TAU);
         ctx.lineWidth = width;
@@ -1257,45 +1386,99 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.beginPath();
       ctx.arc(500, 500, 455, Math.PI * 1.08, Math.PI * 1.47);
       ctx.lineWidth = 66;
-      ctx.strokeStyle = 'rgba(255,226,175,.12)';
+      ctx.strokeStyle = 'rgba(255,244,215,.18)';
       ctx.stroke();
 
-      roundedRect(ctx, 458, 2, 84, 77, 12);
-      const brass = ctx.createLinearGradient(458, 0, 542, 75);
-      brass.addColorStop(0, '#f1d18a');
-      brass.addColorStop(0.4, '#9b6d32');
-      brass.addColorStop(0.72, '#d1a457');
-      brass.addColorStop(1, '#604421');
-      ctx.fillStyle = brass;
+      roundedRect(ctx, 458, 2, 84, 77, 15);
+      const clasp = ctx.createLinearGradient(458, 0, 542, 75);
+      clasp.addColorStop(0, '#f0b49a');
+      clasp.addColorStop(0.45, '#d88d7c');
+      clasp.addColorStop(1, '#b96d62');
+      ctx.fillStyle = clasp;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,225,155,.45)';
+      ctx.strokeStyle = 'rgba(139,79,64,.46)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      roundedRect(ctx, 470, 12, 60, 30, 7);
-      ctx.fillStyle = '#263335';
+      roundedRect(ctx, 470, 12, 60, 30, 9);
+      ctx.fillStyle = '#a9675d';
       ctx.fill();
       ctx.beginPath();
       ctx.ellipse(500, 27, 23, 8, 0, 0, TAU);
-      ctx.fillStyle = '#b48745';
+      ctx.fillStyle = '#f0c792';
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(479, 27);
       ctx.lineTo(521, 27);
-      ctx.strokeStyle = '#5c4428';
+      ctx.strokeStyle = '#96634f';
       ctx.lineWidth = 3;
       ctx.stroke();
       for (const x of [470, 530]) {
         ctx.beginPath();
         ctx.arc(x, 59, 4.5, 0, TAU);
-        ctx.fillStyle = '#4b3927';
+        ctx.fillStyle = '#875c50';
         ctx.fill();
         ctx.beginPath();
         ctx.moveTo(x - 2.5, 59);
         ctx.lineTo(x + 2.5, 59);
-        ctx.strokeStyle = '#d2b271';
+        ctx.strokeStyle = '#f5d9b2';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
+      ctx.restore();
+      this.drawBow(500, 91);
+    }
+
+    drawBow(x, y) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.04);
+      ctx.beginPath();
+      ctx.moveTo(-5, 6);
+      ctx.quadraticCurveTo(-13, 28, -28, 43);
+      ctx.lineTo(-12, 39);
+      ctx.lineTo(-5, 50);
+      ctx.quadraticCurveTo(2, 26, 4, 8);
+      ctx.closePath();
+      ctx.fillStyle = '#d98077';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(5, 6);
+      ctx.quadraticCurveTo(17, 24, 28, 38);
+      ctx.lineTo(17, 39);
+      ctx.lineTo(15, 48);
+      ctx.quadraticCurveTo(2, 28, -4, 8);
+      ctx.closePath();
+      ctx.fillStyle = '#e79985';
+      ctx.fill();
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(20, -24, 52, -19, 43, 5);
+        ctx.bezierCurveTo(37, 21, 14, 15, 0, 3);
+        ctx.closePath();
+        ctx.fillStyle = side < 0 ? '#e89485' : '#eaa08c';
+        ctx.fill();
+        ctx.strokeStyle = '#ae675f';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(9, 1);
+        ctx.bezierCurveTo(23, -12, 40, -10, 35, 3);
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = 'rgba(255,239,211,.7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+      roundedRect(ctx, -9, -8, 18, 19, 6);
+      ctx.fillStyle = '#e7b072';
+      ctx.fill();
+      ctx.strokeStyle = '#aa7257';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -1311,38 +1494,38 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.rotate(-0.14);
       ctx.beginPath();
       ctx.ellipse(0, 40, 46, 13, 0, 0, TAU);
-      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      ctx.fillStyle = 'rgba(105,65,46,.18)';
       ctx.fill();
       const thread = ctx.createLinearGradient(-30, 0, 30, 0);
-      thread.addColorStop(0, '#76543b');
-      thread.addColorStop(0.35, '#d7a564');
-      thread.addColorStop(0.65, '#f0ca82');
-      thread.addColorStop(1, '#77533a');
+      thread.addColorStop(0, '#ad665f');
+      thread.addColorStop(0.35, '#df9383');
+      thread.addColorStop(0.65, '#f2b39a');
+      thread.addColorStop(1, '#a8625b');
       ctx.fillStyle = thread;
       ctx.fillRect(-28, -28, 56, 65);
       for (let i = 0; i < 19; i++) {
         ctx.beginPath();
         ctx.moveTo(-28, -24 + i * 3.2);
         ctx.bezierCurveTo(-10, -28 + i * 3.2, 10, -20 + i * 3.2, 28, -24 + i * 3.2);
-        ctx.strokeStyle = i % 3 ? 'rgba(255,223,158,.25)' : 'rgba(86,52,33,.3)';
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = i % 3 ? 'rgba(255,229,203,.34)' : 'rgba(120,65,57,.22)';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
       }
       for (const yy of [-31, 39]) {
         ctx.beginPath();
         ctx.ellipse(0, yy, 37, 10, 0, 0, TAU);
         const wood = ctx.createLinearGradient(-35, 0, 35, 0);
-        wood.addColorStop(0, '#4b3328');
-        wood.addColorStop(0.45, '#b38356');
-        wood.addColorStop(1, '#50372a');
+        wood.addColorStop(0, '#a87557');
+        wood.addColorStop(0.45, '#e2ba8e');
+        wood.addColorStop(1, '#a67457');
         ctx.fillStyle = wood;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(227,188,127,.35)';
+        ctx.strokeStyle = 'rgba(131,85,62,.3)';
         ctx.stroke();
       }
       ctx.beginPath();
       ctx.ellipse(0, -32, 10, 4, 0, 0, TAU);
-      ctx.fillStyle = '#3a3029';
+      ctx.fillStyle = '#795a4d';
       ctx.fill();
       ctx.restore();
 
@@ -1350,45 +1533,135 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       ctx.moveTo(x - 12 * s, y - 20 * s);
       ctx.bezierCurveTo(x - 50 * s, y - 44 * s, x - 105 * s, y + 20 * s, x - 72 * s, y + 30 * s);
       ctx.bezierCurveTo(x - 46 * s, y + 38 * s, x - 36 * s, y + 12 * s, x - 60 * s, y + 9 * s);
-      ctx.strokeStyle = 'rgba(213,166,94,.48)';
-      ctx.lineWidth = Math.max(0.7, 1.4 * s);
+      ctx.strokeStyle = 'rgba(173,94,82,.58)';
+      ctx.lineWidth = Math.max(1, 1.8 * s);
       ctx.stroke();
+
+      ctx.save();
+      ctx.translate(x + 48 * s, y + 27 * s);
+      ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 26, 8, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(105,65,46,.14)';
+      ctx.fill();
+      const yarn = ctx.createRadialGradient(-8, -10, 1, 0, 0, 28);
+      yarn.addColorStop(0, '#e4d7e9');
+      yarn.addColorStop(0.55, '#b6a1c2');
+      yarn.addColorStop(1, '#89768f');
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, TAU);
+      ctx.fillStyle = yarn;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(105,77,109,.35)';
+      ctx.lineWidth = 1.2;
+      for (const rotation of [-0.65, 0.15, 0.85]) {
+        ctx.save();
+        ctx.rotate(rotation);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 9, 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
-    drawScissors() {
+    drawPincushion() {
       const ctx = this.ctx;
       const l = this.layout;
-      if (this.w < 760) return;
-      const x = l.cx - l.r * 0.73;
-      const y = l.cy + l.r * 0.87;
-      const s = l.scale * 0.8;
+      const mobile = this.w < 760;
+      const x = l.cx - l.r * (mobile ? 0.8 : 0.78);
+      const y = l.cy + l.r * (mobile ? 0.87 : 0.88);
+      const s = mobile ? Math.max(0.3, l.scale * 0.76) : l.scale * 0.85;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(0.3);
+      ctx.rotate(-0.12);
       ctx.scale(s, s);
-      ctx.strokeStyle = 'rgba(182,170,133,.48)';
-      ctx.lineWidth = 4;
-      for (const yy of [-14, 14]) {
+
+      ctx.beginPath();
+      ctx.ellipse(0, 48, 56, 14, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(102,64,45,.18)';
+      ctx.fill();
+
+      const pins = [[-23, -12, -32, -73, '#e3b661'], [2, -22, 7, -83, '#a48db4'], [25, -9, 38, -65, '#8fae9b']];
+      for (const [x1, y1, x2, y2, color] of pins) {
         ctx.beginPath();
-        ctx.ellipse(-34, yy, 18, 11, 0.2, 0, TAU);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = '#aaa49a';
+        ctx.lineWidth = 2;
         ctx.stroke();
-      }
-      const metal = ctx.createLinearGradient(-10, 0, 70, 0);
-      metal.addColorStop(0, '#716c5d');
-      metal.addColorStop(0.5, '#d0c7a8');
-      metal.addColorStop(1, '#686b62');
-      ctx.fillStyle = metal;
-      for (const sign of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(-18, sign * 5);
-        ctx.lineTo(75, sign * 2);
-        ctx.lineTo(-12, sign * 14);
-        ctx.closePath();
+        ctx.arc(x2, y2, 6, 0, TAU);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(106,73,62,.38)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x2 - 1.5, y2 - 1.5, 1.5, 0, TAU);
+        ctx.fillStyle = 'rgba(255,250,230,.7)';
         ctx.fill();
       }
+
+      const berry = ctx.createRadialGradient(-18, -16, 2, 0, 10, 65);
+      berry.addColorStop(0, '#f4ad99');
+      berry.addColorStop(0.58, '#df8378');
+      berry.addColorStop(1, '#b65f5c');
       ctx.beginPath();
-      ctx.arc(-8, 0, 5, 0, TAU);
-      ctx.fillStyle = '#b49355';
+      ctx.moveTo(0, 48);
+      ctx.bezierCurveTo(-18, 45, -52, 15, -45, -12);
+      ctx.bezierCurveTo(-40, -34, -14, -34, 0, -23);
+      ctx.bezierCurveTo(14, -34, 40, -34, 45, -12);
+      ctx.bezierCurveTo(52, 15, 18, 45, 0, 48);
+      ctx.closePath();
+      ctx.fillStyle = berry;
+      ctx.fill();
+      ctx.strokeStyle = '#a85e58';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8d5aa';
+      for (const [sx, sy, angle] of [[-28, -6, -.4], [-16, 16, -.2], [25, -4, .4], [17, 20, .2], [-31, 17, -.5], [31, 13, .5], [0, 33, 0], [0, -10, 0]]) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.2, 3.6, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = '#754e48';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      for (const ex of [-12, 12]) {
+        ctx.beginPath();
+        ctx.arc(ex, 2, 5, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 11, 5, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(244,174,154,.65)';
+      for (const cx of [-23, 23]) {
+        ctx.beginPath();
+        ctx.ellipse(cx, 10, 6, 3, 0, 0, TAU);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        ctx.translate(0, -23);
+        ctx.rotate(i / 5 * TAU);
+        ctx.beginPath();
+        ctx.ellipse(0, -9, 6, 14, 0, 0, TAU);
+        ctx.fillStyle = i % 2 ? '#89a37b' : '#9eb58a';
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, -23, 5, 0, TAU);
+      ctx.fillStyle = '#758e68';
       ctx.fill();
       ctx.restore();
     }
@@ -1396,7 +1669,7 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
     drawFireworks() {
       const ctx = this.ctx;
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       ctx.lineCap = 'round';
       for (const p of this.fireworks) {
         const alpha = clamp(p.life / p.max) * 0.88;
@@ -1421,7 +1694,7 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
     drawSparks() {
       const ctx = this.ctx;
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       for (const p of this.sparks) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, TAU);
@@ -1434,9 +1707,9 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
 
     drawStaticFireworks() {
       const ctx = this.ctx;
-      const shows = [[this.w * 0.86, this.h * 0.18, 92, '#e7bd70'], [this.w * 0.48, this.h * 0.19, 66, '#b9d7b8'], [this.w * 0.93, this.h * 0.42, 52, '#d89582']];
+      const shows = [[this.w * 0.86, this.h * 0.18, 92, '#cf8b73'], [this.w * 0.48, this.h * 0.19, 66, '#8fa581'], [this.w * 0.93, this.h * 0.42, 52, '#a58db8']];
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       for (const [x, y, radius, color] of shows) {
         for (let i = 0; i < 32; i++) {
           const angle = i / 32 * TAU;
@@ -1465,48 +1738,73 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       const left = Math.max(72, w * 0.065);
       ctx.save();
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#c4a76e';
-      ctx.font = '12px Georgia, serif';
-      ctx.fillText('S T A R L I T   A T E L I E R   ·   2 0 2 7', left, 160);
+
+      roundedRect(ctx, left - 30, 105, 390, 330, 26);
+      ctx.fillStyle = 'rgba(255,251,239,.76)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(154,103,80,.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([6, 6]);
+      roundedRect(ctx, left - 20, 115, 370, 310, 19);
+      ctx.strokeStyle = 'rgba(154,103,80,.22)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(220,143,126,.3)';
+      ctx.fillRect(left + 118, 96, 86, 22);
+
+      ctx.fillStyle = '#b46f63';
+      ctx.font = '700 12px "Comic Sans MS", sans-serif';
+      ctx.fillText('C O Z Y  S T I T C H  C L U B  ·  2 0 2 7', left, 160);
       ctx.beginPath();
       ctx.moveTo(left, 184);
       ctx.lineTo(left + 55, 184);
-      ctx.strokeStyle = '#9c804e';
+      ctx.strokeStyle = '#d59b7e';
       ctx.stroke();
-      ctx.fillStyle = '#f2ead7';
-      ctx.font = '44px "Songti SC", "STSong", "SimSun", serif';
+      ctx.fillStyle = '#684943';
+      ctx.font = '700 44px "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillText('把新年，', left, 272);
-      ctx.fillStyle = '#e4c486';
-      ctx.fillText('一针针织亮。', left, 335);
-      ctx.fillStyle = '#8fa8a0';
+      ctx.fillStyle = '#c56e65';
+      ctx.fillText('一针针织暖。', left, 335);
+      ctx.fillStyle = '#9b7569';
       ctx.font = '14px "Microsoft YaHei", sans-serif';
       ctx.fillText('新岁织光 · 亲手完成的 2027', left, 382);
-      ctx.fillStyle = '#d8ceb1';
-      ctx.font = '21px "Songti SC", "STSong", "SimSun", serif';
-      this.fillWrappedText((state.wish || '愿新岁自在，所行皆有光。').trim(), left, 570, Math.min(390, w * 0.27), 34);
+
+      roundedRect(ctx, left - 18, 510, 350, 180, 18);
+      ctx.fillStyle = 'rgba(255,247,222,.64)';
+      ctx.fill();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(164,111,84,.24)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#806055';
+      ctx.font = '21px "PingFang SC", "Microsoft YaHei", sans-serif';
+      this.fillWrappedText((state.wish || '愿新岁自在，所行皆有光。').trim(), left, 570, Math.min(310, w * 0.24), 34);
       if (state.name) {
-        ctx.fillStyle = '#91a89e';
+        ctx.fillStyle = '#a07868';
         ctx.font = '14px "Microsoft YaHei", sans-serif';
         ctx.fillText(`— ${state.name}`, left, 662);
       }
-      ctx.fillStyle = '#738e86';
-      ctx.font = '10px Georgia, serif';
-      ctx.fillText('HAND-STITCHED IN STARLIGHT', left, h - 100);
-      ctx.fillStyle = '#c2ab79';
-      ctx.font = '12px Georgia, serif';
+      ctx.fillStyle = '#a47d6c';
+      ctx.font = '700 10px "Comic Sans MS", sans-serif';
+      ctx.fillText('STITCHED WITH LOVE', left, h - 100);
+      ctx.fillStyle = '#b66c62';
+      ctx.font = '700 12px "Comic Sans MS", sans-serif';
       ctx.fillText('HAPPY NEW YEAR  /  № 2027', left, h - 74);
-      ctx.strokeStyle = 'rgba(205,181,126,.24)';
-      ctx.lineWidth = 1;
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = 'rgba(154,103,80,.3)';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(28, 28, w - 56, h - 56);
-      for (const [x, y] of [[28, 28], [w - 28, 28], [28, h - 28], [w - 28, h - 28]]) this.drawStar(x, y, 7, '#b89a62');
+      ctx.setLineDash([]);
+      for (const [x, y] of [[28, 28], [w - 28, 28], [28, h - 28], [w - 28, h - 28]]) this.drawStar(x, y, 7, '#c88e73');
       ctx.restore();
     }
 
     drawVignette() {
       const ctx = this.ctx;
-      const gradient = ctx.createRadialGradient(this.w / 2, this.h / 2, Math.min(this.w, this.h) * 0.25, this.w / 2, this.h / 2, Math.max(this.w, this.h) * 0.72);
-      gradient.addColorStop(0, 'rgba(0,5,10,0)');
-      gradient.addColorStop(1, 'rgba(0,5,10,.32)');
+      const gradient = ctx.createRadialGradient(this.w / 2, this.h / 2, Math.min(this.w, this.h) * 0.3, this.w / 2, this.h / 2, Math.max(this.w, this.h) * 0.75);
+      gradient.addColorStop(0, 'rgba(132,83,57,0)');
+      gradient.addColorStop(1, 'rgba(132,83,57,.09)');
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, this.w, this.h);
     }
@@ -1602,15 +1900,15 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
     body.dataset.digits = String(done);
 
     if (state.finished) {
-      ui.heroTitle.innerHTML = '新岁已亮，<br><em>愿你发光。</em>';
-      ui.heroCopy.innerHTML = '四组针脚，一束只属于你的星光。<br>轻点夜空，让祝福再绽放一次。';
-      ui.hint.textContent = '轻点夜空，放一束自己的烟花';
+      ui.heroTitle.innerHTML = '新岁织好，<br><em>把温暖收下。</em>';
+      ui.heroCopy.innerHTML = '四组针脚，一件只属于你的新年礼物。<br>轻点背景，让毛线烟花再开一次。';
+      ui.hint.textContent = '轻点背景，放一束毛线烟花';
       ui.hint.nextElementSibling.textContent = '祝福可保存为 PNG 贺卡';
     } else if (state.armed) {
-      ui.hint.textContent = '起针已就位，再轻点下一颗珍珠';
+      ui.hint.textContent = '起针已就位，再轻点下一枚布扣';
       ui.hint.nextElementSibling.textContent = '也可以直接拖过去';
     } else {
-      ui.hint.textContent = state.progress ? '沿着光，把下一针留在丝绒上' : '按住起针的珍珠，拖向下一颗';
+      ui.hint.textContent = state.progress ? '沿着纸样，把下一针留在软布上' : '按住起针的小线球，拖向下一枚布扣';
       ui.hint.nextElementSibling.textContent = '也可以依次轻点';
     }
     updateWishPreview();
@@ -1663,10 +1961,10 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
       if (state.sound) audio.finale();
       clearTimeout(finishTimer);
       finishTimer = setTimeout(() => body.classList.add('is-finished'), reducedMotion ? 0 : 650);
-      showToast('四组针脚全部完成', '新年快乐，愿你自在发光。', 2800);
+      showToast('四组针脚全部完成', '新年快乐，把这份温暖亲手收下。', 2800);
     } else if (digitDone) {
       const ordinals = ['一', '二', '三', '四'];
-      showToast(`第${ordinals[loc.digit]}组针脚完成`, `星光已落在「${path.digit}」上`);
+      showToast(`第${ordinals[loc.digit]}组针脚完成`, `一朵暖暖的小花落在「${path.digit}」上`);
     }
     updateUI();
   }
@@ -1685,8 +1983,8 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
     scene.reset();
     body.classList.remove('is-finished');
     ui.toast.classList.remove('show');
-    ui.heroTitle.innerHTML = '把新年，<br><em>一针针织亮。</em>';
-    ui.heroCopy.innerHTML = '接住一缕星光，穿过午夜丝绒。<br>完成四组针脚，迎来你的 2027。';
+    ui.heroTitle.innerHTML = '把新年，<br><em>一针针织暖。</em>';
+    ui.heroCopy.innerHTML = '挑一缕软软的毛线，穿过奶油色绣布。<br>完成四组针脚，把 2027 织成礼物。';
     updateUI();
     canvas.focus({ preventScroll: true });
   }
@@ -1850,7 +2148,7 @@ kbd { padding: 2px 5px; border: 1px solid rgba(212, 204, 174, .25); border-radiu
           link.click();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 5000);
-          showNote('贺卡已生成，愿你的 2027 闪闪发亮。');
+          showNote('贺卡已生成，愿你的 2027 暖暖发亮。');
           restoreExportButton();
         }, 'image/png');
       } catch (error) {
