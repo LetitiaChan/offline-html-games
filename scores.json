@@ -264,15 +264,15 @@
       "file": "松风煮茶.html",
       "title": "松风煮茶",
       "category": "茶席",
-      "total": 86.6,
+      "total": 87.1,
       "breakdown": {
         "visual": 25.35,
-        "gameplay": 21.05,
-        "audio": 13.7,
-        "craft": 17.68,
-        "creativity": 8.8
+        "gameplay": 21.54,
+        "audio": 13.8,
+        "craft": 17.66,
+        "creativity": 8.75
       },
-      "note": "最值得留下的一刻是持续扇旺炭火后，铁壶内由幽微「松风」渐转为滚沸盖颤、暖光壶影斜铺竹席并提壶注出升调热汤的沉浸视听体验；最影响体验的限制是「水将沸，听松风」及第二泡「再注水」的阶段提示未与水温实时冷却保持一致，容易误导玩家提前停火或过早注出寡淡茶汤。",
+      "note": "最值得留下的一刻是扇旺炭火后暖光漫满竹席、壶水化作“松风”鸣响，提壶注水时能听见茶盏水位随共振音调层层升高；最影响体验的限制是茶汤呈偏平哑光色面且“饮尽最后一口”后杯底仍残留一圈黄汤，连同闲置的茶罐与偏单薄的品饮视觉反馈，略微打破了收束时的真实仪式感。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
@@ -280,10 +280,10 @@
         "blindReview": true,
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T13:28:06+08:00",
-        "session": "3be876c2-30d6-45fb-8f70-f90eeaf13498",
-        "artifact": "31bddfc5d7d6efd2657ea8858fc13a407c20bca2a1f8d47f0cddf1619fcbd4ac",
-        "evidence": "e75ca88ff642fa4a111e32952fec3552afd4665882c0201de6ce007931dcc92b"
+        "reviewedAt": "2026-12-29T13:44:35+08:00",
+        "session": "cc285434-8a00-4ed6-82b2-11d6501899fd",
+        "artifact": "9037b091febaf6eb3686cd032f518071d1b39e87aa634f3cd4c0498642a8f1e1",
+        "evidence": "b70e7553d9ccb6d77ab076f2faeb1dc23cbdd0f7b0008accce8d452511634464"
       }
     },
     {
