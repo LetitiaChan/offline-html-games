@@ -8203,14 +8203,6 @@ void main() {
     lanternGlow.scale.set(0.22, 0.22, 1);
     g.add(lanternGlow);
 
-    // snow drifts against the front corners（压扁、贴墙根，避免圆鼓鼓的雪包挡住屋前）
-    for (const [dx, dz, sc] of [[-0.385, 0.265, 0.13], [0.36, 0.255, 0.145], [0.315, 0.3, 0.07]]) {
-      const drift = new THREE.Mesh(new THREE.SphereGeometry(sc, 16, 10), M.snow);
-      drift.scale.set(1.32, 0.34, 0.58);
-      drift.position.set(dx, 0.012, dz);
-      drift.receiveShadow = true;
-      g.add(drift);
-    }
     // 烟囱石檐
     const chimEave = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.03, 0.165), new THREE.MeshStandardMaterial({ map: tex.stone, roughness: 0.9 }));
     chimEave.position.set(0.17, 0.985, -0.12);
@@ -8462,25 +8454,39 @@ void main() {
 
   // ──────────────────────────────────────────────────────────────── fence ──
 
-  function buildFence(M, length, posts) {
+  function buildFence(M, length, posts, groundAt) {
     const g = new THREE.Group();
     const n = posts || Math.max(2, Math.round(length / 0.16) + 1);
+    const xs = [], bases = [], tops = [];
     for (let i = 0; i < n; i++) {
       const x = -length / 2 + (i / (n - 1)) * length;
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.19, 0.032), M.wood);
-      post.position.set(x, 0.095, 0);
+      const base = groundAt ? groundAt(x) : 0;
+      xs.push(x); bases.push(base); tops.push(base + 0.185);
+    }
+    // 每根立柱按自己脚下的雪面高度立起，雪坡上不再一端悬空
+    for (let i = 0; i < n; i++) {
+      const x = xs[i], base = bases[i], top = tops[i];
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, top - base + 0.03, 0.032), M.wood);
+      post.position.set(x, (base + top) / 2 - 0.015, 0);
       post.castShadow = true;
       g.add(post);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), M.snow);
       cap.scale.set(1.15, 0.55, 1.15);
-      cap.position.set(x, 0.196, 0);
+      cap.position.set(x, top + 0.01, 0);
       g.add(cap);
     }
-    for (const yy of [0.07, 0.145]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(length + 0.04, 0.022, 0.016), M.wood);
-      rail.position.set(0, yy, 0.02);
-      rail.castShadow = true;
-      g.add(rail);
+    // 横梁分段落连接相邻立柱，顺着坡面起伏
+    for (let i = 0; i < n - 1; i++) {
+      const x0 = xs[i], x1 = xs[i + 1], t0 = tops[i], t1 = tops[i + 1];
+      const segLen = Math.hypot(x1 - x0, t1 - t0) + 0.03;
+      const ang = Math.atan2(t1 - t0, x1 - x0);
+      for (const off of [0.12, 0.055]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.022, 0.016), M.wood);
+        rail.position.set((x0 + x1) / 2, (t0 + t1) / 2 - off, 0.02);
+        rail.rotation.z = ang;
+        rail.castShadow = true;
+        g.add(rail);
+      }
     }
     return g;
   }
@@ -9450,7 +9456,7 @@ void main() {
       prints.renderOrder = 1;
       prints.frustumCulled = false;
       dio.hill.add(prints);
-      [[-0.86, 0.80, 0.085], [-0.16, 0.62, 0.06], [1.30, 1.06, 0.06], [0.42, 1.22, 0.06]].forEach(([mx, mz, mr]) => {
+      [[-0.86, 0.80, 0.085], [-0.16, 0.62, 0.06]].forEach(([mx, mz, mr]) => {
         const mound = new THREE.Mesh(new THREE.SphereGeometry(mr, 14, 10), M.snow);
         mound.scale.set(1.4, 0.26, 0.85);
         mound.position.set(mx, H(mx, mz) + 0.004, mz);
@@ -9487,6 +9493,19 @@ void main() {
     dioRoot.add(cabin.group);
     addPop(cabin.group, 1.02, 0.7);
     dio.cabin = cabin;
+    // 墙根雪堆按地形贴地：原先挂在木屋局部坐标上（屋基在雪丘峰顶、外侧更低），会悬空
+    [[-0.385, 0.265, 0.13], [0.36, 0.255, 0.145], [0.315, 0.3, 0.07]].forEach(([dx, dz, sc], i) => {
+      const cr = Math.cos(cabin.group.rotation.y), sr = Math.sin(cabin.group.rotation.y);
+      const wx = cabin.group.position.x + cr * dx + sr * dz;
+      const wz = cabin.group.position.z - sr * dx + cr * dz;
+      const drift = new THREE.Mesh(new THREE.SphereGeometry(sc, 16, 10), M.snow);
+      drift.scale.set(1.32, 0.34, 0.58);
+      drift.position.set(wx, H(wx, wz) + 0.006, wz);
+      drift.rotation.y = cabin.group.rotation.y;
+      drift.receiveShadow = true;
+      dioRoot.add(drift);
+      addPop(drift, 1.05 + i * 0.03, 0.5);
+    });
     const smoke = Props.makeSmoke(cabin.smokeOrigin, fx.smokeTex, shared);
     cabin.group.add(smoke);
     dio.smoke = smoke;
@@ -9616,8 +9635,11 @@ void main() {
       { x: 1.46, z: 0.84, len: 0.4, ry: 0.95, d: 1.36 }
     ];
     dio.fences = fences.map((f) => {
-      const mesh = Props.buildFence(M, f.len, Math.round(f.len / 0.15) + 1);
-      mesh.position.set(f.x, H(f.x, f.z) - 0.012, f.z);
+      const cy = Math.cos(f.ry), sy = Math.sin(f.ry);
+      // 逐柱按雪面高度落地（原先前端出丘/坡面高处悬空）
+      const mesh = Props.buildFence(M, f.len, Math.round(f.len / 0.15) + 1,
+        (lx) => H(f.x + cy * lx, f.z - sy * lx));
+      mesh.position.set(f.x, 0, f.z);
       mesh.rotation.y = f.ry;
       dioRoot.add(mesh);
       addPop(mesh, f.d, 0.5);
