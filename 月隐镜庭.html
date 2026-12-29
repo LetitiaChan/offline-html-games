@@ -169,20 +169,20 @@ kbd {
 }
 .hud-tools { display: flex; gap: 8px; }
 .icon-btn {
-  width: 34px; height: 34px;
+  width: 42px; height: 42px;
   display: grid; place-items: center;
   padding: 0;
-  border: 1px solid rgba(239, 231, 214, .12);
-  background: rgba(4, 8, 11, .18);
+  border: 1px solid rgba(239, 231, 214, .14);
+  background: rgba(4, 8, 11, .24);
   color: var(--ivory-dim);
   cursor: pointer;
   pointer-events: auto;
   transition: color .25s, border-color .25s, background .25s;
   backdrop-filter: blur(4px);
 }
-.icon-btn:hover { color: var(--ivory); border-color: rgba(239, 231, 214, .3); background: rgba(4, 8, 11, .4); }
+.icon-btn:hover { color: var(--ivory); border-color: rgba(239, 231, 214, .32); background: rgba(4, 8, 11, .42); }
 .icon-btn svg {
-  width: 15px; height: 15px;
+  width: 17px; height: 17px;
   fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
 }
 .icon-btn .mute-line { opacity: 0; }
@@ -457,9 +457,12 @@ kbd {
 .focus-dial {
   position: relative;
   width: 106px; height: 106px;
-  border: 1px solid rgba(239, 231, 214, .17);
+  border: 1px solid rgba(239, 231, 214, .22);
   border-radius: 50%;
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, .28);
+  /* 深色衬底：压在亮水钵/竹筒上也能一眼读出目标金点 */
+  background: radial-gradient(circle at 50% 46%, rgba(4, 9, 12, .62), rgba(4, 9, 12, .44) 62%, rgba(4, 9, 12, .26));
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, .38), 0 2px 16px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(3px);
 }
 .dial-ticks {
   position: absolute;
@@ -521,6 +524,34 @@ kbd {
   letter-spacing: .45em;
   color: rgba(239, 231, 214, .32);
   padding-left: .45em;
+}
+/* 月纬（俯仰）刻度：贴在月枢星盘左侧的竖尺 */
+.focus-alt {
+  position: absolute;
+  right: calc(100% + 16px);
+  top: 3px;
+  width: 18px; height: 100px;
+  pointer-events: none;
+}
+.focus-alt::before {
+  content: "";
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(239, 231, 214, .32) 14%, rgba(239, 231, 214, .32) 86%, transparent);
+}
+.focus-alt i { position: absolute; left: 50%; display: block; }
+.focus-alt .alt-target {
+  width: 9px; height: 2px; margin-left: -4.5px; margin-bottom: -1px;
+  background: var(--gold-bright); box-shadow: 0 0 8px rgba(235, 213, 162, .8);
+}
+.focus-alt .alt-needle {
+  width: 15px; height: 1px; margin-left: -7.5px; margin-bottom: -.5px;
+  background: rgba(239, 231, 214, .72);
+  transition: bottom .08s linear;
+}
+.focus-alt em {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  font: 400 8px/1 var(--sans); font-style: normal; letter-spacing: .3em;
+  color: rgba(239, 231, 214, .4); white-space: nowrap; padding-left: .3em;
 }
 .focus-guide {
   position: absolute;
@@ -787,7 +818,7 @@ kbd {
 .title-right {
   position: absolute;
   right: calc(var(--edge-r) + 1.6vw);
-  bottom: calc(15vh + var(--sab));
+  top: calc(15vh + var(--sat));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -799,8 +830,9 @@ kbd {
   gap: 2.2em;
   font: 400 13px/2.1 var(--serif);
   letter-spacing: .4em;
-  color: rgba(239, 231, 214, .38);
+  color: rgba(239, 231, 214, .5);
   text-shadow: var(--shadow);
+  margin-right: 10px;
 }
 .seal {
   display: grid;
@@ -895,11 +927,14 @@ kbd {
   opacity: 0;
   transition: opacity 1s;
   text-shadow: var(--shadow);
+  padding: 16px 34px 14px;
+  border-radius: 40% / 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(3, 6, 9, .55) 0%, rgba(3, 6, 9, .32) 48%, rgba(3, 6, 9, 0) 74%);
 }
 .intro-hint.show { opacity: 1; }
-.intro-hint > div { display: flex; align-items: center; justify-content: center; gap: 6px; font: 400 10px/1 var(--sans); letter-spacing: .16em; color: rgba(239, 231, 214, .5); }
+.intro-hint > div { display: flex; align-items: center; justify-content: center; gap: 6px; font: 400 10px/1 var(--sans); letter-spacing: .16em; color: rgba(239, 231, 214, .72); }
 .intro-hint > div i { width: 1px; height: 10px; margin: 0 7px; background: var(--line); }
-.intro-hint p { margin: 13px 0 0; font: 400 11px/1.5 var(--serif); letter-spacing: .2em; color: rgba(239, 231, 214, .4); }
+.intro-hint p { margin: 13px 0 0; font: 400 11px/1.5 var(--serif); letter-spacing: .2em; color: rgba(239, 231, 214, .62); }
 .intro-hint kbd { opacity: .7; }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1493,6 +1528,8 @@ kbd {
   .focus-top p { font-size: 10px; letter-spacing: .12em; }
   .focus-dial-wrap { width: 80px; bottom: calc(100px + var(--sab)); right: 18px; }
   .focus-dial { width: 76px; height: 76px; }
+  .focus-alt { height: 72px; right: calc(100% + 10px); }
+  .focus-alt em { font-size: 7px; }
   .dial-needle { height: 26px; }
   .focus-dial > span { font-size: 8px; }
   .focus-guide { left: 20px; bottom: calc(93px + var(--sab)); gap: 10px; }
@@ -1584,25 +1621,30 @@ body.in-game.mouse-locked { cursor: none; }
   opacity: 0;
   pointer-events: none;
 }
-.dial-target.on { opacity: .9; }
+.dial-target.on { opacity: 1; }
 .dial-target i {
   position: absolute;
-  left: calc(50% - 2.5px);
-  top: 2px;
-  width: 5px;
-  height: 5px;
+  left: calc(50% - 3.5px);
+  top: 1px;
+  width: 7px;
+  height: 7px;
   background: var(--gold-bright);
   border-radius: 50%;
-  box-shadow: 0 0 9px rgba(235, 213, 162, .75);
+  box-shadow: 0 0 10px rgba(235, 213, 162, .95), 0 0 22px rgba(235, 213, 162, .5);
+  animation: dialPulse 2.2s ease-in-out infinite;
 }
 .dial-target i::after {
   content: "";
   position: absolute;
-  left: 2px;
-  top: 7px;
+  left: 3px;
+  top: 8px;
   width: 1px;
-  height: 8px;
-  background: linear-gradient(rgba(235, 213, 162, .55), transparent);
+  height: 9px;
+  background: linear-gradient(rgba(235, 213, 162, .6), transparent);
+}
+@keyframes dialPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
 }
 
 /* ── ending as an editorial epilogue, flower on the right ───── */
@@ -1806,7 +1848,7 @@ body.in-game.mouse-locked { cursor: none; }
           <span id="petalCount">0</span><em>/</em><span>3</span>
           <b>月瓣</b>
         </div>
-        <div class="hud-hint"><kbd>WASD</kbd><span>行走</span><i></i><kbd>鼠标</kbd><span>环顾</span><i></i><kbd>E</kbd><span>凝望</span></div>
+        <div class="hud-hint"><kbd>WASD</kbd><span>行走</span><i></i><kbd>点击画面</kbd><span>环顾</span><i></i><kbd>E</kbd><span>凝望</span></div>
       </div>
 
       <div id="reticle" class="reticle" aria-hidden="true"><i></i><b></b></div>
@@ -1832,6 +1874,11 @@ body.in-game.mouse-locked { cursor: none; }
       </div>
 
       <div class="focus-dial-wrap">
+        <div class="focus-alt" aria-hidden="true">
+          <i class="alt-target" id="altTarget"></i>
+          <i class="alt-needle" id="altNeedle"></i>
+          <em>月纬</em>
+        </div>
         <div class="focus-dial">
           <div class="dial-ticks"></div>
           <div class="dial-target" id="dialTarget" aria-hidden="true"><i></i></div>
@@ -1844,12 +1891,12 @@ body.in-game.mouse-locked { cursor: none; }
 
       <div class="focus-guide">
         <span class="mouse-icon"><i></i></span>
-        <div><b>移动鼠标 · 转动镜心</b><em id="focusResonance">尚未听见回声</em><small>让月枢与金色月痕重合</small></div>
+        <div><b>移动鼠标 · 转动镜心与月纬</b><em id="focusResonance">尚未听见回声</em><small>让月枢与月纬都对准金色月痕</small></div>
       </div>
 
       <div class="focus-bottom">
         <kbd>E</kbd><span>退开</span>
-        <span class="focus-arrows"><kbd>←</kbd><kbd>→</kbd> 微调</span>
+        <span class="focus-arrows"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 微调</span>
         <div class="focus-locks" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="focus-counter" id="focusCounter">一 / 三</span>
       </div>
@@ -1892,7 +1939,7 @@ body.in-game.mouse-locked { cursor: none; }
     </div>
 
     <div id="introHint" class="intro-hint" hidden>
-      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>行走</span><i></i><kbd>鼠标</kbd><span>环顾</span><i></i><kbd>E</kbd><span>凝望</span></div>
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>行走</span><i></i><kbd>点击画面</kbd><span>环顾</span><i></i><kbd>E</kbd><span>凝望</span></div>
       <p>靠近铜镜，让它替你接住月光</p>
     </div>
 
@@ -2156,13 +2203,13 @@ function saveSettings() {
 
 const QUALITY_PRESETS = {
   high: {
-    dpr: 1.7, reflect: true, reflectScale: 1.0, shadow: 2048, dof: true, bloom: .78, samples: 0,
+    dpr: 1.7, reflect: true, reflectScale: 1.0, shadow: 2048, dof: true, bloom: .78, samples: 4,
     sharpen: .26, reflectIdle: 2,
     waterEvents: 6, rippleFronts: 3, basinFlow: 2, streamBeads: 3,
     lotusDetail: 1, bambooTips: 2, fogLayers: 2, sway: .5
   },
   balanced: {
-    dpr: 1.25, reflect: true, reflectScale: .55, shadow: 1024, dof: true, bloom: .68, samples: 0,
+    dpr: 1.25, reflect: true, reflectScale: .55, shadow: 1024, dof: true, bloom: .68, samples: 2,
     sharpen: .18, reflectIdle: 2,
     waterEvents: 3, rippleFronts: 2, basinFlow: 1, streamBeads: 2,
     lotusDetail: .5, bambooTips: 1, fogLayers: 1, sway: .4
@@ -2187,7 +2234,8 @@ const DOM = {
   poemName: $('#poemName'), poemLine: $('#poemLine'), petalCounter: $('#petalCounter'),
   petalCount: $('#petalCount'), focusUI: $('#focusUI'), focusIndex: $('#focusIndex'),
   focusName: $('#focusName'), focusObjective: $('#focusObjective'), dialNeedle: $('#dialNeedle'),
-  dialDegree: $('#dialDegree'), focusResonance: $('#focusResonance'), focusCounter: $('#focusCounter'),
+  dialDegree: $('#dialDegree'), altNeedle: $('#altNeedle'), altTarget: $('#altTarget'),
+  focusResonance: $('#focusResonance'), focusCounter: $('#focusCounter'),
   title: $('#titleScreen'), locationCard: $('#locationCard'), introHint: $('#introHint'),
   pause: $('#pauseScreen'), settingsModal: $('#settingsModal'), aboutModal: $('#aboutModal'),
   ending: $('#endingScreen'), statTime: $('#statTime'), statPetals: $('#statPetals'),
@@ -2261,9 +2309,42 @@ function makeGlowTexture(size = 128) {
   });
 }
 
+let _moonMarkTex = null;
+/* 镜顶「月轮」：一圈细环托住月牙，是每段月华的落点 */
+function getMoonMarkTexture(size = 256) {
+  if (_moonMarkTex) return _moonMarkTex;
+  _moonMarkTex = canvasTexture(size, size, (ctx, w, h) => {
+    const c = w / 2;
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.strokeStyle = 'rgba(255,233,182,.95)';
+    ctx.lineWidth = w * .024;
+    ctx.beginPath(); ctx.arc(0, 0, w * .37, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,233,182,.4)';
+    ctx.lineWidth = w * .007;
+    ctx.beginPath(); ctx.arc(0, 0, w * .30, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,238,196,.96)';
+    ctx.beginPath(); ctx.arc(0, 0, w * .19, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(w * .082, -w * .028, w * .162, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(255,226,160,.85)';
+    for (let k = 0; k < 4; k++) {
+      const a = k / 4 * TAU + Math.PI / 4;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * w * .335, Math.sin(a) * w * .335, w * .013, 0, TAU); ctx.fill();
+    }
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * .2);
+    g.addColorStop(0, 'rgba(255,240,200,.45)');
+    g.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, w * .2, 0, TAU); ctx.fill();
+    ctx.restore();
+  }, { srgb: true });
+  return _moonMarkTex;
+}
+
 function makeMoonTexture(size = 512) {
-  return canvasTexture(size, size, (ctx, w, h) => {
-    const cx = w / 2, cy = h / 2;
+  return canvasTexture(size, size, (ctx, w, h) => {    const cx = w / 2, cy = h / 2;
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, w * .395, 0, TAU); ctx.clip();
     const disc = ctx.createRadialGradient(cx - w * .08, cy - h * .1, w * .02, cx, cy, w * .42);
@@ -2782,7 +2863,7 @@ function makeMirrorFaceMaps(size = 512) {
       albedo[p + 1] = lerp(warm - 14, 132, tarnish);
       albedo[p + 2] = lerp(warm - 42, 106, tarnish);
       albedo[p + 3] = 255;
-      const v = Math.round(clamp(.065 + (polish - .5) * .008 + edge * .16 + blotch * .06 + (grain - .5) * .02, .045, .34) * 255);
+      const v = Math.round(clamp(.10 + (polish - .5) * .012 + edge * .16 + blotch * .06 + (grain - .5) * .02, .075, .36) * 255);
       rough[p] = rough[p + 1] = rough[p + 2] = v; rough[p + 3] = 255;
       height[i] = swirl * .5 + grain * .1 + (polish - .5) * .06 - tarnish * .2;
     }
@@ -3572,6 +3653,11 @@ function makeMaterials() {
     color: 0xc4a15e, metalness: 1, roughness: .19, envMapIntensity: 1.9,
     emissive: 0x30220e, emissiveIntensity: .22
   });
+  // 镜框上的金铆钉：略粗的磨砂金，避免镜面级高光在球面上碎成方格亮点
+  MAT.goldStud = new T.MeshStandardMaterial({
+    color: 0xc9a765, metalness: 1, roughness: .42, envMapIntensity: 1.25,
+    emissive: 0x2a1e0c, emissiveIntensity: .18
+  });
   MAT.mirror = new T.MeshPhysicalMaterial({
     ...makeMirrorFaceMaps(512),
     color: 0xffe9c8, metalness: 1, roughness: 1,
@@ -3845,7 +3931,8 @@ function buildSkyAndLights() {
       void main() {
         float d = length(gl_PointCoord - .5);
         float a = smoothstep(.5, .05, d);
-        gl_FragColor = vec4(vColor * 1.9, a * vAlpha * .72);
+        // 亮度压在泛光阈值之下：星子保持针尖般的清楚，不再被泛光糊成方格
+        gl_FragColor = vec4(vColor * 1.25, a * vAlpha * .66);
       }`
   });
   const stars = new T.Points(sg, sm);
@@ -4174,20 +4261,20 @@ class PostFX {
     this.time = 0;
     this.flash = 0;
 
+    this.samples = (QUALITY_PRESETS[settings.quality] || QUALITY_PRESETS.high).samples || 0;
     this.sceneRT = new T.WebGLRenderTarget(1, 1, {
       minFilter: T.LinearFilter, magFilter: T.LinearFilter,
-      type: RT_TYPE, depthBuffer: true, stencilBuffer: false
+      type: RT_TYPE, depthBuffer: true, stencilBuffer: false, samples: this.samples
     });
     this.sceneRT.texture.colorSpace = T.NoColorSpace;
     this.sceneRT.depthTexture = new T.DepthTexture(1, 1);
     this.sceneRT.depthTexture.format = T.DepthFormat;
     this.sceneRT.depthTexture.type = T.UnsignedIntType;
 
-    this.brightRT = this.makeRT(1, 1);
-    this.bloomA = this.makeRT(1, 1);
-    this.bloomB = this.makeRT(1, 1);
-    this.bloomC = this.makeRT(1, 1);
-    this.bloomD = this.makeRT(1, 1);
+    this.BLOOM_LEVELS = 5;
+    this.bloomSizes = [];
+    this.bloomDown = Array.from({ length: this.BLOOM_LEVELS }, () => this.makeRT(1, 1));
+    this.bloomUp = Array.from({ length: this.BLOOM_LEVELS - 1 }, () => this.makeRT(1, 1));
     this.blurA = this.makeRT(1, 1);
     this.blurB = this.makeRT(1, 1);
 
@@ -4228,12 +4315,52 @@ class PostFX {
           gl_FragColor = sum;
         }`
     });
+    // 13-tap 下采样（Jimenez）：逐级缩小形成连续柔和的月晕，5-tap 稀疏采样会留下规则点阵
+    this.downMat = new T.ShaderMaterial({
+      uniforms: { tInput: { value: null }, uTexel: { value: new T.Vector2(1, 1) } },
+      depthTest: false, depthWrite: false, vertexShader: FS_VERT,
+      fragmentShader: `
+        uniform sampler2D tInput; uniform vec2 uTexel; varying vec2 vUv;
+        void main() {
+          vec2 t = uTexel;
+          vec3 a = texture2D(tInput, vUv + t * vec2(-2.0, 2.0)).rgb;
+          vec3 b = texture2D(tInput, vUv + t * vec2(0.0, 2.0)).rgb;
+          vec3 c = texture2D(tInput, vUv + t * vec2(2.0, 2.0)).rgb;
+          vec3 d = texture2D(tInput, vUv + t * vec2(-2.0, 0.0)).rgb;
+          vec3 e = texture2D(tInput, vUv).rgb;
+          vec3 f = texture2D(tInput, vUv + t * vec2(2.0, 0.0)).rgb;
+          vec3 g = texture2D(tInput, vUv + t * vec2(-2.0, -2.0)).rgb;
+          vec3 h = texture2D(tInput, vUv + t * vec2(0.0, -2.0)).rgb;
+          vec3 i = texture2D(tInput, vUv + t * vec2(2.0, -2.0)).rgb;
+          vec3 j = texture2D(tInput, vUv + t * vec2(-1.0, 1.0)).rgb;
+          vec3 k = texture2D(tInput, vUv + t * vec2(1.0, 1.0)).rgb;
+          vec3 l = texture2D(tInput, vUv + t * vec2(-1.0, -1.0)).rgb;
+          vec3 m = texture2D(tInput, vUv + t * vec2(1.0, -1.0)).rgb;
+          vec3 col = e * .125 + (j + k + l + m) * .125 + (a + c + g + i) * .03125 + (b + d + f + h) * .0625;
+          gl_FragColor = vec4(col, 1.0);
+        }`
+    });
+    // 9-tap 帐篷上采样：把粗一级的光晕平滑地叠回细一级
+    this.upMat = new T.ShaderMaterial({
+      uniforms: { tLow: { value: null }, tHigh: { value: null }, uTexel: { value: new T.Vector2(1, 1) } },
+      depthTest: false, depthWrite: false, vertexShader: FS_VERT,
+      fragmentShader: `
+        uniform sampler2D tLow, tHigh; uniform vec2 uTexel; varying vec2 vUv;
+        void main() {
+          vec2 t = uTexel;
+          vec3 c = texture2D(tLow, vUv).rgb * 4.0;
+          c += (texture2D(tLow, vUv + vec2(t.x, 0.0)).rgb + texture2D(tLow, vUv - vec2(t.x, 0.0)).rgb
+              + texture2D(tLow, vUv + vec2(0.0, t.y)).rgb + texture2D(tLow, vUv - vec2(0.0, t.y)).rgb) * 2.0;
+          c += texture2D(tLow, vUv + t).rgb + texture2D(tLow, vUv - t).rgb
+             + texture2D(tLow, vUv + vec2(t.x, -t.y)).rgb + texture2D(tLow, vUv + vec2(-t.x, t.y)).rgb;
+          gl_FragColor = vec4(c / 16.0 + texture2D(tHigh, vUv).rgb, 1.0);
+        }`
+    });
     this.finalMat = new T.ShaderMaterial({
       uniforms: {
         tScene: { value: this.sceneRT.texture },
         tDepth: { value: this.sceneRT.depthTexture },
-        tBloom1: { value: this.bloomA.texture },
-        tBloom2: { value: this.bloomC.texture },
+        tBloom: { value: null },
         tBlur: { value: this.blurA.texture },
         uResolution: { value: new T.Vector2(1, 1) },
         uTime: { value: 0 },
@@ -4253,7 +4380,7 @@ class PostFX {
       vertexShader: FS_VERT,
       fragmentShader: `
         precision highp float;
-        uniform sampler2D tScene, tDepth, tBloom1, tBloom2, tBlur;
+        uniform sampler2D tScene, tDepth, tBloom, tBlur;
         uniform vec2 uResolution;
         uniform float uTime, uExposure, uBloom, uDof, uSharpen, uFocus, uGrain, uVignette, uNear, uFar, uFlash;
         varying vec2 vUv;
@@ -4307,7 +4434,8 @@ class PostFX {
             base += (base - (n4 + s4 + e4 + w4) * .25) * uSharpen;
           }
 
-          vec3 bloom = texture2D(tBloom1, uv).rgb * .64 + texture2D(tBloom2, uv).rgb * .85;
+          // 整条 mip 链叠加后的月晕总量约为单级亮部的数倍，统一在此折算回原强度
+          vec3 bloom = texture2D(tBloom, uv).rgb * .30;
           float bloomMask = smoothstep(0.0, .2, luma(base));
           base += bloom * uBloom * (.72 + bloomMask * .28);
 
@@ -4359,12 +4487,15 @@ class PostFX {
       this.sceneRT.depthTexture.needsUpdate = true;
     }
     const hw = Math.max(2, Math.floor(fw * .5)), hh = Math.max(2, Math.floor(fh * .5));
-    const qw = Math.max(2, Math.floor(fw * .25)), qh = Math.max(2, Math.floor(fh * .25));
-    this.brightRT.setSize(hw, hh);
-    this.bloomA.setSize(hw, hh);
-    this.bloomB.setSize(hw, hh);
-    this.bloomC.setSize(qw, qh);
-    this.bloomD.setSize(qw, qh);
+    this.bloomSizes = [];
+    let bw = hw, bh = hh;
+    for (let i = 0; i < this.BLOOM_LEVELS; i++) {
+      this.bloomSizes.push([bw, bh]);
+      this.bloomDown[i].setSize(bw, bh);
+      if (i < this.bloomUp.length) this.bloomUp[i].setSize(bw, bh);
+      bw = Math.max(2, Math.floor(bw * .5));
+      bh = Math.max(2, Math.floor(bh * .5));
+    }
     this.blurA.setSize(hw, hh);
     this.blurB.setSize(hw, hh);
     this.finalMat.uniforms.uResolution.value.set(fw, fh);
@@ -4375,6 +4506,12 @@ class PostFX {
     this.finalMat.uniforms.uDof.value = q.dof ? 1 : 0;
     this.finalMat.uniforms.uSharpen.value = q.sharpen || 0;
     this.finalMat.uniforms.uBloom.value = q.bloom;
+    const targetSamples = q.samples || 0;
+    if (targetSamples !== this.samples) {
+      this.samples = targetSamples;
+      this.sceneRT.samples = targetSamples;
+      this.sceneRT.dispose();
+    }
     this.resize(innerWidth, innerHeight);
   }
   pass(material, target) {
@@ -4396,23 +4533,23 @@ class PostFX {
     // bright pass to half-res
     this.brightMat.uniforms.tInput.value = this.sceneRT.texture;
     this.brightMat.uniforms.uThreshold.value = HDR_RT_SUPPORTED ? 1.06 : .82;
-    this.pass(this.brightMat, this.brightRT);
+    this.pass(this.brightMat, this.bloomDown[0]);
 
-    this.blurMat.uniforms.tInput.value = this.brightRT.texture;
-    this.blurMat.uniforms.uDir.value.set(1 / this.bloomB.width, 0);
-    this.pass(this.blurMat, this.bloomA);
-    this.blurMat.uniforms.tInput.value = this.bloomA.texture;
-    this.blurMat.uniforms.uDir.value.set(0, 1 / this.bloomB.height);
-    this.pass(this.blurMat, this.bloomB);
-    // another, wider breath
-    this.copyMat.uniforms.tInput.value = this.bloomB.texture;
-    this.pass(this.copyMat, this.bloomC);
-    this.blurMat.uniforms.tInput.value = this.bloomC.texture;
-    this.blurMat.uniforms.uDir.value.set(1.9 / this.bloomC.width, 0);
-    this.pass(this.blurMat, this.bloomD);
-    this.blurMat.uniforms.tInput.value = this.bloomD.texture;
-    this.blurMat.uniforms.uDir.value.set(0, 1.9 / this.bloomC.height);
-    this.pass(this.blurMat, this.bloomC);
+    // 逐级 13-tap 下采样，再逐级 9-tap 帐篷上采样叠回
+    for (let i = 1; i < this.BLOOM_LEVELS; i++) {
+      const src = this.bloomDown[i - 1];
+      this.downMat.uniforms.tInput.value = src.texture;
+      this.downMat.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
+      this.pass(this.downMat, this.bloomDown[i]);
+    }
+    let bloomAcc = this.bloomDown[this.BLOOM_LEVELS - 1];
+    for (let i = this.BLOOM_LEVELS - 2; i >= 0; i--) {
+      this.upMat.uniforms.tLow.value = bloomAcc.texture;
+      this.upMat.uniforms.tHigh.value = this.bloomDown[i].texture;
+      this.upMat.uniforms.uTexel.value.set(1 / bloomAcc.width, 1 / bloomAcc.height);
+      this.pass(this.upMat, this.bloomUp[i]);
+      bloomAcc = this.bloomUp[i];
+    }
 
     // lower-res whole scene for the soft-focus veil
     if (q.dof) {
@@ -4427,8 +4564,7 @@ class PostFX {
     }
 
     const u = this.finalMat.uniforms;
-    u.tBloom1.value = this.bloomB.texture;
-    u.tBloom2.value = this.bloomC.texture;
+    u.tBloom.value = this.bloomUp[0].texture;
     u.tBlur.value = this.blurA.texture;
     u.uTime.value = t;
     u.uExposure.value = this.exposure;
@@ -4673,6 +4809,16 @@ function buildPondLife() {
   // lily pads
   const padGeo = new T.CircleGeometry(1, 30, .22, TAU - .42);
   padGeo.rotateX(-HALF_PI);
+  // 叶缘微微上卷，暗夜里荷叶不再读成一张平圆片
+  {
+    const pp = padGeo.attributes.position;
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i), z = pp.getZ(i);
+      const r = Math.hypot(x, z);
+      pp.setY(i, pp.getY(i) + r * r * .09 + Math.sin(Math.atan2(z, x) * 4) * .02 * r * r);
+    }
+    padGeo.computeVertexNormals();
+  }
   const pads = new T.InstancedMesh(padGeo, MAT.lily, 27);
   pads.receiveShadow = true;
   garden.add(pads);
@@ -4869,6 +5015,15 @@ function buildPondLife() {
   const lotusGroup = buildLotus();
   lotusGroup.position.set(0, .86, 0);
   island.add(lotusGroup);
+  // 莲心上方的月轮：归潮镜的月光落点
+  const lotusMark = new T.Sprite(new T.SpriteMaterial({
+    map: getMoonMarkTexture(), color: 0xffe6b0, transparent: true,
+    blending: T.AdditiveBlending, depthWrite: false, opacity: .4, toneMapped: false
+  }));
+  lotusMark.position.set(0, MOON_MARK_Y[2] - .04, 0);
+  lotusMark.scale.setScalar(.86);
+  island.add(lotusMark);
+  animated.lotusMark = lotusMark;
 
   const lotusFill = new T.PointLight(0xffd9b0, 6.2, 6.5, 2);
   lotusFill.position.set(.2, 1.8, 3.2);
@@ -6154,9 +6309,7 @@ function buildDistantTorii() {
     body.scale.set(1, 1.25, 1); body.position.y = 1.28; lamp.add(body);
     addGlowSprite(lamp, 0xffb76a, .28, .1, new T.Vector3(0, 1.28, 0));
   });
-  // the light of somewhere else, waiting at the far end
-  const endGlow = new T.PointLight(0xffb474, 2.4, 5, 2);
-  endGlow.position.set(0, 1.1, 1.3); g.add(endGlow);
+  // 远端的灯笼交由自发光与光晕表现（少一盏点光源，所有 PBR 着色器都更短）
 }
 
 /* ── little human touches: basin, stele, offering, paper tags ────────────── */
@@ -6495,8 +6648,8 @@ function buildTsukubai() {
     moss.scale.set(1.2, .28, .9); g.add(moss);
   }
   const glow = addGlowSprite(g, 0x92bac4, 1.2, .08, new T.Vector3(0, .26, 0));
-  const light = new T.PointLight(0x799eac, 1.6, 2.6, 2);
-  light.position.set(0, .6, 0); g.add(light);
+  // 水钵的冷光由光晕表现，不再单占一盏点光源
+  const light = null;
   animated.basin = {
     group: g, water: basinWater, surfaceMat, waterBody, waterline, basinNormal,
     stream, streamCore, streamCore2, streamMat: flowMat, streamBasicMat,
@@ -6713,20 +6866,26 @@ function buildPetalCollectibles() {
 const MIRROR_DEFS = [
   {
     id: 0, name: '衔 月', short: '衔月', pos: new T.Vector3(-8.75, 0, 2.0),
-    initialAngle: .48, targetId: 1,
+    initialAngle: .48, initialTilt: -.17, targetId: 1,
     object: '渡影', line: '西镜 · 衔月'
   },
   {
     id: 1, name: '渡 影', short: '渡影', pos: new T.Vector3(-6.75, 0, -8.0),
-    initialAngle: 3.62, targetId: 2,
+    initialAngle: 3.62, initialTilt: .28, targetId: 2,
     object: '归潮', line: '北镜 · 渡影'
   },
   {
     id: 2, name: '归 潮', short: '归潮', pos: new T.Vector3(6.85, 0, -7.6),
-    initialAngle: 2.28, targetId: -1,
+    initialAngle: 2.28, initialTilt: -.12, targetId: -1,
     object: '莲心', line: '东镜 · 归潮'
   }
 ];
+// 月纬（俯仰）的可调范围：向下可压到水面，向上可仰到屋檐
+const TILT_MIN = -.5, TILT_MAX = .8;
+// 每面镜真正的月光落点高度：下一面镜顶的月轮、最后是莲心上方
+const MOON_MARK_Y = [2.95, 3.3, 2.85];
+// 每面镜自己顶上的月轮高度：镜 1、镜 2 的月轮正好是上一面镜的落点
+const MARK_Y_ON_MIRROR = [2.45, MOON_MARK_Y[0], MOON_MARK_Y[1]];
 
 function buildMirrors() {
   mirrors = MIRROR_DEFS.map((def, i) => {
@@ -6751,6 +6910,7 @@ function buildMirrors() {
 
     const head = new T.Group();
     head.position.y = 1.46;
+    head.rotation.order = 'YXZ';
     g.add(head);
     const outer = new T.Mesh(new T.TorusGeometry(.8, .042, 8, 72), MAT.bronze);
     outer.castShadow = true; head.add(outer);
@@ -6759,7 +6919,7 @@ function buildMirrors() {
     // four small studs
     for (let k = 0; k < 4; k++) {
       const a = k / 4 * TAU + Math.PI / 4;
-      const stud = new T.Mesh(new T.SphereGeometry(.045, 8, 6), MAT.gold);
+      const stud = new T.Mesh(new T.SphereGeometry(.042, 16, 12), MAT.goldStud);
       stud.position.set(Math.cos(a) * .8, Math.sin(a) * .8, 0);
       head.add(stud);
     }
@@ -6801,13 +6961,15 @@ function buildMirrors() {
     const tassel = new T.Mesh(new T.ConeGeometry(.09, .28, 7), new T.MeshStandardMaterial({ color: 0x6d2930, roughness: .8 }));
     tassel.position.y = -1.28; tassel.rotation.z = Math.PI; head.add(tassel);
 
-    // target crystal floats above the next mirror; here it belongs to the mirror's own spine
-    const targetGlow = addGlowSprite(g, 0xe4cd90, 1.7, 0, new T.Vector3(0, 2.45, 0));
-    const targetCore = new T.Mesh(new T.OctahedronGeometry(.09, 0), new T.MeshStandardMaterial({
-      color: 0xdac38e, emissive: 0xc69d55, emissiveIntensity: .2,
-      metalness: .75, roughness: .24, transparent: true, opacity: .8
+    // 镜顶的月轮：月光真正的落点（第 1、2 面镜的月轮高度 = 上一面镜的仰角目标）
+    const markY = MARK_Y_ON_MIRROR[i];
+    const targetGlow = addGlowSprite(g, 0xe4cd90, 1.7, 0, new T.Vector3(0, markY, 0));
+    const targetCore = new T.Sprite(new T.SpriteMaterial({
+      map: getMoonMarkTexture(), color: 0xffe6b0, transparent: true,
+      blending: T.AdditiveBlending, depthWrite: false, opacity: .8, toneMapped: false
     }));
-    targetCore.position.set(0, 2.45, 0); g.add(targetCore);
+    targetCore.scale.setScalar(.62);
+    targetCore.position.set(0, markY, 0); g.add(targetCore);
     const mirrorHalo = addGlowSprite(head, 0xdbe7df, 2.5, .05, new T.Vector3(0, 0, -.12));
     const pillarMat = new T.SpriteMaterial({
       map: makePillarTexture(), color: 0xffe2a7, transparent: true,
@@ -6845,7 +7007,7 @@ function buildMirrors() {
     return {
       def, group: g, head, disc, crescent, rimGlow, crystalGlow, frontGlow, targetGlow,
       targetCore, beam, rune, tassel, cord, mirrorHalo, pillar,
-      angle: def.initialAngle, targetAngle: 0, active: i === 0, locked: false,
+      angle: def.initialAngle, tilt: def.initialTilt, targetAngle: 0, targetTilt: 0, active: i === 0, locked: false,
       focusPos, focusTarget: new T.Vector3(def.pos.x, 1.48, def.pos.z),
       glowPhase: rand() * 10
     };
@@ -6858,18 +7020,19 @@ function buildMirrors() {
 
   // target angles are computed after all positions exist
   mirrors.forEach((m, i) => {
-    const target = i < 2 ? mirrors[MIRROR_DEFS[i].targetId].group.position : new T.Vector3(WORLD.island.x, 0, WORLD.island.z);
-    const dx = target.x - m.group.position.x;
-    const dz = target.z - m.group.position.z;
-    m.targetAngle = Math.atan2(dx, dz);
+    const target = mirrorTargetWorld(i);
+    const aim = mirrorAim(m, target);
+    m.targetAngle = aim.yaw;
+    m.targetTilt = aim.tilt;
     m.head.rotation.y = m.angle;
+    m.head.rotation.x = m.tilt;
   });
 }
 
 
 const mirrorCubeTargets = [];
 function buildMirrorReflections() {
-  const size = settings.quality === 'low' ? 64 : 128;
+  const size = settings.quality === 'low' ? 64 : settings.quality === 'balanced' ? 128 : 256;
   const cubeCam = new T.CubeCamera(.12, 90, new T.WebGLCubeRenderTarget(size, {
     type: RT_TYPE, generateMipmaps: false
   }));
@@ -7008,7 +7171,7 @@ class Beam {
     const powered = mirror.active || mirror.locked;
     this.group.visible = powered;
     if (!powered) return;
-    const dir = new T.Vector3(Math.sin(mirror.angle), 0, Math.cos(mirror.angle));
+    const dir = mirrorDir(mirror.angle, mirror.tilt, new T.Vector3());
     const start = mirror.group.position.clone(); start.y = 1.46;
     start.addScaledVector(dir, .12);
     let end;
@@ -7016,13 +7179,12 @@ class Beam {
     let connected = false;
     if (targetPos) {
       const toTarget = new T.Vector3().subVectors(targetPos, mirror.group.position);
-      const targetAngle = Math.atan2(toTarget.x, toTarget.z);
-      const diff = Math.abs(angleDelta(targetAngle, mirror.angle));
+      const diff = Math.acos(clamp(dir.dot(toTarget) / (toTarget.length() || 1e-4), -1, 1));
       if (diff < .14) {
         const dist = toTarget.length();
-        end = start.clone().addScaledVector(dir, Math.min(dist, 18)).setY(1.46);
+        end = start.clone().addScaledVector(dir, Math.min(dist, 18));
         if (diff < .11) {
-          end = targetPos.clone(); end.y = 1.46;
+          end = targetPos.clone();
           connected = true;
         }
       }
@@ -7663,8 +7825,6 @@ function buildFloatingLanterns() {
     // 光晕只做烛火周围的一小圈，避免把花瓣中心烧成一片白
     const glow = addGlowSprite(g, 0xff9e62, .18, .025, new T.Vector3(0, .18, 0));
     const flame = addGlowSprite(g, 0xffd08a, .04, .06, new T.Vector3(0, .185, 0));
-    const light = new T.PointLight(0xffa860, .12, 1.4, 2);
-    light.position.set(0, .25, 0); g.add(light);
     g.userData.phase = rand() * TAU;
     animated.floatingLanterns.push({ group: g, glow, flame, baseX: x, baseZ: z, idx });
   });
@@ -7674,7 +7834,7 @@ function buildReedsAndLights() {
   buildStoneLantern(-4.3, 6.75, 1, -.2, true);
   buildStoneLantern(5.55, 4.45, .93, .35, false);
   buildStoneLantern(-9.9, -8.0, .83, .5, false);
-  buildStoneLantern(9.5, -2.1, .78, -.25, true);
+  buildStoneLantern(9.5, -2.1, .78, -.25, false);
 }
 
 /* ── sky/star updates, garden breathing ──────────────────────────────────── */
@@ -7749,11 +7909,19 @@ function updateEnvironment(t, frameDt = dt) {
     lotus.time = t;
     updateLotusMatrices(lotus.bloom);
     if (S.phase === 'focus' && S.focusIndex === 2) {
-      const aim = clamp(1 - Math.abs(angleDelta(mirrors[2].targetAngle, mirrors[2].angle)) / .38, 0, 1);
+      const aim = clamp(1 - mirrorAimError(mirrors[2], mirrorTargetWorld(2)) / .38, 0, 1);
       lotus.aura.material.opacity += aim * .2;
       lotus.aura.scale.setScalar(lotus.aura.scale.x + aim * .35);
       if (lotus.light) lotus.light.intensity += aim * .45;
     }
+  }
+  if (animated.lotusMark) {
+    const lm = animated.lotusMark;
+    lm.material.rotation += frameDt * .12;
+    const near = S.phase === 'focus' && S.focusIndex === 2 ? 1 : 0;
+    lm.material.opacity = (.38 + (mirrors[2] && mirrors[2].locked ? .3 : 0) + near * .16 + Math.sin(t * 1.4) * .05)
+      * (1 - smoothstep(.2, .62, lotus ? lotus.bloom : 0));
+    lm.scale.setScalar(.86 + near * .08 + Math.sin(t * 1.1) * .02);
   }
   if (animated.islandEmber) {
     animated.islandEmber.material.opacity = .26 + Math.sin(t * 5.6) * .05;
@@ -8048,6 +8216,7 @@ async function bootGarden() {
   buildDistantTorii();
   buildMirrors();
   buildPetalCollectibles();
+  normalizeLitMaterials();
   if (!LOGIC_ONLY) buildMirrorReflections();
   setBoot(...steps[7]);
   await nextFrame();
@@ -8059,6 +8228,7 @@ async function bootGarden() {
   buildHorizonMist();
   buildWaterRipples();
   buildFloatingLanterns();
+  normalizeLitMaterials();
 
   if (!LOGIC_ONLY) post = new PostFX();
   applyQuality('init');
@@ -8179,7 +8349,6 @@ function beginGame(options = {}) {
     DOM.locationCard.hidden = true;
     DOM.introHint.hidden = true;
     updateObjective();
-    if (!SHOT) requestPointerLock();
   } else {
     if (IS_TOUCH) DOM.introHint.innerHTML = '<div><span>左侧摇杆 · 行走</span><i></i><span>右侧拖动 · 环顾</span><i></i><span>轻触按钮 · 凝望</span></div><p>靠近铜镜，让它替你接住月光</p>';
     setCinema(true);
@@ -8216,8 +8385,9 @@ function beginGame(options = {}) {
       DOM.introHint.classList.remove('show');
       setTimeout(() => { DOM.introHint.hidden = true; }, 900);
       setCinema(false);
+      // 不自动抢占鼠标：先让玩家看清庭院，点击画面后再锁定鼠标环顾（HUD 按钮始终可点）
+      if (!IS_TOUCH) showToast('点击画面 · 用鼠标环顾四周', 3600);
     }, 3050);
-    requestPointerLock();
   }
   if (IS_TOUCH) {
     DOM.hud.classList.add('touch-hud');
@@ -8395,10 +8565,14 @@ function onMouseMove(e) {
     titleMouse.ty = -((e.clientY / innerHeight) * 2 - 1);
     return;
   }
+  // 鼠标停在按钮 / 弹窗上时不动镜头（虚拟指针环境下点 HUD 不会把视角甩飞）
+  if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea, .pause-screen, .title-screen, .ending-screen, .modal')) return;
+  // 指针锁定瞬间或光标突然跳位时的异常位移直接丢弃，避免镜头骤转
+  if (Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return;
   if (S.phase === 'focus' && S.focusIndex >= 0) {
     if (!pointerLocked && !draggingLook) return;
     if (S.focusT < .72) return;
-    rotateFocusMirror(e.movementX * .0035 * settings.sensitivity);
+    rotateFocusMirror(e.movementX * .0035 * settings.sensitivity, -e.movementY * .0035 * settings.sensitivity);
     return;
   }
   if (S.phase === 'play' || S.phase === 'post') {
@@ -8419,6 +8593,8 @@ function onPointerDown(e) {
     draggingLook = true;
     dragPointerId = e.pointerId;
     DOM.canvas.setPointerCapture?.(e.pointerId);
+    // 点击画面才请求锁定鼠标：未锁定时 HUD 按钮可正常点击，拖动也能环顾
+    if (!SHOT && S.phase !== 'focus') requestPointerLock();
   }
 }
 function onPointerUp(e) {
@@ -8477,7 +8653,7 @@ function setupTouch() {
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
     if (S.phase === 'focus') {
-      if (S.focusT > .7) rotateFocusMirror(dx * .0075 * settings.sensitivity);
+      if (S.focusT > .7) rotateFocusMirror(dx * .0075 * settings.sensitivity, -dy * .0075 * settings.sensitivity);
     } else if (S.phase === 'play' || S.phase === 'post') {
       player.yaw -= dx * .004 * settings.sensitivity;
       player.pitch -= dy * .004 * settings.sensitivity;
@@ -8726,19 +8902,78 @@ function togglePhoto(force) {
   DOM.photoHint.hidden = !on;
   DOM.prompt.classList.remove('show');
   DOM.reticle.classList.remove('can');
-  if (DOM.touchUI) DOM.touchUI.hidden = on;
+  if (DOM.touchUI) DOM.touchUI.hidden = on || !IS_TOUCH;
   if (on) showToast('留影模式 · 按 P 退出', 2000);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    FOCUS — to look into a bronze mirror until it remembers the moon
    ═══════════════════════════════════════════════════════════════════════════ */
-function mirrorTargetWorld(i) {
-  if (i < 2) {
+let _neutralTex = null;
+function getNeutralTextures() {
+  if (_neutralTex) return _neutralTex;
+  const solid = (r, g, b) => {
+    const t = new T.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1, T.RGBAFormat);
+    t.colorSpace = T.NoColorSpace;
+    t.wrapS = t.wrapT = T.ClampToEdgeWrapping;
+    t.minFilter = t.magFilter = T.LinearFilter;
+    t.needsUpdate = true;
+    return t;
+  };
+  _neutralTex = { white: solid(255, 255, 255), flatNormal: solid(128, 128, 255) };
+  return _neutralTex;
+}
+/* 把所有 PBR 材质缺省的贴图槽补成 1×1 中性贴图（白只乘 1、平坦法线不改法线），
+   让它们共用同一份着色器程序，显著缩短首帧的着色器编译时间，外观不变。 */
+function normalizeLitMaterials() {
+  const { white, flatNormal } = getNeutralTextures();
+  const seen = new Set();
+  scene.traverse(obj => {
+    const mats = obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+    for (const m of mats) {
+      if (!m || seen.has(m)) continue;
+      seen.add(m);
+      if (!m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial) continue;
+      if (m.alphaMap || m.aoMap || m.bumpMap || m.displacementMap || m.lightMap) continue;
+      if (!m.map) m.map = white;
+      if (!m.normalMap) m.normalMap = flatNormal;
+      if (!m.roughnessMap) m.roughnessMap = white;
+      if (!m.metalnessMap) m.metalnessMap = white;
+      if (!m.emissiveMap) m.emissiveMap = white;
+      m.needsUpdate = true;
+    }
+  });
+}
+
+function mirrorTargetWorld(i) {  if (i < 2) {
     const t = mirrors[i + 1].group.position;
-    return new T.Vector3(t.x, 1.46, t.z);
+    return new T.Vector3(t.x, MOON_MARK_Y[i], t.z);
   }
-  return new T.Vector3(WORLD.island.x, 1.36, WORLD.island.z);
+  return new T.Vector3(WORLD.island.x, MOON_MARK_Y[2], WORLD.island.z);
+}
+// 镜心的月光方向：先水平（angle），再俯仰（tilt）
+function mirrorDir(angle, tilt, out = new T.Vector3()) {
+  const ct = Math.cos(tilt);
+  return out.set(Math.sin(angle) * ct, Math.sin(tilt), Math.cos(angle) * ct);
+}
+// 从镜心 (y=1.46) 指向目标点所需的水平角与仰角
+function mirrorAim(m, targetPos) {
+  const dx = targetPos.x - m.group.position.x;
+  const dy = targetPos.y - 1.46;
+  const dz = targetPos.z - m.group.position.z;
+  const hz = Math.hypot(dx, dz) || 1e-4;
+  return { yaw: Math.atan2(dx, dz), tilt: Math.atan2(dy, hz) };
+}
+const _aimDir = new T.Vector3();
+// 当前月华方向与目标方向的球面夹角（弧度）
+function mirrorAimError(m, targetPos) {
+  const dx = targetPos.x - m.group.position.x;
+  const dy = targetPos.y - 1.46;
+  const dz = targetPos.z - m.group.position.z;
+  const len = Math.hypot(dx, dy, dz) || 1e-4;
+  const dir = mirrorDir(m.angle, m.tilt, _aimDir);
+  const dot = clamp((dir.x * dx + dir.y * dy + dir.z * dz) / len, -1, 1);
+  return Math.acos(dot);
 }
 
 
@@ -8778,13 +9013,15 @@ function enterFocus(index) {
   DOM.focusIndex.textContent = `三重铜镜 · 其${['一', '二', '三'][index]}`;
   DOM.focusName.textContent = m.def.name;
   DOM.focusObjective.textContent = index < 2 ? `引月华，照向${index === 0 ? '北镜' : '东镜'}「${m.def.object}」` : '引最后一缕月华，归入莲心';
-  if (IS_TOUCH) { const g = $('.focus-guide b'); if (g) g.textContent = '拖动画面 · 转动镜心'; }
+  if (IS_TOUCH) { const g = $('.focus-guide b'); if (g) g.textContent = '拖动画面 · 转动镜心与月纬'; }
   DOM.focusCounter.textContent = `${['一', '二', '三'][index]} / 三`;
   const pips = $$('.focus-locks i');
   pips.forEach((p, i) => p.classList.toggle('on', S.solved[i] || i === index));
   DOM.dialDegree.textContent = String(Math.round(mod(m.angle * 180 / Math.PI, 360))).padStart(3, '0') + '°';
+  if (DOM.altNeedle) DOM.altNeedle.style.bottom = tiltToPct(m.tilt) + '%';
   updateDialTarget(m);
-  if (DOM.touchUI) {
+  if (!SHOT && !IS_TOUCH) requestPointerLock();
+  if (IS_TOUCH && DOM.touchUI) {
     DOM.touchUI.hidden = false;
     DOM.touchUI.classList.add('focus-mode');
     DOM.touchAction.hidden = false;
@@ -8800,11 +9037,13 @@ function enterFocus(index) {
   sound.focusIn();
 }
 
-function rotateFocusMirror(amount) {
+function rotateFocusMirror(amount, tiltAmount = 0) {
   const m = mirrors[S.focusIndex];
   if (!m || m.locked) return;
   m.angle = mod(m.angle + amount, TAU);
+  m.tilt = clamp(m.tilt + tiltAmount, TILT_MIN, TILT_MAX);
   m.head.rotation.y = m.angle;
+  m.head.rotation.x = m.tilt;
   m.beam.group.visible = true;
 }
 
@@ -8825,11 +9064,12 @@ function updateFocus(dt) {
     if (S.focusT >= .55 && !m.locked) {
       if (keys.ArrowRight) rotateFocusMirror(dt * 1.65 * settings.sensitivity);
       if (keys.ArrowLeft) rotateFocusMirror(-dt * 1.65 * settings.sensitivity);
+      if (keys.ArrowUp) rotateFocusMirror(0, dt * 1.05 * settings.sensitivity);
+      if (keys.ArrowDown) rotateFocusMirror(0, -dt * 1.05 * settings.sensitivity);
     }
-    const diff = Math.abs(angleDelta(m.targetAngle, m.angle));
-    const target = indexTarget(S.focusIndex);
+    const diff = mirrorAimError(m, indexTarget(S.focusIndex));
     updateFocusReadout(diff, m);
-    updateMirrorAimFeedback(m, target, diff);
+    updateMirrorAimFeedback(m, indexTarget(S.focusIndex), diff);
     if (!m.locked && S.focusT > .72 && diff < .07) {
       lockMirror(S.focusIndex);
     }
@@ -8858,13 +9098,18 @@ function updateFocus(dt) {
 }
 
 function indexTarget(index) {
-  return index < 2 ? mirrors[index + 1].group.position : new T.Vector3(WORLD.island.x, 1.36, WORLD.island.z);
+  return mirrorTargetWorld(index);
+}
+
+function tiltToPct(t) {
+  return clamp((t - TILT_MIN) / (TILT_MAX - TILT_MIN), 0, 1) * 100;
 }
 
 function updateFocusReadout(diff, m) {
   const deg = Math.round(mod(m.angle * 180 / Math.PI, 360));
   DOM.dialDegree.textContent = String(deg).padStart(3, '0') + '°';
   DOM.dialNeedle.style.transform = `rotate(${deg}deg)`;
+  if (DOM.altNeedle) DOM.altNeedle.style.bottom = tiltToPct(m.tilt) + '%';
   updateDialTarget(m);
   let text = '尚未听见回声';
   if (m.locked) text = '镜心共鸣 · 月华已行';
@@ -8886,6 +9131,7 @@ function updateDialTarget(m) {
   const deg = mod(m.targetAngle * 180 / Math.PI, 360);
   el.style.transform = `rotate(${deg}deg)`;
   el.classList.toggle('on', !m.locked);
+  if (DOM.altTarget) DOM.altTarget.style.bottom = tiltToPct(m.targetTilt) + '%';
 }
 
 function updateMirrorAimFeedback(m, target, diff) {
@@ -8916,7 +9162,9 @@ function lockMirror(index) {
   if (!m || m.locked) return;
   m.locked = true;
   m.angle = m.targetAngle;
+  m.tilt = m.targetTilt;
   m.head.rotation.y = m.angle;
+  m.head.rotation.x = m.tilt;
   S.solved[index] = true;
   S.focusLocked = true;
   DOM.focusUI.classList.add('locked');
@@ -8961,6 +9209,10 @@ function exitFocus() {
     DOM.touchUI.hidden = false;
     DOM.touchUI.classList.remove('focus-mode');
     DOM.touchAction.hidden = true;
+  } else if (DOM.touchUI) {
+    // 桌面端不使用触屏控件：镜心退出时一并收起，避免残留圆钮遮住 HUD
+    DOM.touchUI.classList.remove('focus-mode');
+    DOM.touchUI.hidden = true;
   }
   sound.focusOut();
 }
@@ -8990,20 +9242,20 @@ function updateObjective() {
 function updateMirrorVisuals(dt) {
   mirrors.forEach((m, i) => {
     m.head.rotation.y = m.angle;
+    m.head.rotation.x = m.tilt;
     m.tassel.rotation.z = Math.sin(time * 1.2 + i) * .08;
     m.cord.rotation.z = Math.sin(time * 1.03 + i) * .04;
     m.crescent.material.opacity = (m.locked ? .55 : m.active ? .28 : .09) + Math.sin(time * 1.7 + i) * .03;
     if (m.rimGlow) m.rimGlow.material.opacity = (m.locked ? .5 : m.active ? .25 : .08) + Math.sin(time * 1.2 + i) * .025;
     m.disc.material.envMapIntensity = m.locked ? 2.1 : m.active ? 1.75 : 1.35;
     m.disc.material.emissiveIntensity = m.locked ? .42 : m.active ? .3 : .2;
-    m.targetCore.rotation.y += dt * (m.locked ? .6 : .2);
-    m.targetCore.rotation.x += dt * .18;
+    m.targetCore.material.rotation += dt * (m.locked ? .42 : .14);
     const isFocusTarget = S.phase === 'focus' && S.focusIndex >= 0 && S.focusIndex < 2 && i === S.focusIndex + 1;
-    const focusDiff = isFocusTarget ? Math.abs(angleDelta(mirrors[S.focusIndex].targetAngle, mirrors[S.focusIndex].angle)) : 0;
+    const focusDiff = isFocusTarget ? mirrorAimError(mirrors[S.focusIndex], mirrorTargetWorld(S.focusIndex)) : 0;
     const focusK = isFocusTarget ? clamp(1 - focusDiff / .4, 0, 1) : 0;
     const targetK = m.locked ? .95 : m.active ? .28 : .04;
-    m.targetCore.material.emissiveIntensity = targetK * (1 + Math.sin(time * 2.2 + i) * .12) + focusK * .65;
-    m.targetCore.material.opacity = .45 + targetK * .45;
+    m.targetCore.material.opacity = clamp(.34 + targetK * .5 + focusK * .3, 0, 1);
+    m.targetCore.scale.setScalar((m.locked ? .74 : isFocusTarget ? .64 + focusK * .16 : .52) + Math.sin(time * 1.3 + i) * .02);
     const baseTargetGlow = (m.locked ? .24 : m.active ? .09 : .02) + Math.sin(time * 1.6 + i) * .018;
     m.targetGlow.material.opacity = isFocusTarget ? Math.max(baseTargetGlow, .25 + focusK * .35) : baseTargetGlow;
     m.targetGlow.scale.setScalar((m.locked ? 1.7 : isFocusTarget ? 2.35 + focusK * .4 : 1.2) + Math.sin(time * 1.1 + i) * .08);
@@ -9032,7 +9284,7 @@ function updateBeams(dt) {
       beam.glowMat.uniforms.uOpacity.value *= bloomFade;
       beam.endGlow.material.opacity *= bloomFade;
       if (S.focusIndex === i) {
-        const diff = Math.abs(angleDelta(mirrors[i].targetAngle, mirrors[i].angle));
+        const diff = mirrorAimError(mirrors[i], target);
         beam.coreMat.uniforms.uOpacity.value = (mirrors[i].locked ? .62 : .34) * (1 + clamp(1 - diff / .3, 0, 1) * .3) * bloomFade;
       }
     }
@@ -9040,16 +9292,16 @@ function updateBeams(dt) {
 }
 
 function updateBeamMesh(beam, mirror, targetPos) {
-  const dir = new T.Vector3(Math.sin(mirror.angle), 0, Math.cos(mirror.angle));
+  const dir = mirrorDir(mirror.angle, mirror.tilt, new T.Vector3());
   const start = mirror.group.position.clone(); start.y = 1.46;
   start.addScaledVector(dir, .12);
   const toTarget = new T.Vector3().subVectors(targetPos, mirror.group.position);
-  const diff = Math.abs(angleDelta(Math.atan2(toTarget.x, toTarget.z), mirror.angle));
+  const toLen = toTarget.length() || 1e-4;
+  const diff = Math.acos(clamp(dir.dot(toTarget) / toLen, -1, 1));
   let end, connected = false;
   if (diff < .13) {
     connected = true;
     end = targetPos.clone();
-    end.y = 1.46;
   } else {
     end = start.clone().addScaledVector(dir, 12.5);
   }
@@ -9384,7 +9636,9 @@ function resetLevel(repositionCamera = true) {
     m.active = i === 0;
     m.locked = false;
     m.angle = MIRROR_DEFS[i].initialAngle;
+    m.tilt = MIRROR_DEFS[i].initialTilt;
     m.head.rotation.y = m.angle;
+    m.head.rotation.x = m.tilt;
     m._lastResStage = 0;
     m.rune.material.opacity = i === 0 ? .3 : .1;
     m.beam.group.visible = false;
@@ -9752,7 +10006,9 @@ function instantSolveThrough(index) {
     m.active = true;
     m.locked = true;
     m.angle = m.targetAngle;
+    m.tilt = m.targetTilt;
     m.head.rotation.y = m.angle;
+    m.head.rotation.x = m.tilt;
     S.solved[i] = true;
     if (i < index) {
       const next = mirrors[i + 1];
@@ -9806,7 +10062,9 @@ function applyScenario() {
     camera.position.copy(focusPose.p);
     camera.quaternion.copy(focusPose.q);
     mirrors[index].angle = mirrors[index].targetAngle + .45;
+    mirrors[index].tilt = mirrors[index].targetTilt - .22;
     mirrors[index].head.rotation.y = mirrors[index].angle;
+    mirrors[index].head.rotation.x = mirrors[index].tilt;
     DOM.hud.classList.remove('show');
     DOM.focusUI.classList.add('show');
     DOM.focusIndex.textContent = `三重铜镜 · 其${['一', '二', '三'][index]}`;
