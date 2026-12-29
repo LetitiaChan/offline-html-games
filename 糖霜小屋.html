@@ -151,12 +151,13 @@ html, body {
   height: 28px;
   padding: 0 10px 0 8px;
   border-radius: 999px;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: rgba(32, 17, 9, 0.8);
+  border: 1px solid rgba(255, 220, 170, 0.24);
   backdrop-filter: blur(12px) saturate(1.15);
   -webkit-backdrop-filter: blur(12px) saturate(1.15);
   font-size: 11.5px;
-  color: #f6e8d2;
+  color: #f8ecda;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   letter-spacing: 0.03em;
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
   white-space: nowrap;
@@ -208,6 +209,7 @@ html, body {
 
 .tool-row { display: flex; align-items: center; gap: 8px; }
 .icon-btn {
+  position: relative;
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -219,7 +221,20 @@ html, body {
   backdrop-filter: blur(12px) saturate(1.15);
   -webkit-backdrop-filter: blur(12px) saturate(1.15);
   cursor: pointer;
-  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.icon-tag {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: rgba(255, 236, 208, 0.74);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  white-space: nowrap;
 }
 .icon-btn:hover { background: rgba(74, 44, 22, 0.74); border-color: rgba(255, 214, 150, 0.4); }
 .icon-btn:active { transform: scale(0.93); }
@@ -233,12 +248,17 @@ html, body {
 }
 .icon-btn:disabled:hover { background: var(--panel); border-color: var(--panel-border); }
 .icon-btn:disabled:active { transform: none; }
+.icon-btn.is-muted {
+  color: rgba(222, 198, 168, 0.62);
+  background: rgba(26, 14, 7, 0.72);
+  border-color: rgba(255, 220, 170, 0.14);
+}
 
 /* ---------- 首屏提示 / 工具提示 ---------- */
 .launch-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(128px + var(--safe-b));
+  top: calc(90px + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
   z-index: 15;
   display: flex;
@@ -262,7 +282,7 @@ html, body {
 .launch-hint.is-hidden {
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 8px);
+  transform: translate(-50%, -8px);
   animation: none;
 }
 .launch-hint:not(.is-hidden) + .tool-hint { opacity: 0; }
@@ -486,7 +506,7 @@ html, body {
 .blessing-bar {
   position: absolute;
   left: 50%;
-  bottom: calc(98px + var(--safe-b));
+  bottom: calc(18px + var(--safe-b));
   transform: translate(-50%, 14px);
   z-index: 24;
   width: min(780px, calc(100vw - 28px));
@@ -554,7 +574,7 @@ html, body {
 .blessing-mini {
   position: absolute;
   left: 50%;
-  bottom: calc(102px + var(--safe-b));
+  bottom: calc(20px + var(--safe-b));
   transform: translateX(-50%);
   z-index: 22;
   padding: 7px 14px;
@@ -652,6 +672,13 @@ body.is-clean .sign-popover {
   pointer-events: none !important;
 }
 body.is-clean #view.is-bag-hover { cursor: grab; }
+/* 尾声祝福卡出现时收起底部工具栏，把下方完整让给小屋正立面与门前饼干牌 */
+body.is-celebrating .dock,
+body.is-celebrating .tool-hint {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.is-celebrating .dock { transform: translate(-50%, 18px); }
 
 /* ---------- 移动端适配 ---------- */
 @media (max-width: 720px) {
@@ -665,6 +692,7 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
   .chip-ico { transform: scale(0.9); }
   .tool-row { gap: 5px; }
   .icon-btn { width: 33px; height: 33px; }
+  .icon-tag { font-size: 8px; top: calc(100% + 1px); }
 
   .dock {
     bottom: calc(12px + var(--safe-b));
@@ -686,7 +714,7 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
   .tool-hint { bottom: calc(88px + var(--safe-b)); font-size: 10.5px; }
   .stage-toast { top: calc(78px + env(safe-area-inset-top, 0px)); font-size: 11px; padding: 6px 13px; max-width: calc(100vw - 30px); white-space: normal; text-align: center; }
   .launch-hint {
-    bottom: calc(116px + var(--safe-b));
+    top: calc(108px + env(safe-area-inset-top, 0px));
     font-size: 11.5px;
     padding: 7px 12px;
     max-width: calc(100vw - 28px);
@@ -694,7 +722,7 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
     text-align: center;
   }
   .blessing-bar {
-    bottom: calc(86px + var(--safe-b));
+    bottom: calc(12px + var(--safe-b));
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
@@ -705,7 +733,7 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
   .blessing-note { font-size: 11.5px; }
   .blessing-actions { justify-content: center; }
   .ghost-btn { padding: 7px 12px; font-size: 11.5px; }
-  .blessing-mini { bottom: calc(94px + var(--safe-b)); font-size: 11.5px; }
+  .blessing-mini { bottom: calc(14px + var(--safe-b)); font-size: 11.5px; }
   .clean-exit { top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; }
 }
 
@@ -714,6 +742,8 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
   .tool-pipe { width: 46px; }
   .dock { gap: 2px; padding: 5px 6px; }
   .dock-act { width: 28px; height: 28px; }
+  /* 320 宽时进度胶囊会折成三行，首屏提示顺延到胶囊下方避免叠压 */
+  .launch-hint { top: calc(138px + env(safe-area-inset-top, 0px)); }
 }
 
 </style>
@@ -766,6 +796,7 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
           <path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.2"></path>
           <path d="M6.5 20.5v-3.6h3.6"></path>
         </svg>
+        <span class="icon-tag">翻面</span>
       </button>
 
       <button class="icon-btn" id="btn-audio" type="button" title="声音开关 (M)" aria-label="声音开关" aria-pressed="true">
@@ -779,15 +810,18 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
           <line x1="22" y1="9" x2="16" y2="15"></line>
           <line x1="16" y1="9" x2="22" y2="15"></line>
         </svg>
+        <span class="icon-tag">声音</span>
       </button>
 
       <button class="icon-btn" id="btn-cam" type="button" title="视角复位 (R)" aria-label="视角复位">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="6.5"></circle>
-          <line x1="16" y1="16" x2="21" y2="21"></line>
-          <line x1="11" y1="8.2" x2="11" y2="13.8"></line>
-          <line x1="8.2" y1="11" x2="13.8" y2="11"></line>
+          <path d="M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9"></path>
+          <path d="M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9"></path>
+          <path d="M20 15v3.4a1.6 1.6 0 0 1-1.6 1.6H15"></path>
+          <path d="M9 20H5.6A1.6 1.6 0 0 1 4 18.4V15"></path>
+          <circle cx="12" cy="12" r="2.3"></circle>
         </svg>
+        <span class="icon-tag">复位</span>
       </button>
 
       <button class="icon-btn" id="btn-clean" type="button" title="纯净观赏 / 显示界面 (H)" aria-label="纯净观赏模式" aria-pressed="false">
@@ -795,6 +829,7 @@ body.is-clean #view.is-bag-hover { cursor: grab; }
           <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"></path>
           <circle cx="12" cy="12" r="2.7"></circle>
         </svg>
+        <span class="icon-tag">观赏</span>
       </button>
     </div>
   </header>
@@ -5262,6 +5297,7 @@ void main() {
   } = {}) {
     const w = size;
     const h = size;
+    const areaK = (w * h) / (512 * 512);
     const rng = mulberry32(seed);
     const colC = makeCanvas(w, h);
     const rghC = makeCanvas(w, h);
@@ -5279,7 +5315,7 @@ void main() {
     bmp.fillRect(0, 0, w, h);
 
     // 烘焙色斑：大块柔和深浅起伏
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < Math.round(110 * areaK); i++) {
       const x = rng() * w;
       const y = rng() * h;
       const r = 18 + rng() * 86;
@@ -5314,7 +5350,7 @@ void main() {
 
     // 肉桂细粒与糖粒
     col.globalAlpha = 1;
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < Math.round(2400 * areaK); i++) {
       const x = rng() * w;
       const y = rng() * h;
       const r = 0.5 + rng() * 1.7;
@@ -5331,7 +5367,7 @@ void main() {
     }
 
     // 烘焙气孔
-    for (let i = 0; i < 320; i++) {
+    for (let i = 0; i < Math.round(320 * areaK); i++) {
       const x = rng() * w;
       const y = rng() * h;
       const r = 0.8 + rng() * 2.1;
@@ -5894,63 +5930,105 @@ void main() {
     return configureTexture(c, { srgb: true, wrap: false });
   }
 
-  // 13. 奶油手写饼干牌文字（透明底、白色糖霜字）
+  // 13. 奶油手写饼干牌文字（透明底、白色糖霜字 + 深棕描边，并支持写入署名后重绘）
   function createPlaqueTextTexture() {
     const w = 512;
     const h = 192;
     const c = makeCanvas(w, h);
     const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-
-    // 上下糖霜花边小珠
-    ctx.fillStyle = 'rgba(255, 250, 240, 0.96)';
-    for (let i = 0; i < 24; i++) {
-      const x = 36 + (i / 23) * (w - 72);
-      ctx.beginPath();
-      ctx.arc(x, 26, 4.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(x, h - 26, 4.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 自动量宽缩放字体，保证 "Merry Christmas" 完整落在糖霜牌内不被裁切
     const family = '"Segoe Script", "Brush Script MT", "Snell Roundhand", "Comic Sans MS", cursive';
-    let fontSize = 72;
-    ctx.font = `700 ${fontSize}px ${family}`;
-    while (ctx.measureText('Merry Christmas').width > 408 && fontSize > 30) {
-      fontSize -= 2;
+    const cnFamily = '"KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif';
+    let texture = null;
+
+    function paint(sig) {
+      const s = sig || {};
+      const to = String(s.to || '').trim();
+      const from = String(s.from || '').trim();
+      const hasSig = !!(to || from);
+      ctx.clearRect(0, 0, w, h);
+
+      // 上下糖霜花边小珠
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.96)';
+      for (let i = 0; i < 24; i++) {
+        const x = 36 + (i / 23) * (w - 72);
+        ctx.beginPath();
+        ctx.arc(x, 21, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, h - 19, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 主标题：自动量宽，保证 "Merry Christmas" 完整落在糖霜牌内不被裁切
+      let fontSize = 76;
       ctx.font = `700 ${fontSize}px ${family}`;
-    }
-    const fontStr = `700 ${fontSize}px ${family}`;
+      while (ctx.measureText('Merry Christmas').width > 438 && fontSize > 32) {
+        fontSize -= 2;
+        ctx.font = `700 ${fontSize}px ${family}`;
+      }
+      const fontStr = `700 ${fontSize}px ${family}`;
+      const mainY = hasSig ? 76 : h / 2 + 4;
 
-    const drawText = (fill, offset) => {
+      const drawMain = (fill, offset, strokeW) => {
+        ctx.font = fontStr;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.fillStyle = fill;
+        ctx.lineWidth = strokeW;
+        ctx.strokeStyle = fill;
+        ctx.fillText('Merry Christmas', w / 2 + offset, mainY + offset);
+        ctx.strokeText('Merry Christmas', w / 2 + offset, mainY + offset);
+      };
+      // 深棕托底描边：把白字从浅棕饼干底色和暖光泛光里稳稳托出来
+      drawMain('rgba(84, 42, 16, 0.94)', 3.2, 9);
+      drawMain('rgba(255, 250, 238, 1)', 0, 4);
+      // 高光细线
       ctx.font = fontStr;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-      // 立体阴影
-      ctx.fillStyle = fill;
-      ctx.fillText('Merry Christmas', w / 2 + offset, h / 2 + 6 + offset);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = fill;
-      ctx.strokeText('Merry Christmas', w / 2 + offset, h / 2 + 6 + offset);
-    };
-    drawText('rgba(132, 74, 32, 0.55)', 3);
-    drawText('rgba(255, 251, 243, 1)', 0);
-    // 高光细线
-    ctx.font = fontStr;
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 1.4;
-    ctx.strokeText('Merry Christmas', w / 2 - 1, h / 2 + 3);
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeText('Merry Christmas', w / 2 - 1, mainY - 1.2);
 
-    return configureTexture(c, { srgb: true, wrap: false });
+      // 署名行：写完署名后裱到牌子下半部
+      if (hasSig) {
+        let line = '';
+        if (to && from) line = `致 ${to} · ${from} 赠`;
+        else if (to) line = `致 ${to}`;
+        else line = `${from} 赠`;
+        let fs = 30;
+        ctx.font = `700 ${fs}px ${cnFamily}`;
+        while (ctx.measureText(line).width > 388 && fs > 16) {
+          fs -= 1;
+          ctx.font = `700 ${fs}px ${cnFamily}`;
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.fillStyle = 'rgba(84, 42, 16, 0.92)';
+        ctx.lineWidth = 6;
+        ctx.strokeText(line, w / 2 + 2, 141 + 2);
+        ctx.fillText(line, w / 2 + 2, 141 + 2);
+        ctx.fillStyle = 'rgba(255, 230, 176, 1)';
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(255, 230, 176, 1)';
+        ctx.strokeText(line, w / 2, 141);
+        ctx.fillText(line, w / 2, 141);
+      }
+
+      if (texture) texture.needsUpdate = true;
+    }
+
+    paint({});
+    texture = configureTexture(c, { srgb: true, wrap: false });
+    texture.userData = { repaint: paint };
+    return texture;
   }
 
   function createAllTextures() {
     const envMap = createEnvironmentTexture();
     const cookieWall = createCookiePair({ seed: 12, baseHex: '#d29c5f', darkHex: '#9a6534', lightHex: '#efc48e', roughBase: 0.66 });
-    const cookieRoof = createCookiePair({ seed: 29, baseHex: '#b97e45', darkHex: '#825122', lightHex: '#e3ad74', roughBase: 0.62, repeatX: 2, repeatY: 1 });
+    // 单张完整覆盖整片屋顶（不再横向重复两次），避免屋顶中线出现拼接接缝
+    const cookieRoof = createCookiePair({ seed: 29, baseHex: '#b97e45', darkHex: '#825122', lightHex: '#e3ad74', roughBase: 0.62, repeatX: 1, repeatY: 1, size: 768 });
     const cookieDark = createCookiePair({ seed: 53, baseHex: '#9c5d2c', darkHex: '#633818', lightHex: '#c4854c', roughBase: 0.58, size: 256 });
     const cookieLight = createCookiePair({ seed: 91, baseHex: '#dfaa6e', darkHex: '#b07a46', lightHex: '#f5d29e', roughBase: 0.64, size: 256 });
     const snowBase = createSnowBasePair();
@@ -6179,8 +6257,8 @@ void main() {
 
       this.brightPass = this.makePass(BRIGHT_FRAG, {
         tScene: { value: null },
-        uThreshold: { value: 0.94 },
-        uKnee: { value: 0.24 }
+        uThreshold: { value: 1.02 },
+        uKnee: { value: 0.16 }
       });
 
       this.blurPass = this.makePass(BLUR_FRAG, {
@@ -6193,8 +6271,8 @@ void main() {
         tBloom: { value: null },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 0 },
-        uExposure: { value: 1.06 },
-        uBloom: { value: 0.56 },
+        uExposure: { value: 1.0 },
+        uBloom: { value: 0.4 },
         uVignette: { value: 0.42 },
         uGrain: { value: 0.011 },
         uWarmth: { value: 0.82 }
@@ -6370,6 +6448,7 @@ void main() {
       this.pipeGain = null;
       this.pipeTone = null;
       this.pipeToneGain = null;
+      this._graphBuilt = false;
     }
 
     unlock() {
@@ -6384,39 +6463,48 @@ void main() {
       } catch (e) {
         return;
       }
+      this.unlocked = true;
 
+      // 先建总线和增益节点（很轻）；混响脉冲 / 噪声缓冲 / 调度器等重活延到下一帧之后，
+      // 避免第一次按下或挤糖霜的那一帧同步建图造成卡顿
       this.master = this.ctx.createGain();
       this.master.gain.value = this.enabled ? 0.85 : 0.0;
       this.master.connect(this.ctx.destination);
 
-      this.reverbNode = this.createRoomReverb(2.2, 2.8);
-      const wet = this.ctx.createGain();
-      wet.gain.value = 0.3;
-      this.reverbNode.connect(wet);
-      wet.connect(this.master);
-
       this.musicGain = this.ctx.createGain();
       this.musicGain.gain.value = 0.0;
       this.musicGain.connect(this.master);
-      this.musicGain.connect(this.reverbNode);
 
       this.sfxGain = this.ctx.createGain();
       this.sfxGain.gain.value = 0.9;
       this.sfxGain.connect(this.master);
-      this.sfxGain.connect(this.reverbNode);
 
       this.ambienceGain = this.ctx.createGain();
       this.ambienceGain.gain.value = 0.85;
       this.ambienceGain.connect(this.master);
 
+      window.setTimeout(() => this._buildAudioGraph(), 0);
+    }
+
+    _buildAudioGraph() {
+      const ctx = this.ctx;
+      if (!ctx || this._graphBuilt) return;
+      this._graphBuilt = true;
+
+      this.reverbNode = this.createRoomReverb(1.9, 2.7);
+      const wet = ctx.createGain();
+      wet.gain.value = 0.3;
+      this.reverbNode.connect(wet);
+      wet.connect(this.master);
+      this.musicGain.connect(this.reverbNode);
+      this.sfxGain.connect(this.reverbNode);
+
       this.noiseBuffer = this.createNoiseBuffer(2.0);
       this.startAmbience();
       this.startPipingVoice();
 
-      this.unlocked = true;
-      this.nextCrackle = this.ctx.currentTime + 0.3;
+      this.nextCrackle = ctx.currentTime + 0.3;
       this.schedulerTimer = window.setInterval(() => this.tickScheduler(), 45);
-
       if (this.targetLayer > 0) this._beginMusic();
     }
 
@@ -6640,6 +6728,12 @@ void main() {
             this.playMusicBox(midi, t + i * 0.062, 0.085 - i * 0.006, 1.5, true);
           });
         }
+        // 后半段循环给主旋律加一层轻高八度回声，长时间装饰也不单调
+        if (bar >= 8 && beat % 2 === 0 && mel) {
+          for (const midi of mel) {
+            this.playMusicBox(midi + 12, t + STEP_DUR * 0.5, 0.036, 0.7, false);
+          }
+        }
       }
     }
 
@@ -6804,9 +6898,47 @@ void main() {
       }
       const midi = CANDY_SCALE[candyNoteCursor % CANDY_SCALE.length];
       candyNoteCursor++;
+
+      if (kind === 'mint') {
+        // 薄荷硬糖：高八度短促清亮 + 一点凉脆气声
+        this.playMusicBox(midi + 12, now, 0.115, 0.55, false);
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(1240, now);
+        o.frequency.exponentialRampToValueAtTime(760, now + 0.05);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.07, now + 0.004);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+        o.connect(env);
+        env.connect(this.sfxGain);
+        o.start(now);
+        o.stop(now + 0.085);
+        this.whisper(now, 0.035, 4800, 6800, 0.12);
+        return;
+      }
+
+      if (kind === 'pearl') {
+        // 金糖珠：玻璃铃一声 + 细碎高频光泽
+        this.playMusicBox(midi + 12, now, 0.125, 1.5, true);
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(1980, now);
+        o.frequency.exponentialRampToValueAtTime(1760, now + 0.16);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.05, now + 0.004);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        o.connect(env);
+        env.connect(this.sfxGain);
+        o.start(now);
+        o.stop(now + 0.2);
+        return;
+      }
+
+      // 红莓 / 青松软糖：八音盒 + 软“啵”落声
       this.playMusicBox(midi, now, 0.17, 1.0, false);
 
-      // 软糖“啵”落声
       const o = ctx.createOscillator();
       o.type = 'sine';
       o.frequency.setValueAtTime(300, now);
@@ -6840,6 +6972,14 @@ void main() {
       bp.connect(env);
       env.connect(this.sfxGain);
       src.start(t, Math.random() * 0.5, dur + 0.05);
+    }
+
+    // 糖霜挤满 100%：轻快三连钟，提示可以换糖果了
+    playGoalChime() {
+      if (!this.unlocked || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      [88, 92, 96].forEach((m, i) => this.playMusicBox(m, now + i * 0.07, 0.09, 1.1, true));
+      this.whisper(now, 0.04, 1600, 4200, 0.3);
     }
 
     // 阶段苏醒：温暖上行三音 + 轻息
@@ -7711,7 +7851,7 @@ void main() {
     }
     const guideGeo = new THREE.BufferGeometry();
     guideGeo.setAttribute('position', new THREE.BufferAttribute(guidePos, 3));
-    const guideMat = new THREE.PointsMaterial({ map: tex.glow, color: 0xfffaf0, size: 0.125, sizeAttenuation: true, transparent: true, opacity: 0.72, depthWrite: false });
+    const guideMat = new THREE.PointsMaterial({ map: tex.glow, color: 0xfffaf0, size: 0.15, sizeAttenuation: true, transparent: true, opacity: 0.8, depthWrite: false });
     const guidePoints = new THREE.Points(guideGeo, guideMat);
     guidePoints.frustumCulled = false;
     roofPlane.add(guidePoints);
@@ -7960,6 +8100,28 @@ void main() {
       guideVisible = v;
     }
 
+    // 首帧后预热：把平时隐藏的粒子 / 精灵 / 裱花袋短暂显示一次参与渲染，预编译着色器
+    function prewarm(on) {
+      if (on) {
+        bag.visible = true;
+        for (const item of steamPuffs) item.sp.visible = true;
+        goldSnow.visible = true;
+        starHalo.visible = true;
+      } else {
+        bag.visible = false;
+        for (const item of steamPuffs) item.sp.visible = false;
+        goldSnow.visible = false;
+        starHalo.visible = false;
+      }
+    }
+
+    // 署名同步到门前 3D 饼干牌（重绘贴图文字）
+    function setPlaqueSignature(to, from) {
+      if (tex.plaqueText && tex.plaqueText.userData && tex.plaqueText.userData.repaint) {
+        tex.plaqueText.userData.repaint({ to: to || '', from: from || '' });
+      }
+    }
+
     function setStarAnchor(obj) {
       starAnchor = obj;
     }
@@ -7973,8 +8135,8 @@ void main() {
       const celebrate = state.celebrate || 0;
       const t = elapsed;
 
-      // 灯串（前后两坡同步闪烁）
-      bulbMat.emissiveIntensity = 0.06 + lights * 1.65 + celebrate * 0.55;
+      // 灯串（前后两坡同步闪烁）——亮核适中，避免连同檐下白色糖霜一起泛白
+      bulbMat.emissiveIntensity = 0.06 + lights * 1.12 + celebrate * 0.36;
       for (const set of bulbSets) {
         const colAttr = set.glowGeo.getAttribute('color');
         for (let i = 0; i < bulbCount; i++) {
@@ -7984,17 +8146,17 @@ void main() {
             const chase = 0.5 + 0.5 * Math.sin(t * 4.4 - i * 0.55);
             tw = tw * (1 - celebrate * 0.7) + chase * celebrate * 1.15;
           }
-          const b = lights * tw * (1.0 + celebrate * 0.45);
+          const b = lights * tw * (0.86 + celebrate * 0.3);
           tmpC.setRGB(1.0 * b, 0.68 * b, 0.32 * b);
           colAttr.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
         }
         colAttr.needsUpdate = true;
-        set.glowMat.opacity = lights > 0.001 ? Math.min(1, 0.2 + lights * 0.72) : 0;
+        set.glowMat.opacity = lights > 0.001 ? Math.min(0.9, 0.14 + lights * 0.5) : 0;
       }
 
       // 引导虚线（正反两面屋顶）
       if (guideVisible && !state.hasPiped) {
-        guideMat.opacity = 0.52 + 0.24 * Math.sin(t * 2.4);
+        guideMat.opacity = 0.64 + 0.2 * Math.sin(t * 2.4);
         guidePoints.visible = true;
         guidePointsBack.visible = true;
       } else {
@@ -8002,24 +8164,24 @@ void main() {
         guidePointsBack.visible = false;
       }
 
-      // 房屋窗户
-      paneMat.emissiveIntensity = 0.06 + windows * 2.0 + celebrate * 0.35;
-      roundPaneMat.emissiveIntensity = 0.08 + windows * 2.3 + celebrate * 0.45;
-      windowLight.intensity = windows * 10 + celebrate * 2.5;
-      windowLightBack.intensity = windows * 8 + celebrate * 2;
+      // 房屋窗户：亮窗保留窗格纹理与暖色层次，不做成一片过曝白
+      paneMat.emissiveIntensity = 0.06 + windows * 1.4 + celebrate * 0.22;
+      roundPaneMat.emissiveIntensity = 0.08 + windows * 1.5 + celebrate * 0.26;
+      windowLight.intensity = windows * 6.2 + celebrate * 1.6;
+      windowLightBack.intensity = windows * 4.6 + celebrate * 1.2;
       M.wreath.emissiveIntensity = windows * 0.55 + celebrate * 0.35;
       M.pine.emissiveIntensity = windows * 0.35 + celebrate * 0.3;
 
       // 尾声金色灯光与星星光环
-      starLight.intensity = celebrate * 5.6;
+      starLight.intensity = celebrate * 4.0;
       plaqueTextMat.opacity = Math.max(0, Math.min(1, (celebrate - 0.25) / 0.5));
       const starPulse = 0.82 + 0.18 * Math.sin(t * 3.2);
       if (starAnchor) {
         starAnchor.getWorldPosition(tmpV);
         starHalo.position.set(tmpV.x, tmpV.y + 0.12, tmpV.z);
         starHalo.visible = true;
-        starHalo.material.opacity = 0.1 + celebrate * 0.3 + Math.max(0, Math.min(1, (state.starReveal || 0))) * 0.18;
-        const hs = 0.76 + celebrate * 0.46 * starPulse;
+        starHalo.material.opacity = 0.08 + celebrate * 0.24 + Math.max(0, Math.min(1, (state.starReveal || 0))) * 0.14;
+        const hs = 0.72 + celebrate * 0.36 * starPulse;
         starHalo.scale.set(hs, hs, 1);
       } else {
         starHalo.visible = false;
@@ -8151,6 +8313,8 @@ void main() {
       hideBag,
       setGuideVisible,
       setStarAnchor,
+      prewarm,
+      setPlaqueSignature,
       update,
       dispose() {
         scene.traverse(() => {});
@@ -8471,33 +8635,46 @@ void main() {
       soundHook = fn;
     }
 
+    // 屋顶边缘容错：落点略出屋面边界（灯串 / 屋脊压条附近）也吸附到画布内，避免起笔误触旋转
+    const HIT_MARGIN = 0.14;
+    const _roofPlaneWorld = new THREE.Plane();
+    const _roofHitPoint = new THREE.Vector3();
+
     function hitRoof(raycaster) {
       rig.roofPlane.updateWorldMatrix(true, false);
       rig.roofBackPlane.updateWorldMatrix(true, false);
       rig.house.updateWorldMatrix(true, false);
-      rig.roofProxy.updateWorldMatrix(false, false);
-      rig.roofBackProxy.updateWorldMatrix(false, false);
-      const hits = raycaster.intersectObjects([rig.roofProxy, rig.roofBackProxy], false);
-      if (!hits.length) return null;
-      for (const hit of hits) {
-        const isBack = hit.object === rig.roofBackProxy;
+      let best = null;
+      for (const isBack of [false, true]) {
         const side = isBack ? 'back' : 'front';
         const normalLocal = normalFor(side);
         const normalWorld = normalLocal.clone().transformDirection(rig.house.matrixWorld).normalize();
         // 只接受朝向镜头的那一面屋顶，避免从正面误穿到背面
         if (normalWorld.dot(raycaster.ray.direction) > -0.12) continue;
         const plane = isBack ? rig.roofBackPlane : rig.roofPlane;
-        const local = plane.worldToLocal(hit.point.clone());
-        if (Math.abs(local.x) > B.w || Math.abs(local.y) > B.h) continue;
-        return {
-          side,
-          world: hit.point.clone(),
-          local: { x: local.x, y: local.y },
-          normalWorld,
-          normalLocal
-        };
+        const origin = new THREE.Vector3().setFromMatrixPosition(plane.matrixWorld);
+        _roofPlaneWorld.setFromNormalAndCoplanarPoint(normalWorld, origin);
+        if (!raycaster.ray.intersectPlane(_roofPlaneWorld, _roofHitPoint)) continue;
+        const local = plane.worldToLocal(_roofHitPoint.clone());
+        if (Math.abs(local.x) > B.w + HIT_MARGIN || Math.abs(local.y) > B.h + HIT_MARGIN) continue;
+        const cx = Math.max(-B.w, Math.min(B.w, local.x));
+        const cy = Math.max(-B.h, Math.min(B.h, local.y));
+        const world = plane.localToWorld(new THREE.Vector3(cx, cy, 0.006));
+        const dist = raycaster.ray.origin.distanceTo(_roofHitPoint);
+        if (!best || dist < best.dist) {
+          best = {
+            dist,
+            hit: {
+              side,
+              world,
+              local: { x: cx, y: cy },
+              normalWorld,
+              normalLocal
+            }
+          };
+        }
       }
-      return null;
+      return best ? best.hit : null;
     }
 
     function clampLocal(x, y) {
@@ -8505,6 +8682,27 @@ void main() {
         x: Math.max(-B.w + 0.01, Math.min(B.w - 0.01, x)),
         y: Math.max(-B.h + 0.01, Math.min(B.h - 0.01, y))
       };
+    }
+
+    // 落点附近是否压着已挤好的糖霜：是则把糖果抬到糖霜表面之上，避免半嵌进糖霜管里
+    function icingHeightAt(side, x, y) {
+      const R2 = 0.09 * 0.09;
+      const nearStroke = (st) => {
+        if (!st || st.side !== side || !st.pts) return false;
+        const pts = st.pts;
+        for (let i = 0; i < pts.length; i += 2) {
+          const dx = pts[i].x - x;
+          const dy = pts[i].y - y;
+          if (dx * dx + dy * dy < R2) return true;
+        }
+        return false;
+      };
+      if (nearStroke(currentStroke)) return 0.058;
+      for (let i = stack.length - 1; i >= 0; i--) {
+        const it = stack[i];
+        if (it.type === 'stroke' && nearStroke(it.stroke)) return 0.058;
+      }
+      return 0;
     }
 
     // ---------------- 糖霜笔划 ----------------
@@ -8571,6 +8769,7 @@ void main() {
       pts.frustumCulled = false;
       scene.add(pts);
       bursts.push({ pts, geo, mat, vel, age: 0, life: 0.62 });
+      return bursts[bursts.length - 1];
     }
 
     function buildCandyMesh(kind) {
@@ -8627,8 +8826,11 @@ void main() {
         orientStar(preview.group, side, 0);
         preview.group.position.copy(starPlacement(pt, side));
       } else {
+        const lx = hit.local ? hit.local.x : 0;
+        const ly = hit.local ? hit.local.y : 0;
+        const lift = icingHeightAt(side, lx, ly);
         preview.group.quaternion.setFromUnitVectors(Y_AXIS, n);
-        preview.group.position.copy(pt).addScaledVector(n, 0.012);
+        preview.group.position.copy(pt).addScaledVector(n, 0.012 + lift);
       }
       preview.group.visible = true;
     }
@@ -8680,7 +8882,8 @@ void main() {
       const pt = rig.house.worldToLocal(hit.world.clone());
       const n = normalFor(side);
       const group = new THREE.Group();
-      group.position.copy(pt).addScaledVector(n, 0.008);
+      const lift = icingHeightAt(side, hit.local.x, hit.local.y);
+      group.position.copy(pt).addScaledVector(n, 0.01 + lift);
       group.quaternion.setFromUnitVectors(Y_AXIS, n);
       const inner = new THREE.Group();
       inner.rotation.y = Math.random() * Math.PI * 2;
@@ -8777,7 +8980,7 @@ void main() {
         mats.star.emissiveIntensity = 0.32;
         mats.star.color.setRGB(1.0, 0.78, 0.32);
       }
-      iceMat.emissiveIntensity = 0.02 + (state.celebrate || 0) * (0.14 + 0.05 * Math.sin(elapsed * 2.6));
+      iceMat.emissiveIntensity = 0.02 + (state.celebrate || 0) * (0.08 + 0.03 * Math.sin(elapsed * 2.6));
 
       // 星光爆点
       for (let i = bursts.length - 1; i >= 0; i--) {
@@ -8807,6 +9010,31 @@ void main() {
       }
     }
 
+    // ---------------- 预热（首帧后调用一次，预编译懒出现的材质） ----------------
+    let prewarmStroke = null;
+    function prewarm() {
+      if (!prewarmStroke) {
+        prewarmStroke = new Stroke(inkGroup, iceMat, 0, 0);
+        prewarmStroke.addPoint(0.02, 0.0);
+        prewarmStroke.addPoint(0.05, 0.012);
+        prewarmStroke.addPoint(0.08, 0.0);
+      }
+      const b = spawnBurst(new THREE.Vector3(0, 0.25, 0), 0xffffff, 4, 0.15);
+      if (b) b.mat.opacity = 0.001;
+    }
+    function prewarmCleanup() {
+      if (prewarmStroke) {
+        prewarmStroke.dispose();
+        prewarmStroke = null;
+      }
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        scene.remove(bursts[i].pts);
+        bursts[i].geo.dispose();
+        bursts[i].mat.dispose();
+      }
+      bursts.length = 0;
+    }
+
     return {
       inkGroup,
       inkGroupBack,
@@ -8825,6 +9053,8 @@ void main() {
       reset,
       getStats,
       setSoundHook,
+      prewarm,
+      prewarmCleanup,
       update,
       hasCurrentStroke() { return !!currentStroke; }
     };
@@ -8992,6 +9222,8 @@ void main() {
   };
 
   let celebrateDelay = -1;
+  let celebrateSpinDelay = 0;
+  let goalNotified = false;
   let uiRevealTimer = 0;
   let turntableAngle = 0;
   let turntableTarget = 0;
@@ -9026,9 +9258,11 @@ void main() {
       preset = { azimuth: 0.38, polar: 0.42, distance: 9.5, targetY: 1.42 };
     }
     if (state.celebrating) {
-      preset.distance *= 1.055;
-      preset.targetY += 0.08;
-      preset.polar += 0.015;
+      // 尾声展陈视角：更平视地正对正立面，让门前饼干牌与正门花环一起入画
+      preset.azimuth = 0;
+      preset.polar = portrait ? 0.34 : 0.30;
+      preset.distance *= 1.05;
+      preset.targetY = portrait ? 1.4 : 1.5;
     }
     return preset;
   }
@@ -9097,6 +9331,18 @@ void main() {
       const ready = stats.icing >= GOAL.icing && stats.candies >= GOAL.candy && stats.starPlaced;
       if (ready && celebrateDelay < 0) celebrateDelay = CELEBRATE_DELAY;
       if (!ready && celebrateDelay >= 0) celebrateDelay = -1;
+      // 糖霜挤满瞬间给一声轻钟响，并提示接下来该放什么
+      if (stats.icing >= GOAL.icing && !goalNotified) {
+        goalNotified = true;
+        if (playSound) audio.playGoalChime();
+        const needCandy = stats.candies < GOAL.candy;
+        const needStar = !stats.starPlaced;
+        if (!state.celebrating && (needCandy || needStar)) {
+          showToast(needCandy ? '✦ 糖霜挤满啦 · 换糖果接着点缀' : '✦ 糖霜挤满啦 · 还差屋顶金星', 2200);
+        }
+      } else if (stats.icing < GOAL.icing - 0.15 && goalNotified) {
+        goalNotified = false;
+      }
     }
     updateHUD(stats);
   }
@@ -9106,6 +9352,7 @@ void main() {
     state.celebrating = true;
     state.stage = 3;
     celebrateDelay = -1;
+    celebrateSpinDelay = 0.9;
     state.starReveal = 0;
     uiRevealTimer = 0.9;
     audio.setLayer(3);
@@ -9115,7 +9362,9 @@ void main() {
     rig.setBagSqueeze(false);
     audio.setPiping(false, 0);
     document.body.classList.add('is-celebrating');
-    if (!camCtrl.userTouched) applyCameraPreset(false);
+    // 尾声属于导演演出：无论之前是否手动转过视角，都切回正面展陈机位
+    camCtrl.userTouched = false;
+    applyCameraPreset(false);
     updateHUD();
   }
 
@@ -9139,6 +9388,8 @@ void main() {
     state.starReveal = 0;
     state.hasPiped = false;
     celebrateDelay = -1;
+    celebrateSpinDelay = 0;
+    goalNotified = false;
     uiRevealTimer = 0;
     // 归位到正面：取最近的等价转角，避免绕远路
     turntableAngle = ((turntableAngle + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
@@ -9151,6 +9402,9 @@ void main() {
     hideBlessingBar();
     blessingMini.hidden = true;
     signPopover.hidden = true;
+    inputTo.value = '';
+    inputFrom.value = '';
+    applySignature('', '');
     document.body.classList.remove('is-celebrating');
     rig.setGuideVisible(true);
     rig.hideBag();
@@ -9252,6 +9506,11 @@ void main() {
     state.facing = next;
     // 取与当前转角最近的等价目标，保证始终走最短路径
     turntableTarget = nearestEquivalent(turntableAngle, next === 'back' ? Math.PI : 0);
+    // 一键翻面时把镜头带回标准俯仰与朝向，避免只转水平角不回正
+    const preset = computeCameraPreset();
+    camCtrl.targetAzimuth = preset.azimuth;
+    camCtrl.targetPolar = preset.polar;
+    camCtrl.desiredTarget.set(0, preset.targetY, 0);
     rig.hideBag();
     icing.hideCandyPreview();
     canvas.classList.remove('is-bag-hover');
@@ -9303,6 +9562,7 @@ void main() {
       evaluate();
     }
     rig.setBagSqueeze(false);
+    rig.hideBag();
     audio.setPiping(false, 0);
     canvas.classList.remove('is-bag-hover');
   }
@@ -9491,6 +9751,12 @@ void main() {
 
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
+  // 首次指针移动到画布上空时就先把音频图建好，避免首次按压那帧现建图卡顿
+  const preUnlock = () => {
+    audio.unlock();
+    canvas.removeEventListener('pointermove', preUnlock);
+  };
+  canvas.addEventListener('pointermove', preUnlock);
   canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
   canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
   canvas.addEventListener('pointerleave', () => {
@@ -9525,6 +9791,7 @@ void main() {
     const next = !audio.enabled;
     audio.setEnabled(next);
     btnAudio.setAttribute('aria-pressed', String(next));
+    btnAudio.classList.toggle('is-muted', !next);
     iconAudioOn.hidden = !next;
     iconAudioOff.hidden = next;
   });
@@ -9595,6 +9862,8 @@ void main() {
     } else {
       blessingNote.textContent = BASE_NOTE;
     }
+    // 署名同步裱到门前 3D 饼干牌上，看完卡片后牌子也带着收礼人的名字
+    rig.setPlaqueSignature(t, f);
   }
 
   btnSignApply.addEventListener('click', () => {
@@ -9666,6 +9935,23 @@ void main() {
   let frameCount = 0;
   let fpsAccum = 0;
   let bootHidden = false;
+  let prewarmed = false;
+
+  // 首帧之后（启动幕布仍盖着画面时）把懒出现的材质/粒子先渲染一次，
+  // 避免第一次挤糖霜、放糖或冒烟时现编译着色器造成单帧卡顿
+  function prewarmOnce() {
+    if (prewarmed) return;
+    prewarmed = true;
+    try {
+      rig.prewarm(true);
+      icing.prewarm();
+      renderer.compile(scene, camera);
+      if (usePost) post.render(scene, camera, 0, 0.78);
+      else renderer.render(scene, camera);
+    } catch (err) { /* 预热失败不影响主流程 */ }
+    rig.prewarm(false);
+    icing.prewarmCleanup();
+  }
 
   function animate() {
     timer.update();
@@ -9702,8 +9988,16 @@ void main() {
     }
 
     if (state.celebrating && !pointer.down) {
-      turntableAngle += dt * 0.16 * state.celebrate;
-      turntableTarget = turntableAngle;
+      if (celebrateSpinDelay > 0) {
+        // 尾声先归正到最近正面，卡出现前先看清正立面与门前饼干牌
+        celebrateSpinDelay -= dt;
+        const front = nearestEquivalent(turntableAngle, 0);
+        turntableAngle += (front - turntableAngle) * (1 - Math.exp(-dt * 4.2));
+        turntableTarget = turntableAngle;
+      } else {
+        turntableAngle += dt * 0.16 * state.celebrate;
+        turntableTarget = turntableAngle;
+      }
     } else if (!state.celebrating) {
       turntableAngle += (turntableTarget - turntableAngle) * (1 - Math.exp(-dt * 3.4));
     }
@@ -9715,7 +10009,7 @@ void main() {
 
     renderer.info.reset();
     if (usePost) {
-      post.setBloom(0.5 + 0.1 * state.celebrate);
+      post.setBloom(0.34 + 0.08 * state.celebrate);
       post.render(scene, camera, elapsed, 0.78 + 0.22 * state.celebrate);
     } else {
       renderer.setRenderTarget(null);
@@ -9724,6 +10018,7 @@ void main() {
 
     if (!bootHidden) {
       bootHidden = true;
+      prewarmOnce();
       window.setTimeout(() => bootEl.classList.add('is-gone'), 200);
     }
   }
@@ -9774,6 +10069,14 @@ void main() {
       applyCameraPreset(false);
     },
     setBlessing: applySignature,
+    getCamera() {
+      return {
+        azimuth: Number(camCtrl.azimuth.toFixed(3)),
+        polar: Number(camCtrl.polar.toFixed(3)),
+        targetPolar: Number(camCtrl.targetPolar.toFixed(3)),
+        distance: Number(camCtrl.distance.toFixed(3))
+      };
+    },
     setFacing(side) {
       setFacing(side, false);
     },
