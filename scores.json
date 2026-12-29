@@ -183,32 +183,6 @@
       }
     },
     {
-      "file": "星璇八音盒.html",
-      "title": "星璇八音盒",
-      "category": "音乐盒",
-      "total": 91.9,
-      "breakdown": {
-        "visual": 27.71,
-        "gameplay": 22.99,
-        "audio": 13.35,
-        "craft": 18.44,
-        "creativity": 9.45
-      },
-      "note": "最难忘的一刻是在《卡农》演奏中合上盒盖，木匣沉稳落响后清亮钢齿声瞬间化作烛光下温润私密的“隔匣轻吟”，配合微距下经得起端详的蓝钢音梳与换碟时展露的红宝石机芯，器物工艺与声景仪式浑然一体；最影响体验的限制是第4步切入音梳微距时出现约3.9秒盘片续转却无音符拨响的机械嗡鸣空窗，以及谱曲模式音高标签对比度偏低与换碟时金盘穿过静止压杆的细节破绽。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T14:22:27+08:00",
-        "session": "c831639e-6d0e-4d3b-8f59-33209acdfe4a",
-        "artifact": "805eb03dea390306970e052fa4aabf5f70f34654bc7174563296c518a23ae539",
-        "evidence": "3b211191f304979d8792f5d9cb5656137ac75c9a1fd9ad94f0f2cc6badf545d5"
-      }
-    },
-    {
       "file": "月光圆舞曲.html",
       "title": "月光圆舞曲",
       "category": "音乐盒",
@@ -443,6 +417,32 @@
       }
     },
     {
+      "file": "雨窗蒸馏室.html",
+      "title": "雨窗蒸馏室",
+      "category": "解谜",
+      "total": 87.7,
+      "breakdown": {
+        "visual": 26.61,
+        "gameplay": 20.96,
+        "audio": 13.9,
+        "craft": 16.8,
+        "creativity": 9.4
+      },
+      "note": "最值得留下的一刻是调稳火候与冷凝水后，听着纯露滴入玻璃瓶的音高随液面攀升渐次变清脆，满瓶自动加封红火漆并点亮雨夜彩绘玫瑰窗、将金青光斑投映在砖墙上的沉浸仪式；最影响体验的限制是前景桌面贯穿三只烧瓶底座的大面积斜长网格拉丝穿帮，以及正视角下蓝色水阀直接点击屡次无法命中的操作阻滞。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T15:36:09+08:00",
+        "session": "bc255c4a-d836-4cc3-82b2-b25bc8bb1a3e",
+        "artifact": "4344b8f90089b653dea8639010690a650b1881f648b986618070055e0d768b02",
+        "evidence": "b80b4d658c19eb35bd722239c8b53003b8a8743885abf38a275af29a248bfd6d"
+      }
+    },
+    {
       "file": "半钱夜秤.html",
       "title": "半钱夜秤",
       "category": "解谜",
@@ -577,10 +577,10 @@
     "一纸雪夜-圣诞贺卡.html": "待复评",
     "圣诞雪夜贺卡.html": "待复评",
     "岁律2027.html": "待复评",
+    "星璇八音盒.html": "待复评",
     "星穹巡礼.html": "待复评",
     "星韵八音盒.html": "待复评",
     "月隐镜庭.html": "待复评",
-    "糖画新年.html": "待复评",
-    "雨窗蒸馏室.html": "待复评"
+    "糖画新年.html": "待复评"
   }
 }
