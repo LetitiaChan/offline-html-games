@@ -89,7 +89,7 @@ body.is-clean #view { cursor: default; }
 /* ── 通用玻璃漆器面板 ── */
 .brand {
   position: absolute; top: 22px; left: 26px; z-index: 10;
-  padding: 13px 18px 12px;
+  padding: 9px 15px 8px;
   background: var(--ink);
   border: 1px solid var(--gold-line);
   border-radius: 13px;
@@ -98,18 +98,18 @@ body.is-clean #view { cursor: default; }
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }
-.brand-row { display: flex; align-items: center; gap: 11px; }
+.brand-row { display: flex; align-items: center; gap: 10px; }
 .brand-seal {
-  width: 34px; height: 34px; border-radius: 6px;
+  width: 30px; height: 30px; border-radius: 6px;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--red); border: 1.5px solid var(--gold);
-  color: #fbe6b4; font-family: var(--serif); font-size: 21px;
+  color: #fbe6b4; font-family: var(--serif); font-size: 19px;
 }
-.brand-cn { font-family: var(--serif); font-size: 25px; letter-spacing: 0.16em; color: var(--gold-bright); line-height: 1.1; }
-.brand-en { font-size: 10px; letter-spacing: 0.2em; color: var(--cream-dim); margin-top: 4px; }
+.brand-cn { font-family: var(--serif); font-size: 22px; letter-spacing: 0.14em; color: var(--gold-bright); line-height: 1.1; }
+.brand-en { font-size: 9.5px; letter-spacing: 0.18em; color: var(--cream-dim); margin-top: 3px; }
 .now-state {
-  margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(232, 192, 106, 0.18);
-  font-size: 12px; color: var(--gold); letter-spacing: 0.04em;
+  margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(232, 192, 106, 0.18);
+  font-size: 11.5px; color: var(--gold); letter-spacing: 0.04em;
 }
 
 .top-tools {
@@ -117,14 +117,92 @@ body.is-clean #view { cursor: default; }
   display: flex; gap: 9px;
 }
 .icon-btn {
-  width: 42px; height: 42px; border-radius: 12px;
-  display: inline-flex; align-items: center; justify-content: center;
+  height: 42px; padding: 0 10px 0 9px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   background: var(--ink); color: var(--gold-bright);
   border: 1px solid var(--gold-line);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   cursor: pointer; transition: transform 0.16s, border-color 0.16s, background 0.16s;
 }
 .icon-btn:hover { border-color: var(--gold); background: rgba(50, 22, 20, 0.85); transform: translateY(-1px); }
+.icon-btn svg[hidden] { display: none !important; }
+.icon-txt { font-size: 11px; letter-spacing: 0.05em; line-height: 1; }
+.icon-btn.is-muted { color: rgba(248, 236, 210, 0.45); border-color: rgba(232, 192, 106, 0.2); background: rgba(20, 12, 14, 0.72); }
+.icon-btn.is-muted:hover { color: var(--gold); }
+
+/* ── 今日摊单（可选目标与糖勺火候仪表） ── */
+.order-card {
+  position: absolute; right: 22px; top: 252px; z-index: 11;
+  width: 216px; padding: 11px 13px 10px;
+  background: var(--ink);
+  border: 1px solid var(--gold-line);
+  border-radius: 13px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.3);
+  display: flex; flex-direction: column; gap: 6px;
+  transition: opacity 0.3s ease;
+}
+body.is-clean .order-card { display: none !important; }
+body[data-mode="hold"] .order-card { display: none !important; }
+.order-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.order-kicker { font-size: 11px; letter-spacing: 0.18em; color: var(--gold); }
+.order-fame { font-size: 10px; color: var(--cream-dim); white-space: nowrap; }
+.order-name-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.order-name { font-family: var(--serif); font-size: 19px; letter-spacing: 0.08em; color: var(--gold-bright); line-height: 1.15; }
+.order-pattern { font-size: 10.5px; color: var(--cream-dim); padding: 1px 6px; border: 1px solid rgba(232, 192, 106, 0.22); border-radius: 999px; }
+.order-customer { font-size: 10.5px; line-height: 1.45; color: var(--cream-dim); }
+.order-tier { display: flex; gap: 4px; }
+.order-tier button {
+  flex: 1; padding: 4px 0; border-radius: 8px; font-size: 11px; cursor: pointer;
+  background: rgba(255, 232, 190, 0.05); color: var(--cream-dim);
+  border: 1px solid rgba(232, 192, 106, 0.2); font-family: var(--sans);
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+.order-tier button:hover { color: var(--cream); border-color: rgba(232, 192, 106, 0.5); }
+.order-tier button.is-on { background: linear-gradient(135deg, #f6d88e, #dca84b); color: #2b1209; border-color: #f6d88e; font-weight: 600; }
+.order-reqs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.order-reqs li {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--cream-dim); line-height: 1.35;
+}
+.order-reqs li::before {
+  content: '○'; font-size: 10px; color: rgba(236, 199, 118, 0.5); width: 12px; text-align: center; flex: none;
+}
+.order-reqs li.is-ok { color: var(--gold-bright); }
+.order-reqs li.is-ok::before { content: '●'; color: #8fe0a0; }
+.order-reqs li b { font-weight: 600; color: inherit; margin-left: auto; font-variant-numeric: tabular-nums; }
+.spoon-meters { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; padding-top: 7px; border-top: 1px solid rgba(232, 192, 106, 0.16); }
+.meter { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--cream-dim); }
+.meter-label { width: 34px; flex: none; }
+.meter-bar { flex: 1; height: 6px; border-radius: 4px; background: rgba(255, 232, 190, 0.1); overflow: hidden; display: block; }
+.meter-bar b { display: block; height: 100%; width: 100%; transform-origin: left center; border-radius: 4px; transition: background 0.25s; background: linear-gradient(90deg, #d9a441, #f8df9b); }
+.meter-bar b.is-low { background: linear-gradient(90deg, #a1462b, #d98a4a); }
+.meter-bar b.is-hot { background: linear-gradient(90deg, #e07a2a, #ffd27a); }
+.meter em { font-style: normal; width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--gold); }
+.meter.is-warn .meter-label, .meter.is-warn em { color: #ffb27a; }
+.meter.is-warn .meter-bar { animation: meterPulse 0.9s ease-in-out infinite; }
+@keyframes meterPulse { 0%, 100% { box-shadow: 0 0 0 rgba(255, 140, 80, 0); } 50% { box-shadow: 0 0 10px rgba(255, 140, 80, 0.55); } }
+
+.hold-grade {
+  display: flex; align-items: center; gap: 9px; padding: 2px 2px 4px;
+  transition: opacity 0.3s ease;
+}
+.hold-grade[hidden] { display: none !important; }
+.grade-stamp {
+  width: 30px; height: 30px; border-radius: 7px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #c62d21; border: 1.5px solid var(--gold); color: #fbe6b4;
+  font-family: var(--serif); font-size: 19px; font-weight: 700;
+  box-shadow: 0 0 14px rgba(214, 60, 30, 0.45);
+  animation: stampPop 0.42s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.grade-stamp.is-b { background: #9a5a1c; }
+.grade-stamp.is-c { background: #5f4a3a; }
+@keyframes stampPop { 0% { transform: scale(1.9); opacity: 0; } 60% { transform: scale(0.92); opacity: 1; } 100% { transform: scale(1); } }
+.grade-text { font-size: 12.5px; color: var(--gold-bright); letter-spacing: 0.04em; }
+
+.primary-btn.shake { animation: btnShake 0.42s ease; }
+@keyframes btnShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 
 /* ── 提示与 Toast ── */
 .toast {
@@ -272,17 +350,31 @@ body.is-clean #view { cursor: default; }
 .clean-hint {
   position: absolute; right: 20px; bottom: 18px; z-index: 50;
   padding: 7px 14px; border-radius: 999px; font-size: 12px;
-  background: rgba(16, 10, 12, 0.45); color: rgba(248, 236, 210, 0.55);
+  background: rgba(16, 10, 12, 0.62); color: rgba(248, 236, 210, 0.78);
+  transition: opacity 0.25s ease; opacity: 0.85;
   border: 1px solid rgba(236, 199, 118, 0.2); cursor: pointer;
 }
 
 /* 纯净模式隐藏所有界面 */
 body.is-clean .brand,
 body.is-clean .top-tools,
+body.is-clean .order-card,
 body.is-clean .dock,
 body.is-clean .toast,
 body.is-clean .launch-hint {
   display: none !important;
+}
+
+/* ── 较矮/较窄桌面视口：摊单收紧，不遮挡石板 ── */
+@media (min-width: 721px) and (max-width: 1280px), (min-width: 721px) and (max-height: 720px) {
+  .launch-hint { bottom: auto; top: 26px; left: 262px; transform: none; font-size: 12px; padding: 6px 13px; }
+  .launch-hint .lh-dim { display: none; }
+  .order-card { top: 80px; right: 12px; width: 188px; padding: 8px 10px 8px; gap: 5px; }
+  .order-name { font-size: 16px; }
+  .order-customer { display: none; }
+  .order-reqs { gap: 2px; }
+  .order-reqs li { font-size: 10.5px; }
+  .spoon-meters { padding-top: 5px; gap: 4px; }
 }
 
 /* ── 移动端适配 ── */
@@ -294,11 +386,37 @@ body.is-clean .launch-hint {
   .brand-seal { width: 24px; height: 24px; font-size: 15px; border-radius: 5px; }
   .now-state { font-size: 10px; margin-top: 4px; padding-top: 4px; }
   .top-tools { top: 10px; right: 10px; gap: 5px; }
-  .icon-btn { width: 34px; height: 34px; border-radius: 9px; }
+  .icon-btn { height: 32px; padding: 0 6px; border-radius: 9px; gap: 4px; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-txt { font-size: 9.5px; }
 
-  .toast { top: auto; bottom: 104px; font-size: 12px; padding: 7px 13px; }
-  .launch-hint { bottom: 96px; font-size: 11px; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
+  .toast { top: 92px; bottom: auto; font-size: 12px; padding: 7px 13px; }
+  .launch-hint { bottom: auto; top: 88px; left: 10px; transform: none; font-size: 11px; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; }
   .launch-hint .lh-dim { display: none; }
+
+  /* 摊单在窄屏收成 dock 上方一条紧凑信息条 */
+  .order-card {
+    left: 8px; right: 8px; top: auto; bottom: calc(var(--dock-h, 110px) + 18px);
+    width: auto; padding: 6px 9px 6px; border-radius: 11px; gap: 4px;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; row-gap: 4px;
+  }
+  .order-head { grid-column: 1 / -1; }
+  .order-kicker { font-size: 10px; }
+  .order-fame { font-size: 9.5px; }
+  .order-name-row { grid-column: 1 / 2; justify-content: flex-start; gap: 5px; }
+  .order-name { font-size: 14px; }
+  .order-pattern { display: none; }
+  .order-customer { display: none; }
+  .order-tier { grid-column: 2 / 4; justify-content: flex-end; }
+  .order-tier button { flex: none; padding: 3px 7px; font-size: 10px; border-radius: 7px; }
+  .order-reqs { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 2px 9px; }
+  .order-reqs li { font-size: 10px; }
+  .order-reqs li::before { width: 9px; font-size: 9px; }
+  .spoon-meters { grid-column: 1 / -1; flex-direction: row; gap: 10px; margin-top: 0; padding-top: 4px; }
+  .meter { flex: 1; font-size: 9.5px; gap: 4px; }
+  .meter-label { width: 32px; white-space: nowrap; }
+  .meter em { width: 30px; }
+  .hold-grade { padding: 0 0 2px; }
 
   .dock { bottom: 8px; width: calc(100vw - 16px); max-width: none; padding: 7px 8px 6px; gap: 5px; border-radius: 13px; }
   .pat-row { gap: 4px; }
@@ -350,46 +468,85 @@ body.is-clean .launch-hint {
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" id="icon-snd-off" hidden>
         <path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M16 9l5 6M21 9l-5 6"></path>
       </svg>
+      <span class="icon-txt" id="audio-txt">声音</span>
     </button>
     <button class="icon-btn" id="btn-reset-cam" type="button" title="复位视角 / 回看画案" aria-label="复位视角">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>
       </svg>
+      <span class="icon-txt">复位</span>
     </button>
     <button class="icon-btn" id="btn-clean" type="button" title="纯净观赏模式 (H)" aria-label="纯净观赏模式" aria-pressed="false">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M2.5 12s3.6-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.6 6.5-9.5 6.5S2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle>
       </svg>
+      <span class="icon-txt">纯净</span>
     </button>
   </nav>
 
-  <button id="clean-hint" class="clean-hint" type="button" hidden>H · 恢复界面</button>
+  <button id="clean-hint" class="clean-hint" type="button" hidden>H · 退出纯净模式</button>
 
   <!-- 首次进入轻提示 -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="launch-hint" id="launch-hint">
-    <span>按住石板拖动浇糖，松手断丝凝珠</span><span class="lh-dim"> · 也可点「师父示范」看金勺运糖</span>
+    <span>按住石板拖动浇糖，松手断丝凝珠</span><span class="lh-dim"> · 回锅蘸糖按 Q · 也可点「师父示范」看金勺运糖</span>
   </div>
+
+  <!-- 今日摊单（可选目标：图样/丝路/完整度/火候/品级） -->
+  <aside class="order-card" id="order-card" aria-label="今日摊单">
+    <div class="order-head">
+      <span class="order-kicker">今日摊单</span>
+      <span class="order-fame" id="order-fame">摊誉 0 · 糖画学徒</span>
+    </div>
+    <div class="order-name-row">
+      <span class="order-name" id="order-name">福气小羊</span>
+      <span class="order-pattern" id="order-pattern">灵羊献瑞</span>
+    </div>
+    <div class="order-customer" id="order-customer">邻家小囡想要一只圆滚滚的卷毛小羊</div>
+    <div class="order-tier" id="order-tier" role="group" aria-label="摊单难度">
+      <button type="button" data-tier="0">学徒</button>
+      <button type="button" data-tier="1" class="is-on">师傅</button>
+      <button type="button" data-tier="2">大师</button>
+    </div>
+    <ul class="order-reqs" id="order-reqs"></ul>
+    <div class="spoon-meters">
+      <div class="meter" id="meter-sugar-wrap">
+        <span class="meter-label">勺中糖</span>
+        <i class="meter-bar"><b id="meter-sugar"></b></i>
+        <em id="val-sugar">100%</em>
+      </div>
+      <div class="meter" id="meter-heat-wrap">
+        <span class="meter-label">火候</span>
+        <i class="meter-bar"><b id="meter-heat"></b></i>
+        <em id="val-heat">100%</em>
+      </div>
+    </div>
+  </aside>
 
   <!-- 作画模式底部主控 -->
   <section class="dock" id="dock-draw" role="toolbar" aria-label="糖画工具">
     <div class="pat-row" id="pat-row" role="group" aria-label="粉稿图样"></div>
     <div class="tool-row">
       <div class="seg" role="group" aria-label="糖线粗细">
-        <button class="seg-btn" data-w="0.78" type="button" title="细糖丝 (1)">细</button>
+        <button class="seg-btn" data-w="0.68" type="button" title="细糖丝 (1)">细</button>
         <button class="seg-btn is-on" data-w="1.0" type="button" title="匀称糖线 (2)">匀</button>
-        <button class="seg-btn" data-w="1.3" type="button" title="饱满糖线 (3)">粗</button>
+        <button class="seg-btn" data-w="1.28" type="button" title="饱满糖线 (3)">粗</button>
       </div>
       <button class="ghost-btn" id="btn-undo" type="button" title="撤销上一笔 (Ctrl+Z)" disabled>撤销</button>
       <button class="ghost-btn" id="btn-blow" type="button" title="吹散石板上的滑石粉稿 (B)">吹粉</button>
+      <button class="ghost-btn" id="btn-dip" type="button" title="铜勺回锅蘸糖：补满糖量、回满火候 (Q)">蘸糖</button>
       <button class="ghost-btn" id="btn-demo" type="button" title="糖画师父自动运勺示范，中途可随时接手 (T)">师父示范</button>
       <button class="primary-btn" id="btn-lift" type="button" title="插上竹签、铜铲起糖 (Space)">插签起糖 →</button>
     </div>
-    <div class="dock-tip" id="draw-tip">照着白粉稿描，或随手自由画 · 右键拖动环视 · 滚轮缩放</div>
+    <div class="dock-tip" id="draw-tip">照着白粉稿描，或随手自由画 · 点铜锅或按 Q 回锅蘸糖 · 右键拖动环视</div>
   </section>
 
   <!-- 灯下赏糖模式底部主控 -->
   <section class="dock hold-dock" id="dock-hold" hidden role="toolbar" aria-label="赏糖工具">
+    <div class="hold-grade" id="hold-grade" hidden>
+      <span class="grade-stamp" id="grade-stamp">甲</span>
+      <span class="grade-text" id="grade-text">福气小羊 · 手艺 96</span>
+    </div>
     <div class="hold-status" id="hold-status">已咬 0 口 · 糖量 100%</div>
     <div class="tool-row hold-row">
       <button class="ghost-btn bite-btn" id="btn-bite" type="button" title="咬一口糖画 (E)">咬一口 <span class="key-tag">E</span></button>
@@ -4886,129 +5043,266 @@ void main() {
     };
   }
 
-  /* 青石板漫反射 + 粗糙度：黛青底、矿物云母点、细脉纹、竹刮痕、边缘包浆 */
+  /* 青石板漫反射 + 粗糙度 + 凹凸：黛青底、层理云斑、矿物云母点、细脉纹、竹刮痕、刻边凹槽与边缘包浆 */
   function makeStoneTextures() {
     const S = 1024;
     const c = mkCanvas(S, S), ctx = c.getContext('2d');
     const rc = mkCanvas(S, S), rctx = rc.getContext('2d');
+    const hc = mkCanvas(S, S), hctx = hc.getContext('2d');
     const rand = rng(20270101);
 
-    ctx.fillStyle = '#2f3f48';
+    ctx.fillStyle = '#2c3c46';
     ctx.fillRect(0, 0, S, S);
-    rctx.fillStyle = '#c4c4c4'; // 粗糙度 ~0.77
+    rctx.fillStyle = '#b9b9b9'; // 粗糙度 ~0.72
     rctx.fillRect(0, 0, S, S);
+    hctx.fillStyle = '#808080';
+    hctx.fillRect(0, 0, S, S);
 
-    // 大块温润云斑
-    for (let i = 0; i < 260; i++) {
+    // 大块温润云斑与沉积层理（横向延展的色带，模拟青石层理）
+    for (let i = 0; i < 300; i++) {
       const x = rand() * S, y = rand() * S, r = 30 + rand() * 160;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
       const light = rand() > 0.5;
-      g.addColorStop(0, light ? 'rgba(74,94,104,0.12)' : 'rgba(20,30,36,0.14)');
+      g.addColorStop(0, light ? 'rgba(84,106,116,0.13)' : 'rgba(16,26,32,0.15)');
       g.addColorStop(1, 'rgba(40,54,62,0)');
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
+    for (let i = 0; i < 26; i++) {
+      const y0 = rand() * S;
+      const band = 6 + rand() * 18;
+      const bright = rand() > 0.5;
+      ctx.fillStyle = bright ? 'rgba(96,118,128,0.055)' : 'rgba(12,20,26,0.07)';
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      for (let x = 0; x <= S; x += 32) ctx.lineTo(x, y0 + Math.sin(x * 0.008 + i * 2.1) * 10 + Math.sin(x * 0.021 + i) * 3);
+      ctx.lineTo(S, y0 + band);
+      for (let x = S; x >= 0; x -= 32) ctx.lineTo(x, y0 + band + Math.sin(x * 0.008 + i * 2.1) * 10 + Math.sin(x * 0.021 + i) * 3);
+      ctx.closePath(); ctx.fill();
+    }
     // 细脉纹（石板天然纹理，蜿蜒曲线）
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 52; i++) {
       let x = rand() * S, y = rand() * S;
       ctx.beginPath(); ctx.moveTo(x, y);
+      hctx.beginPath(); hctx.moveTo(x, y);
       const ang0 = rand() * Math.PI * 2;
       for (let k = 0; k < 18; k++) {
         const a = ang0 + Math.sin(k * 0.7 + i) * 0.9;
         x += Math.cos(a) * 14; y += Math.sin(a) * 14;
         ctx.lineTo(x, y);
+        hctx.lineTo(x, y);
       }
-      ctx.strokeStyle = i % 3 === 0 ? 'rgba(130,152,160,0.06)' : 'rgba(14,22,28,0.11)';
-      ctx.lineWidth = 0.7 + rand() * 1.4;
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(140,162,170,0.075)' : 'rgba(10,18,24,0.14)';
+      ctx.lineWidth = 0.7 + rand() * 1.5;
       ctx.stroke();
+      hctx.strokeStyle = 'rgba(40,40,40,0.55)';
+      hctx.lineWidth = 1.0 + rand();
+      hctx.stroke();
     }
-    // 矿物细点
+    // 矿物细点 + 云母亮点
     const img = ctx.getImageData(0, 0, S, S), d = img.data;
     for (let i = 0; i < S * S; i++) {
-      const n = (rand() - 0.5) * 13;
+      const n = (rand() - 0.5) * 15;
       const j = i * 4;
       d[j] = Math.max(0, Math.min(255, d[j] + n));
       d[j + 1] = Math.max(0, Math.min(255, d[j + 1] + n));
       d[j + 2] = Math.max(0, Math.min(255, d[j + 2] + n));
     }
     ctx.putImageData(img, 0, 0);
+    for (let i = 0; i < 900; i++) {
+      const x = rand() * S, y = rand() * S;
+      ctx.fillStyle = rand() > 0.4 ? 'rgba(176,196,200,0.16)' : 'rgba(120,142,150,0.12)';
+      ctx.fillRect(x, y, 1 + rand() * 1.6, 1 + rand() * 1.2);
+    }
 
     // 历年竹签与铜铲留下的细擦痕（比石板略亮、更光滑）
-    for (let i = 0; i < 210; i++) {
+    for (let i = 0; i < 240; i++) {
       const x = rand() * S, y = rand() * S, a = rand() * Math.PI * 2, len = 18 + rand() * 90;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
-      ctx.strokeStyle = 'rgba(140,158,162,0.07)';
+      ctx.strokeStyle = 'rgba(148,166,170,0.075)';
       ctx.lineWidth = 0.8;
       ctx.stroke();
       rctx.beginPath();
       rctx.moveTo(x, y);
       rctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
-      rctx.strokeStyle = 'rgba(150,150,150,0.25)';
+      rctx.strokeStyle = 'rgba(120,120,120,0.4)';
       rctx.lineWidth = 1.5;
       rctx.stroke();
+      hctx.beginPath();
+      hctx.moveTo(x, y);
+      hctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      hctx.strokeStyle = 'rgba(105,105,105,0.35)';
+      hctx.lineWidth = 1.2;
+      hctx.stroke();
+    }
+    // 手凿细齿痕（沿石面短促斜向凿点，近看才有石匠痕迹）
+    for (let i = 0; i < 520; i++) {
+      const x = rand() * S, y = rand() * S, a = -0.55 + (rand() - 0.5) * 0.5, len = 4 + rand() * 10;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.strokeStyle = rand() > 0.45 ? 'rgba(12,20,26,0.16)' : 'rgba(120,140,148,0.08)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      hctx.beginPath(); hctx.moveTo(x, y); hctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      hctx.strokeStyle = 'rgba(70,70,70,0.4)';
+      hctx.lineWidth = 1.1;
+      hctx.stroke();
     }
 
-    // 四周边缘包浆温润略亮
-    const vg = ctx.createRadialGradient(S / 2, S / 2, S * 0.32, S / 2, S / 2, S * 0.71);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(16,24,30,0.38)');
+    // 四边刻边凹槽（细窄阴刻回纹框，离边 38px，只在近看时浮现的工艺线）
+    const inset = 40;
+    ctx.strokeStyle = 'rgba(10,16,22,0.55)';
+    ctx.lineWidth = 3.2;
+    ctx.strokeRect(inset, inset, S - inset * 2, S - inset * 2);
+    ctx.strokeStyle = 'rgba(150,170,176,0.16)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(inset + 3.4, inset + 3.4, S - inset * 2 - 6.8, S - inset * 2 - 6.8);
+    hctx.strokeStyle = '#2c2c2c';
+    hctx.lineWidth = 3.2;
+    hctx.strokeRect(inset, inset, S - inset * 2, S - inset * 2);
+    // 四角小云纹刻花（阴刻）
+    const cornerMotif = (cx, cy, sx, sy) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy);
+      ctx.strokeStyle = 'rgba(10,16,22,0.42)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 44); ctx.quadraticCurveTo(0, 0, 44, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(12, 40); ctx.quadraticCurveTo(12, 12, 40, 12); ctx.stroke();
+      ctx.beginPath(); ctx.arc(24, 24, 7, 0.2, Math.PI * 1.4); ctx.stroke();
+      ctx.restore();
+      hctx.save(); hctx.translate(cx, cy); hctx.scale(sx, sy);
+      hctx.strokeStyle = '#383838'; hctx.lineWidth = 2.4; hctx.lineCap = 'round';
+      hctx.beginPath(); hctx.moveTo(0, 44); hctx.quadraticCurveTo(0, 0, 44, 0); hctx.stroke();
+      hctx.beginPath(); hctx.moveTo(12, 40); hctx.quadraticCurveTo(12, 12, 40, 12); hctx.stroke();
+      hctx.restore();
+    };
+    cornerMotif(inset, inset, 1, 1);
+    cornerMotif(S - inset, inset, -1, 1);
+    cornerMotif(inset, S - inset, 1, -1);
+    cornerMotif(S - inset, S - inset, -1, -1);
+
+    // 中央微磨亮（常年描画处被手掌与竹签蹭得温润）+ 四周边缘包浆略暗
+    const vg = ctx.createRadialGradient(S / 2, S / 2, S * 0.04, S / 2, S / 2, S * 0.52);
+    vg.addColorStop(0, 'rgba(120,142,150,0.10)');
+    vg.addColorStop(0.55, 'rgba(40,56,64,0)');
+    vg.addColorStop(1, 'rgba(8,14,18,0.42)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, S, S);
+    const rg = rctx.createRadialGradient(S / 2, S / 2, S * 0.1, S / 2, S / 2, S * 0.52);
+    rg.addColorStop(0, 'rgba(150,150,150,0.5)');
+    rg.addColorStop(1, 'rgba(230,230,230,0.25)');
+    rctx.fillStyle = rg; rctx.fillRect(0, 0, S, S);
 
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
     const rough = new THREE.CanvasTexture(rc);
     rough.anisotropy = 8;
-    return { map, roughnessMap: rough };
+    const bump = new THREE.CanvasTexture(hc);
+    bump.anisotropy = 8;
+    return { map, roughnessMap: rough, bumpMap: bump };
   }
 
-  /* 老榆木画案框 / 桌面木纹 */
+  /* 老榆木画案框 / 桌面木纹：拼板缝、山形年轮、棕眼与节疤 */
   function makeWoodTexture(baseHex, darkHex) {
-    const c = mkCanvas(512, 512), ctx = c.getContext('2d');
+    const S = 1024;
+    const c = mkCanvas(S, S), ctx = c.getContext('2d');
+    const rc = mkCanvas(S, S), rctx = rc.getContext('2d');
     const rand = rng(7788);
-    ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 190; i++) {
-      const y = rand() * 512;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      for (let x = 0; x <= 512; x += 16) {
-        ctx.lineTo(x, y + Math.sin(x * 0.018 + i) * 3.2 + Math.sin(x * 0.05) * 1.1);
+    ctx.fillStyle = baseHex; ctx.fillRect(0, 0, S, S);
+    rctx.fillStyle = '#9c9c9c'; rctx.fillRect(0, 0, S, S);
+
+    // 四块拼板（纵向），每块略有色差与独立纹理相位
+    const planks = 4, pw = S / planks;
+    for (let p = 0; p < planks; p++) {
+      const x0 = p * pw;
+      const tone = (rand() - 0.5) * 0.14;
+      ctx.fillStyle = tone > 0 ? `rgba(255,210,160,${tone * 0.36})` : `rgba(0,0,0,${-tone * 0.6})`;
+      ctx.fillRect(x0, 0, pw, S);
+      // 木纹年轮（纵向缓波）
+      const phase = rand() * 10;
+      for (let i = 0; i < 46; i++) {
+        const gx = x0 + rand() * pw;
+        ctx.beginPath();
+        for (let y = 0; y <= S; y += 24) {
+          const wob = Math.sin(y * 0.011 + phase + i * 0.7) * 5 + Math.sin(y * 0.027 + i) * 1.8;
+          const xx = gx + wob;
+          if (y === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y);
+        }
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(0,0,0,0.13)' : (i % 3 === 1 ? 'rgba(255,214,160,0.06)' : 'rgba(20,8,2,0.08)');
+        ctx.lineWidth = 0.8 + rand() * 2.0;
+        ctx.stroke();
+        rctx.strokeStyle = rand() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.16)';
+        rctx.lineWidth = 1 + rand() * 2;
+        rctx.beginPath(); rctx.moveTo(gx, 0); rctx.lineTo(gx + (rand() - 0.5) * 8, S); rctx.stroke();
       }
-      ctx.strokeStyle = i % 2 ? 'rgba(0,0,0,0.10)' : 'rgba(255,214,160,0.05)';
-      ctx.lineWidth = 0.8 + rand() * 2.2;
+      // 棕眼（短促深色小点）
+      for (let i = 0; i < 260; i++) {
+        ctx.fillStyle = 'rgba(10,4,2,0.18)';
+        ctx.fillRect(x0 + rand() * pw, rand() * S, 1.2 + rand() * 1.2, 3 + rand() * 9);
+      }
+      // 拼板缝（细窄深缝 + 高光棱）
+      ctx.fillStyle = 'rgba(4,2,1,0.6)';
+      ctx.fillRect(x0 - 1, 0, 2.2, S);
+      ctx.fillStyle = 'rgba(255,214,160,0.10)';
+      ctx.fillRect(x0 + 1.4, 0, 1.2, S);
+    }
+    // 节疤（2 处，同心椭圆年轮）
+    for (let k = 0; k < 2; k++) {
+      const kx = 160 + k * 520 + rand() * 80, ky = 220 + k * 420 + rand() * 80;
+      for (let r = 34; r > 4; r -= 5) {
+        ctx.strokeStyle = `rgba(10,5,2,${0.12 + r * 0.004})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(kx, ky, r * 1.5, r * 0.72, 0.3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(8,4,2,0.5)';
+      ctx.beginPath(); ctx.ellipse(kx, ky, 7, 4, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    // 细微使用划痕
+    for (let i = 0; i < 60; i++) {
+      const x = rand() * S, y = rand() * S, a = rand() * Math.PI, len = 20 + rand() * 80;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.strokeStyle = 'rgba(255,220,170,0.05)';
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
-    ctx.fillStyle = darkHex;
-    ctx.globalAlpha = 0.14;
-    for (let i = 0; i < 9; i++) {
-      const x = rand() * 512, y = rand() * 512;
-      ctx.beginPath(); ctx.ellipse(x, y, 18 + rand() * 28, 3 + rand() * 4, 0, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    return t;
+    t.anisotropy = 8;
+    const rough = new THREE.CanvasTexture(rc);
+    rough.wrapS = rough.wrapT = THREE.RepeatWrapping;
+    rough.anisotropy = 8;
+    return { map: t, roughnessMap: rough };
   }
 
-  /* 红灯笼绢布纹理：朱红纱底、竖竹骨暗棱、金线团花与「春 / 福 / 甜 / 吉」 */
+  /* 红灯笼绢布纹理：朱红纱底、竖竹骨暗棱、金线团花与「春 / 福 / 甜 / 吉」、细绢布纹 */
   function makeLanternTexture(charStr) {
     const W = 1024, H = 512;
     const c = mkCanvas(W, H), ctx = c.getContext('2d');
+    const rand = rng(4107);
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#9e1414');
-    g.addColorStop(0.5, '#d4231b');
-    g.addColorStop(1, '#9a1212');
+    g.addColorStop(0, '#8a1010');
+    g.addColorStop(0.32, '#c11c17');
+    g.addColorStop(0.5, '#d3241b');
+    g.addColorStop(0.68, '#bf1a15');
+    g.addColorStop(1, '#860e0e');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-    // 上下金色箍带纹
+    // 绢布经纬细纹与微斑
+    for (let i = 0; i < 5200; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,180,140,0.045)' : 'rgba(60,4,4,0.07)';
+      ctx.fillRect(rand() * W, rand() * H, 1 + rand() * 10, 1);
+    }
+    // 上下金色箍带纹（回纹小方格）
     for (const y of [14, H - 44]) {
-      ctx.fillStyle = '#d9a441';
+      ctx.fillStyle = '#c9983c';
       ctx.fillRect(0, y, W, 30);
-      ctx.fillStyle = '#8e2414';
-      for (let x = 0; x < W; x += 24) ctx.fillRect(x, y + 6, 12, 18);
+      ctx.fillStyle = '#7e1e10';
+      for (let x = 0; x < W; x += 32) {
+        ctx.fillRect(x + 4, y + 7, 14, 16);
+        ctx.fillRect(x + 18, y + 11, 8, 8);
+      }
     }
 
     // 4 个字环绕一圈（每个占 256 宽），每个字配双圈金环与祥云纹
@@ -5016,34 +5310,49 @@ void main() {
     for (let i = 0; i < 4; i++) {
       const cx = 128 + i * 256, cy = H / 2 + 2;
       ctx.save();
-      ctx.strokeStyle = 'rgba(247,206,110,0.92)';
+      ctx.strokeStyle = 'rgba(244,198,100,0.9)';
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(cx, cy, 112, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, 101, 0, Math.PI * 2); ctx.stroke();
+      // 内圈回纹小齿
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2;
+        ctx.fillStyle = 'rgba(244,198,100,0.6)';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 95, cy + Math.sin(a) * 95, 2, 0, Math.PI * 2); ctx.fill();
+      }
       // 团花四角小祥云
       for (let k = 0; k < 4; k++) {
         const a = k * Math.PI / 2 + Math.PI / 4;
         const sx = cx + Math.cos(a) * 126, sy = cy + Math.sin(a) * 126;
         ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(247,206,110,0.8)'; ctx.fill();
+        ctx.fillStyle = 'rgba(244,198,100,0.75)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(120,24,12,0.6)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0.4, Math.PI * 1.6); ctx.stroke();
       }
-      ctx.fillStyle = '#f8d273';
-      ctx.font = 'bold 138px "KaiTi", "STKaiti", "Kaiti SC", "SimSun", serif';
+      ctx.fillStyle = '#f5cb68';
+      ctx.font = 'bold 132px "KaiTi", "STKaiti", "Kaiti SC", "SimSun", serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(80,10,0,0.45)'; ctx.shadowBlur = 4;
+      ctx.shadowColor = 'rgba(70,8,0,0.5)'; ctx.shadowBlur = 5;
       ctx.fillText(chars[i % chars.length] || '福', cx, cy + 6);
       ctx.restore();
     }
 
-    // 竖向竹骨分格暗线（16 瓣骨架）
+    // 竖向竹骨分格暗线（16 瓣骨架：暗缝 + 一侧细高光）
     for (let x = 0; x < W; x += W / 16) {
-      const lg = ctx.createLinearGradient(x - 8, 0, x + 8, 0);
-      lg.addColorStop(0, 'rgba(80,0,0,0)');
-      lg.addColorStop(0.5, 'rgba(90,8,4,0.35)');
-      lg.addColorStop(1, 'rgba(80,0,0,0)');
-      ctx.fillStyle = lg; ctx.fillRect(x - 8, 0, 16, H);
+      const lg = ctx.createLinearGradient(x - 9, 0, x + 9, 0);
+      lg.addColorStop(0, 'rgba(60,0,0,0)');
+      lg.addColorStop(0.45, 'rgba(70,4,2,0.42)');
+      lg.addColorStop(0.6, 'rgba(255,150,100,0.10)');
+      lg.addColorStop(1, 'rgba(60,0,0,0)');
+      ctx.fillStyle = lg; ctx.fillRect(x - 9, 0, 18, H);
     }
+    // 中部透光提亮（烛火在灯腹中心透出）
+    const glow = ctx.createRadialGradient(W / 2, H * 0.5, 10, W / 2, H * 0.5, H * 0.62);
+    glow.addColorStop(0, 'rgba(255,150,80,0.16)');
+    glow.addColorStop(0.6, 'rgba(255,96,40,0.05)');
+    glow.addColorStop(1, 'rgba(60,0,0,0.14)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
@@ -5097,20 +5406,34 @@ void main() {
     return t;
   }
 
-  /* 铜器细拉丝粗糙度贴图 */
+  /* 铜器锤揲细纹粗糙度贴图：手工锤点凹坑 + 细拉丝（让铜器侧光有明暗起伏，不油腻） */
   function makeCopperRough() {
-    const c = mkCanvas(256, 256), ctx = c.getContext('2d');
-    ctx.fillStyle = '#5a5a5a'; ctx.fillRect(0, 0, 256, 256);
+    const S = 256;
+    const c = mkCanvas(S, S), ctx = c.getContext('2d');
+    ctx.fillStyle = '#6e6e6e'; ctx.fillRect(0, 0, S, S);
     const rand = rng(55);
-    for (let i = 0; i < 300; i++) {
-      ctx.strokeStyle = rand() > 0.5 ? 'rgba(120,120,120,0.25)' : 'rgba(40,40,40,0.25)';
+    // 锤揲凹坑（蜂窝状浅窝，明暗成对）
+    for (let i = 0; i < 120; i++) {
+      const x = rand() * S, y = rand() * S, r = 10 + rand() * 14;
+      const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, 1, x, y, r);
+      const bright = rand() > 0.5;
+      g.addColorStop(0, bright ? 'rgba(170,170,170,0.36)' : 'rgba(70,70,70,0.34)');
+      g.addColorStop(1, 'rgba(110,110,110,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    // 细拉丝
+    for (let i = 0; i < 220; i++) {
+      ctx.strokeStyle = rand() > 0.5 ? 'rgba(150,150,150,0.22)' : 'rgba(50,50,50,0.22)';
       ctx.lineWidth = 0.8;
       ctx.beginPath();
-      const y = rand() * 256;
-      ctx.moveTo(0, y); ctx.lineTo(256, y + (rand() - 0.5) * 3);
+      const y = rand() * S;
+      ctx.moveTo(0, y); ctx.lineTo(S, y + (rand() - 0.5) * 3);
       ctx.stroke();
     }
-    return new THREE.CanvasTexture(c);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
   }
 
 
@@ -5197,19 +5520,19 @@ void main() {
     return { map, normalMap };
   }
 
-  /* 老窗暖灯光宣纸纹理：径向灯影明暗 + 宣纸纤维 + 花影暗斑 */
+  /* 老窗暖灯光宣纸纹理：径向灯影明暗 + 宣纸纤维 + 窗棂与花影暗斑 + 窗台积雪暗影 */
   function makeWindowTexture() {
     const W = 512, H = 640;
     const c = mkCanvas(W, H), ctx = c.getContext('2d');
     const rand = rng(881166);
     const g = ctx.createRadialGradient(W * 0.5, H * 0.44, 30, W * 0.5, H * 0.5, H * 0.66);
-    g.addColorStop(0, '#ffc878');
-    g.addColorStop(0.45, '#ea8a3a');
-    g.addColorStop(0.8, '#a9481c');
-    g.addColorStop(1, '#5e1f0c');
+    g.addColorStop(0, '#ffc676');
+    g.addColorStop(0.42, '#e68533');
+    g.addColorStop(0.78, '#9e4118');
+    g.addColorStop(1, '#551b0a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     // 纸面纤维与斑驳
-    for (let i = 0; i < 1800; i++) {
+    for (let i = 0; i < 2200; i++) {
       ctx.fillStyle = rand() > 0.5 ? 'rgba(255,236,196,0.06)' : 'rgba(90,30,8,0.07)';
       const x = rand() * W, y = rand() * H;
       ctx.fillRect(x, y, 2 + rand() * 16, 1 + rand() * 2);
@@ -5223,10 +5546,61 @@ void main() {
       lg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = lg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
+    // 梅枝剪影（窗纸上的枝影，极淡）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(50,14,6,0.20)';
+    ctx.lineCap = 'round';
+    for (let b = 0; b < 3; b++) {
+      let x = W * (0.12 + b * 0.34) + rand() * 40, y = H * 0.98;
+      ctx.lineWidth = 5 - b;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let k = 0; k < 6; k++) {
+        x += (rand() - 0.38) * 34; y -= 34 + rand() * 24;
+        ctx.lineTo(x, y);
+        if (k % 2 === 1) {
+          ctx.moveTo(x, y); ctx.lineTo(x + (rand() > 0.5 ? 22 : -22), y - 12 + rand() * 8);
+          ctx.moveTo(x, y);
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 步步锦木格直接烘进窗纸纹理（省去数十个独立木格网格绘制调用）：
+    // 外框 + 5 竖 5 横细棂 + 四角小方框，暗部带窗棂投在纸上的柔影
+    const bar = (x0, y0, x1, y1, w, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'butt';
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    };
+    // 窗棂在窗纸上的柔影（略偏移、半透明）
+    const drawLattice = (col, off, lwMul) => {
+      const verts = [0.136, 0.318, 0.5, 0.682, 0.864];
+      const hors = [0.143, 0.321, 0.5, 0.679, 0.857];
+      for (const fx of verts) bar(fx * W + off, 0, fx * W + off, H, 11 * lwMul, col);
+      for (const fy of hors) bar(0, fy * H + off, W, fy * H + off, 10 * lwMul, col);
+      for (const gx of [0.409, 0.591]) {
+        for (const gy of [0.411, 0.589]) {
+          const cw = 34;
+          ctx.strokeStyle = col; ctx.lineWidth = 6 * lwMul;
+          ctx.strokeRect(gx * W - cw / 2 + off, gy * H - cw / 2 + off, cw, cw);
+        }
+      }
+    };
+    drawLattice('rgba(20,6,2,0.34)', 6, 1.1);
+    drawLattice('#2a1410', 0, 1);
+    // 木棂迎光面细亮边
+    const vertsHi = [0.136, 0.318, 0.5, 0.682, 0.864];
+    const horsHi = [0.143, 0.321, 0.5, 0.679, 0.857];
+    for (const fx of vertsHi) bar(fx * W - 3, 0, fx * W - 3, H, 1.6, 'rgba(150,84,48,0.5)');
+    for (const fy of horsHi) bar(0, fy * H - 3, W, fy * H - 3, 1.6, 'rgba(150,84,48,0.5)');
+    // 外框粗边
+    ctx.strokeStyle = '#24110d'; ctx.lineWidth = 26;
+    ctx.strokeRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(120,64,36,0.55)'; ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, W - 28, H - 28);
     // 四边暗角（窗框投下的暗影）
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.68);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(30,8,2,0.52)');
+    vg.addColorStop(1, 'rgba(30,8,2,0.58)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -5326,7 +5700,9 @@ void main() {
 <script>
 /* global THREE */
 /**
- * post.js — 《糖画新年》HalfFloat HDR 双尺度柔光 Bloom + ACES Filmic + 午夜蓝金分离调色（GLSL3）
+ * post.js — 《糖画新年》HalfFloat HDR 双尺度柔光 Bloom + 景深虚化 + ACES Filmic + 午夜蓝金分离调色（GLSL3）
+ * 优化：单场景 RT 复用 MSAA；景深在 1/4 分辨率做两向高斯，仅最终合成采样一次深度；
+ * 焦外柔化让灯下赏糖的灯笼/窗棂退成散景，糖画主体保持锐利。
  */
 (function () {
   'use strict';
@@ -5356,6 +5732,14 @@ void main() {
     }
   `;
 
+  const COPY_FRAG = `
+    precision highp float;
+    uniform sampler2D tSrc;
+    in vec2 vUv;
+    out vec4 fragColor;
+    void main() { fragColor = vec4(texture(tSrc, vUv).rgb, 1.0); }
+  `;
+
   const BLUR_FRAG = `
     precision highp float;
     uniform sampler2D tSrc;
@@ -5381,6 +5765,8 @@ void main() {
     uniform sampler2D tScene;
     uniform sampler2D tBloomNear;
     uniform sampler2D tBloomWide;
+    uniform sampler2D tDof;
+    uniform sampler2D tMask;
     uniform vec2 uResolution;
     uniform float uTime;
     uniform float uExposure;
@@ -5388,6 +5774,12 @@ void main() {
     uniform float uVignette;
     uniform float uGrain;
     uniform float uWarmth;
+    uniform vec2 uFocusCenter;
+    uniform float uFocusRadius;
+    uniform float uFocusSoft;
+    uniform float uDofStrength;
+    uniform float uMaskMode;
+    uniform float uAspect;
     in vec2 vUv;
     out vec4 fragColor;
 
@@ -5410,25 +5802,40 @@ void main() {
 
     void main() {
       vec3 scene = texture(tScene, vUv).rgb;
+      // 微缩景深：1/4 分辨率柔化层按焦点区（俯视取石板中心 / 赏糖取糖画遮罩）渐晕混合
+      if (uDofStrength > 0.001) {
+        float coc;
+        if (uMaskMode > 0.5) {
+          float m = texture(tMask, vUv).r;
+          coc = 1.0 - smoothstep(0.12, 0.58, m);
+        } else {
+          vec2 qd = vUv - uFocusCenter;
+          qd.x *= uAspect;
+          coc = smoothstep(uFocusRadius, uFocusRadius + uFocusSoft, length(qd));
+        }
+        coc = clamp(coc, 0.0, 1.0) * uDofStrength;
+        scene = mix(scene, texture(tDof, vUv).rgb, coc);
+      }
+
       vec3 bloom = texture(tBloomNear, vUv).rgb * 0.62 + texture(tBloomWide, vUv).rgb * 0.38;
       vec3 color = scene + bloom * uBloom;
       color *= uExposure;
       color = aces(color);
 
       float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-      // 暗部沉入午夜靛蓝、高光染香槟暖金——凸显珠宝金器的华贵
+      // 暗部沉入午夜靛蓝、高光染香槟暖金——冷蓝夜色与暖金琥珀对比
       float shadowTint = (1.0 - smoothstep(0.0, 0.55, luma)) * (1.0 - uWarmth * 0.45);
-      color = mix(color, color * vec3(0.90, 0.96, 1.13), shadowTint * 0.55);
-      color = mix(color, color * vec3(1.07, 1.0, 0.89), smoothstep(0.25, 0.95, luma) * 0.32);
+      color = mix(color, color * vec3(0.88, 0.96, 1.16), shadowTint * 0.6);
+      color = mix(color, color * vec3(1.08, 1.0, 0.88), smoothstep(0.25, 0.95, luma) * 0.34);
 
       // 轻微提升暗部层次，避免死黑吞掉木雕细节
-      color = pow(max(color, 0.0), vec3(0.97));
+      color = pow(max(color, 0.0), vec3(0.96));
       // 轻量 S 曲线对比，让糖画高光与暗部更有立体影调
       vec3 sc = color * color * (3.0 - 2.0 * color);
-      color = mix(color, sc, 0.14);
+      color = mix(color, sc, 0.17);
 
       vec2 q = vUv - 0.5;
-      float vig = smoothstep(0.92, 0.3, length(q * vec2(1.06, 1.0)));
+      float vig = smoothstep(0.94, 0.32, length(q * vec2(1.06, 1.0)));
       color *= mix(1.0, vig, uVignette);
 
       float n = hash(vUv * uResolution + fract(uTime) * 37.7);
@@ -5454,10 +5861,37 @@ void main() {
       this.sceneRT = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: true, samples: 2 });
       this.sceneRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
 
+      // 糖画遮罩渲染目标（赏糖景深时单独绘制糖片轮廓，避免依赖 MSAA 深度回读）
+      this.maskRT = new THREE.WebGLRenderTarget(1, 1, { ...opt, depthBuffer: false, samples: 0 });
+      this.maskScene = new THREE.Scene();
+      this.maskMesh = null;
+      this.maskMat = new THREE.ShaderMaterial({
+        uniforms: { uSugarTex: { value: null } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          precision highp float;
+          uniform sampler2D uSugarTex;
+          varying vec2 vUv;
+          void main() {
+            if (texture2D(uSugarTex, vUv).a < 0.062) discard;
+            gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
+          }
+        `,
+        depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+      });
+
       this.nearA = new THREE.WebGLRenderTarget(1, 1, opt);
       this.nearB = new THREE.WebGLRenderTarget(1, 1, opt);
       this.wideA = new THREE.WebGLRenderTarget(1, 1, opt);
       this.wideB = new THREE.WebGLRenderTarget(1, 1, opt);
+      this.dofA = new THREE.WebGLRenderTarget(1, 1, opt);
+      this.dofB = new THREE.WebGLRenderTarget(1, 1, opt);
 
       this.quadScene = new THREE.Scene();
       this.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -5475,6 +5909,7 @@ void main() {
         uThreshold: { value: 1.10 },
         uKnee: { value: 0.35 }
       });
+      this.copyMat = mk(COPY_FRAG, { tSrc: { value: null } });
       this.blurMat = mk(BLUR_FRAG, {
         tSrc: { value: null },
         uDirection: { value: new THREE.Vector2() }
@@ -5483,13 +5918,21 @@ void main() {
         tScene: { value: null },
         tBloomNear: { value: null },
         tBloomWide: { value: null },
+        tDof: { value: null },
+        tMask: { value: null },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 0 },
-        uExposure: { value: 1.04 },
-        uBloom: { value: 0.32 },
-        uVignette: { value: 0.40 },
+        uExposure: { value: 1.05 },
+        uBloom: { value: 0.34 },
+        uVignette: { value: 0.42 },
         uGrain: { value: 0.007 },
-        uWarmth: { value: 0.8 }
+        uWarmth: { value: 0.8 },
+        uFocusCenter: { value: new THREE.Vector2(0.5, 0.45) },
+        uFocusRadius: { value: 0.42 },
+        uFocusSoft: { value: 0.28 },
+        uDofStrength: { value: 0.0 },
+        uMaskMode: { value: 0.0 },
+        uAspect: { value: 1.0 }
       });
     }
 
@@ -5501,6 +5944,9 @@ void main() {
       const qw = Math.max(1, Math.floor(w / 4)), qh = Math.max(1, Math.floor(h / 4));
       this.nearA.setSize(hw, hh); this.nearB.setSize(hw, hh);
       this.wideA.setSize(qw, qh); this.wideB.setSize(qw, qh);
+      this.dofA.setSize(qw, qh); this.dofB.setSize(qw, qh);
+      this.maskRT.setSize(qw, qh);
+      this.finalMat.uniforms.uAspect.value = w / Math.max(1, h);
       this.nearTexel = new THREE.Vector2(1 / hw, 1 / hh);
       this.wideTexel = new THREE.Vector2(1 / qw, 1 / qh);
       this.finalMat.uniforms.uResolution.value.set(w, h);
@@ -5522,7 +5968,7 @@ void main() {
       this.pass(this.blurMat, dstA);
     }
 
-    render(scene, camera, time, warmth = 0.8, bloom = 0.36) {
+    render(scene, camera, time, warmth = 0.8, bloom = 0.36, dof = null) {
       this.renderer.setRenderTarget(this.sceneRT);
       this.renderer.clear(true, true, true);
       this.renderer.render(scene, camera);
@@ -5534,12 +5980,55 @@ void main() {
       this.blur(this.nearA, this.wideA, this.wideB, this.wideTexel, 1.4);
       this.blur(this.wideA, this.wideA, this.wideB, this.wideTexel, 2.1);
 
-      this.finalMat.uniforms.tScene.value = this.sceneRT.texture;
-      this.finalMat.uniforms.tBloomNear.value = this.nearA.texture;
-      this.finalMat.uniforms.tBloomWide.value = this.wideA.texture;
-      this.finalMat.uniforms.uTime.value = time;
-      this.finalMat.uniforms.uWarmth.value = warmth;
-      this.finalMat.uniforms.uBloom.value = bloom;
+      // 景深：1/4 分辨率两向高斯柔化整幅场景；赏糖模式再用糖片遮罩把糖画保留为锐利焦点
+      const ff = this.finalMat.uniforms;
+      if (dof && dof.strength > 0.001) {
+        this.copyMat.uniforms.tSrc.value = this.sceneRT.texture;
+        this.pass(this.copyMat, this.dofA);
+        this.blurMat.uniforms.tSrc.value = this.dofA.texture;
+        this.blurMat.uniforms.uDirection.value.set(this.wideTexel.x * 1.35, 0);
+        this.pass(this.blurMat, this.dofB);
+        this.blurMat.uniforms.tSrc.value = this.dofB.texture;
+        this.blurMat.uniforms.uDirection.value.set(0, this.wideTexel.y * 1.35);
+        this.pass(this.blurMat, this.dofA);
+        ff.tDof.value = this.dofA.texture;
+        ff.uDofStrength.value = dof.strength;
+        const provider = dof.provider;
+        if (dof.mask && provider && dof.sugarTex) {
+          if (!this.maskMesh) {
+            this.maskMesh = new THREE.Mesh(provider.geometry, this.maskMat);
+            this.maskMesh.frustumCulled = false;
+            this.maskScene.add(this.maskMesh);
+          }
+          this.maskMesh.geometry = provider.geometry;
+          this.maskMesh.matrixAutoUpdate = false;
+          this.maskMesh.matrix.copy(provider.matrixWorld);
+          this.maskMesh.matrixWorld.copy(provider.matrixWorld);
+          this.maskMat.uniforms.uSugarTex.value = dof.sugarTex;
+          this.renderer.setRenderTarget(this.maskRT);
+          this.renderer.setClearColor(0x000000, 1);
+          this.renderer.clear(true, false, false);
+          this.renderer.render(this.maskScene, camera);
+          this.renderer.setClearColor(0x000000, 0);
+          ff.tMask.value = this.maskRT.texture;
+          ff.uMaskMode.value = 1.0;
+        } else {
+          ff.uMaskMode.value = 0.0;
+          ff.uFocusCenter.value.set(dof.center ? dof.center.x : 0.5, dof.center ? dof.center.y : 0.45);
+          ff.uFocusRadius.value = dof.radius != null ? dof.radius : 0.42;
+          ff.uFocusSoft.value = dof.soft != null ? dof.soft : 0.28;
+        }
+      } else {
+        ff.uDofStrength.value = 0;
+        ff.uMaskMode.value = 0;
+      }
+
+      ff.tScene.value = this.sceneRT.texture;
+      ff.tBloomNear.value = this.nearA.texture;
+      ff.tBloomWide.value = this.wideA.texture;
+      ff.uTime.value = time;
+      ff.uWarmth.value = warmth;
+      ff.uBloom.value = bloom;
       this.pass(this.finalMat, null);
     }
   }
@@ -5658,9 +6147,8 @@ void main() {
       this.initialMass = 0; // 第一口咬下前的总糖量，用于计算剩余百分比
       this.hasInitialMass = false;
 
-      // 撤销快照池（循环复用 canvas）
+      // 撤销快照池（按需懒创建，避免启动时一次性分配 14 张 1024² 画布）
       this.pool = [];
-      for (let i = 0; i < 14; i++) this.pool.push(mkCanvas(SIZE));
       this.undoStack = [];
 
       // 底稿原始掩膜（用于覆盖率评分）
@@ -5750,6 +6238,7 @@ void main() {
       this.ctx.globalCompositeOperation = 'source-over';
       this.ctx.clearRect(0, 0, SIZE, SIZE);
       this.ctx.restore();
+      this.undoStack.length = 0;
       this.bites = 0;
       this.strokeCount = 0;
       this.hasInitialMass = false;
@@ -5762,7 +6251,8 @@ void main() {
       if (this.undoStack.length >= 14) {
         c = this.undoStack.shift();
       } else {
-        c = this.pool[this.undoStack.length % this.pool.length];
+        c = this.pool[this.undoStack.length];
+        if (!c) { c = mkCanvas(SIZE); this.pool[this.undoStack.length] = c; }
       }
       const cctx = c.getContext('2d');
       cctx.clearRect(0, 0, SIZE, SIZE);
@@ -5783,6 +6273,84 @@ void main() {
       this.strokeCount = Math.max(0, this.strokeCount - 1);
       this.dirty = true;
       return true;
+    }
+
+    /* 起糖前把悬空的孤立糖点（鱼眼、吐泡、花心）用细糖丝牵回主体：
+     * 真实糖画里独立糖珠靠一缕拉丝粘连，举起后不会凭空悬浮。 */
+    bridgeIslands() {
+      const N = 128;
+      const d = this._grid(N);
+      const cell = SIZE / N;
+      const th = 30;
+      const label = new Int32Array(N * N);
+      const comps = [];
+      const q = new Int32Array(N * N);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const idx = y * N + x;
+          if (label[idx] || d[idx * 4 + 3] <= th) continue;
+          const id = comps.length + 1;
+          let head = 0, tail = 0;
+          q[tail++] = idx; label[idx] = id;
+          const cells = [];
+          while (head < tail) {
+            const cur = q[head++];
+            cells.push(cur);
+            const cx = cur % N, cy = (cur / N) | 0;
+            const nb = [cx > 0 ? cur - 1 : -1, cx < N - 1 ? cur + 1 : -1, cy > 0 ? cur - N : -1, cy < N - 1 ? cur + N : -1];
+            for (let k = 0; k < 4; k++) {
+              const ni = nb[k];
+              if (ni >= 0 && !label[ni] && d[ni * 4 + 3] > th) {
+                label[ni] = id; q[tail++] = ni;
+              }
+            }
+          }
+          comps.push(cells);
+        }
+      }
+      if (comps.length <= 1) return { bridges: 0 };
+      // 最大连通域视为主体，其余小岛用细糖丝牵回主体最近点（多岛串联也可）
+      let mainIdx = 0;
+      for (let i = 1; i < comps.length; i++) if (comps[i].length > comps[mainIdx].length) mainIdx = i;
+      const mainSet = new Set(comps[mainIdx]);
+      let bridges = 0;
+      for (let ci = 0; ci < comps.length; ci++) {
+        if (ci === mainIdx) continue;
+        const island = comps[ci];
+        // 找岛内格子与主体格子的最近欧氏距离对
+        let best = Infinity, ax = 0, ay = 0, bx = 0, by = 0;
+        for (const a of island) {
+          const axx = a % N, ayy = (a / N) | 0;
+          for (const b of mainSet) {
+            const bxx = b % N, byy = (b / N) | 0;
+            const dd = (axx - bxx) * (axx - bxx) + (ayy - byy) * (ayy - byy);
+            if (dd < best) { best = dd; ax = axx; ay = ayy; bx = bxx; by = byy; }
+          }
+        }
+        if (!isFinite(best)) continue;
+        // 在厚度场上画一根细糖丝（画布像素坐标）：轻弧线 + 三次叠描，厚度场 alpha 约 0.4，细而连续
+        const x0 = (ax + 0.5) * cell, y0 = (ay + 0.5) * cell;
+        const x1 = (bx + 0.5) * cell, y1 = (by + 0.5) * cell;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 3.4;
+        ctx.lineCap = 'round';
+        const mx = (x0 + x1) * 0.5 + (y1 - y0) * 0.08;
+        const my = (y0 + y1) * 0.5 - (x1 - x0) * 0.08;
+        for (let pass = 0; pass < 3; pass++) {
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(mx, my, x1, y1);
+          ctx.stroke();
+        }
+        ctx.restore();
+        // 把牵线后的像素并入主体集合（防止后续岛重复连线）
+        bridges++;
+      }
+      if (bridges) this.dirty = true;
+      return { bridges };
     }
 
     /* 粉稿绘制：滑石粉颗粒质感（离线生成一次） */
@@ -5884,12 +6452,15 @@ void main() {
     }
 
     _grid(N) {
-      if (!this._gridCanvas) {
-        this._gridCanvas = mkCanvas(128);
-        this._gridCtx = this._gridCanvas.getContext('2d', { willReadFrequently: true });
+      if (!this._gridCanvases) this._gridCanvases = {};
+      let c = this._gridCanvases[N];
+      if (!c) {
+        c = { canvas: mkCanvas(N), ctx: null };
+        c.ctx = c.canvas.getContext('2d', { willReadFrequently: true });
+        this._gridCanvases[N] = c;
       }
-      const g = this._gridCtx;
-      g.clearRect(0, 0, 128, 128);
+      const g = c.ctx;
+      g.clearRect(0, 0, N, N);
       g.drawImage(this.canvas, 0, 0, N, N);
       return g.getImageData(0, 0, N, N).data;
     }
@@ -5913,8 +6484,8 @@ void main() {
     }
 
     /* 计算与指定种子点连通的糖体掩膜（128×128 网格 BFS） */
-    _mainComponent(seedCanvasPts, thresh) {
-      const N = 128;
+    _mainComponent(seedCanvasPts, thresh, gridN, seedRadius) {
+      const N = gridN || 128;
       const d = this._grid(N);
       const keep = new Uint8Array(N * N);
       const q = new Int32Array(N * N);
@@ -5922,9 +6493,23 @@ void main() {
       const th = thresh || 42;
       for (const sp of seedCanvasPts) {
         const gx = Math.round(sp[0] / SIZE * (N - 1)), gy = Math.round(sp[1] / SIZE * (N - 1));
+        // 竹签锚点可能落在两条糖线之间的空隙：就近搜索最近的有糖格子再起 BFS
+        let sx = gx, sy = gy, found = false;
+        const maxR = seedRadius != null ? seedRadius : Math.max(14, Math.round(N * 0.14));
+        outerSeed: for (let r = 0; r <= maxR; r++) {
+          for (let oy = -r; oy <= r; oy++) {
+            for (let ox = -r; ox <= r; ox++) {
+              if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue;
+              const xx = gx + ox, yy = gy + oy;
+              if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+              if (d[(yy * N + xx) * 4 + 3] > th) { sx = xx; sy = yy; found = true; break outerSeed; }
+            }
+          }
+        }
+        if (!found) continue;
         for (let oy = -2; oy <= 2; oy++) {
           for (let ox = -2; ox <= 2; ox++) {
-            const xx = gx + ox, yy = gy + oy;
+            const xx = sx + ox, yy = sy + oy;
             if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
             const idx = yy * N + xx;
             if (!keep[idx] && d[idx * 4 + 3] > th) {
@@ -5936,11 +6521,18 @@ void main() {
       while (head < tail) {
         const cur = q[head++];
         const cx = cur % N, cy = (cur / N) | 0;
-        const nb = [cx > 0 ? cur - 1 : -1, cx < N - 1 ? cur + 1 : -1, cy > 0 ? cur - N : -1, cy < N - 1 ? cur + N : -1];
-        for (let k = 0; k < 4; k++) {
-          const ni = nb[k];
-          if (ni >= 0 && !keep[ni] && d[ni * 4 + 3] > th) {
-            keep[ni] = 1; q[tail++] = ni;
+        // 8 邻域连通：斜向行走的细糖丝也能连续计入主体
+        for (let oy = -1; oy <= 1; oy++) {
+          const yy = cy + oy;
+          if (yy < 0 || yy >= N) continue;
+          for (let ox = -1; ox <= 1; ox++) {
+            if (!ox && !oy) continue;
+            const xx = cx + ox;
+            if (xx < 0 || xx >= N) continue;
+            const ni = yy * N + xx;
+            if (!keep[ni] && d[ni * 4 + 3] > th) {
+              keep[ni] = 1; q[tail++] = ni;
+            }
           }
         }
       }
@@ -5953,10 +6545,17 @@ void main() {
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
       ctx.fillStyle = 'rgba(0,0,0,1)';
+      // 按行合并连续格为一条 fillRect，256 网格下也只需几十次调用
       for (let y = 0; y < N; y++) {
-        for (let x = 0; x < N; x++) {
-          if (cellsMask[y * N + x]) {
-            ctx.fillRect(x * cell - 1.5, y * cell - 1.5, cell + 3, cell + 3);
+        let runStart = -1;
+        const row = y * N;
+        for (let x = 0; x <= N; x++) {
+          const on = x < N && cellsMask[row + x];
+          if (on && runStart < 0) runStart = x;
+          else if (!on && runStart >= 0) {
+            const x0 = runStart, x1 = x - 1;
+            ctx.fillRect(x0 * cell - 1.5, y * cell - 1.5, (x1 - x0 + 1) * cell + 3, cell + 3);
+            runStart = -1;
           }
         }
       }
@@ -5983,13 +6582,11 @@ void main() {
         this.hasInitialMass = true;
       }
       const seedPts = stickCanvasPt ? [stickCanvasPt] : null;
-      const mainBefore = seedPts ? this._mainComponent(seedPts, 38) : null;
-
       const ctx = this.ctx;
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
       // 轻微羽化让糖体断面圆润，不产生黑硬边
-      if ('filter' in ctx) ctx.filter = 'blur(1.8px)';
+      if ('filter' in ctx) ctx.filter = 'blur(2.2px)';
       ctx.translate(cx, cy);
       ctx.rotate(angle == null ? (Math.random() - 0.5) * 0.9 : angle);
       ctx.fillStyle = 'rgba(0,0,0,1)';
@@ -6015,61 +6612,33 @@ void main() {
       this.bites++;
       this.dirty = true;
 
-      // 连通性检查：被这一口咬断、脱离竹签主体的小块糖坠落成渣
+      // 连通性检查：咬后所有与竹签主体不连通的糖块 / 细糖桥残段一律崩落成渣，不留浮空残片。
+      // 连通阈值放低到 10，让起糖前拉出的细糖丝也算糖体连接。
       let detachedCanvas = null;
-      let detachedCount = 0;
-      if (mainBefore) {
-        const mainAfter = this._mainComponent(seedPts, 30);
-        const N = 128;
+      if (seedPts) {
+        const N = 256; // 高分辨率连通域：细糖丝（约 3.4px 叠描）在 256 网格上连续可追踪
+        const cell = SIZE / N;
+        const dNow = this._grid(N);
+        // 挂在竹签上的主体 = 与竹签接触点（起糖时固定记录的糖上落签点）连通的那一块；
+        // 被咬断脱离主体的一切残块 / 细糖桥断段（含吃光后的最后一粒残渣）全部崩落
+        const keepMain = this._mainComponent(seedPts, 10, N, 4);
         const lost = new Uint8Array(N * N);
         let dMinX = N, dMinY = N, dMaxX = -1, dMaxY = -1, lostTotal = 0;
-        // 逐颗连通分量统计「脱离块」面积，只清除面积适中的脱落碎块（避免极端全糖脱落清空画面）
-        const dNow = this._grid(N);
-        const seen = new Uint8Array(N * N);
-        const queue = new Int32Array(N * N);
-        const comps = [];
         for (let y = 0; y < N; y++) {
           for (let x = 0; x < N; x++) {
             const idx = y * N + x;
-            if (mainBefore[idx] && !mainAfter[idx] && !seen[idx] && dNow[idx * 4 + 3] > 30) {
-              let h2 = 0, t2 = 0;
-              queue[t2++] = idx; seen[idx] = 1;
-              const members = [];
-              while (h2 < t2) {
-                const cur = queue[h2++];
-                members.push(cur);
-                const cx2 = cur % N, cy2 = (cur / N) | 0;
-                const nb = [cx2 > 0 ? cur - 1 : -1, cx2 < N - 1 ? cur + 1 : -1, cy2 > 0 ? cur - N : -1, cy2 < N - 1 ? cur + N : -1];
-                for (let k = 0; k < 4; k++) {
-                  const ni = nb[k];
-                  if (ni >= 0 && !seen[ni] && mainBefore[ni] && !mainAfter[ni] && dNow[ni * 4 + 3] > 30) {
-                    seen[ni] = 1; queue[t2++] = ni;
-                  }
-                }
-              }
-              comps.push(members);
-            }
-          }
-        }
-        // 主连通域原本总格子数估算
-        let beforeCnt = 0;
-        for (let i = 0; i < mainBefore.length; i++) if (mainBefore[i]) beforeCnt++;
-        for (const members of comps) {
-          // 面积小于主体 45% 的脱落块崩落（真正一大块被咬下也属于正常吃掉，允许 <65%）
-          if (members.length <= beforeCnt * 0.65) {
-            for (const m of members) {
-              lost[m] = 1;
-              const xx = m % N, yy = (m / N) | 0;
-              if (xx < dMinX) dMinX = xx; if (xx > dMaxX) dMaxX = xx;
-              if (yy < dMinY) dMinY = yy; if (yy > dMaxY) dMaxY = yy;
+            if (dNow[idx * 4 + 3] > 10 && !keepMain[idx]) {
+              lost[idx] = 1;
+              if (x < dMinX) dMinX = x; if (x > dMaxX) dMaxX = x;
+              if (y < dMinY) dMinY = y; if (y > dMaxY) dMaxY = y;
               lostTotal++;
             }
           }
         }
-        if (lostTotal > 0) {
+        if (lostTotal > 0 && lostTotal < N * N * 0.8) {
           this._eraseCells(lost, N);
-          const ccx = ((dMinX + dMaxX + 1) * 0.5) / N * SIZE;
-          const ccy = ((dMinY + dMaxY + 1) * 0.5) / N * SIZE;
+          const ccx = ((dMinX + dMaxX + 1) * 0.5) * cell;
+          const ccy = ((dMinY + dMaxY + 1) * 0.5) * cell;
           detachedCanvas = { cx: ccx, cy: ccy, cells: lostTotal };
         }
       }
@@ -6123,6 +6692,42 @@ void main() {
       candidates.sort((a, b) => b.score - a.score);
       const pick = candidates[Math.floor(Math.random() * Math.min(6, candidates.length))];
       return { cx: pick.cx, cy: pick.cy };
+    }
+
+    /* 糖层最下缘所在带（底部 12% 高度）的横向锚点：竹签插在这里才不会偏离糖体 */
+    bottomAnchor() {
+      const N = 128;
+      const d = this._grid(N);
+      let maxY = -1;
+      for (let y = N - 1; y >= 0; y--) {
+        for (let x = 0; x < N; x++) {
+          if (d[(y * N + x) * 4 + 3] > 36) { maxY = y; break; }
+        }
+        if (maxY >= 0) break;
+      }
+      if (maxY < 0) return null;
+      const band = Math.max(3, Math.round(N * 0.12));
+      const cells = [];
+      let sx = 0, sy = 0;
+      for (let y = Math.max(0, maxY - band); y <= maxY; y++) {
+        for (let x = 0; x < N; x++) {
+          if (d[(y * N + x) * 4 + 3] > 36) { cells.push([x, y]); sx += x; sy += y; }
+        }
+      }
+      if (!cells.length) return null;
+      const cx0 = sx / cells.length, cy0 = sy / cells.length;
+      // 取下缘带里离重心最近的真实有糖格：竹签扎在糖上而不是插在两腿之间的空隙
+      let best = cells[0], bestD = Infinity;
+      for (const c of cells) {
+        const dd = (c[0] - cx0) * (c[0] - cx0) + (c[1] - cy0) * (c[1] - cy0);
+        if (dd < bestD) { bestD = dd; best = c; }
+      }
+      const gx = best[0], gy = best[1];
+      const toW = (g) => ((g + 0.5) / N - 0.5) * this.SLAB;
+      return {
+        x: toW(gx), maxZ: toW(maxY + 0.6),
+        canvasX: (gx + 0.5) / N * SIZE, canvasY: (gy + 0.5) / N * SIZE
+      };
     }
 
     /* 糖层像素边界框（归一化到石板 [-0.5,0.5] 坐标，供竹签定位与糖片裁剪中心） */
@@ -6241,6 +6846,9 @@ void main() {
           `)
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
             totalEmissiveRadiance += hCol * (0.04 + 0.16 * (1.0 - thickT_h) * (1.0 - thickT_h)) * uHoldGlow + vec3(0.95, 0.78, 0.44) * frost_h * 0.1 * uHoldGlow;
+            // 逆光边缘的琥珀薄边泛光（菲涅尔细亮棱）
+            float fresH = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0);
+            totalEmissiveRadiance += vec3(1.0, 0.78, 0.42) * fresH * 0.26 * uHoldGlow;
           `)
           .replace('#include <opaque_fragment>', `
             vec3 absorbTint = mix(vec3(1.06, 0.94, 0.62), vec3(0.98, 0.60, 0.19), smoothstep(0.08, 0.64, thickT_h));
@@ -6276,7 +6884,9 @@ void main() {
 
 </script>
 <script>
-/* 糖画新年 · 3D 场景与光影环境 */
+/* 糖画新年 · 3D 场景与光影环境
+ * 优化要点：收敛实时点光源数量（灯群改自发光 + 光晕）、关闭非必要透射通道、阴影隔帧更新、
+ * 雪/火星走顶点着色器零 CPU 更新；补齐铜器锤揲纹、青石刻边、木案拼板、窗棂梅影、檐瓦与蒸汽等近看工艺。 */
 (function () {
   'use strict';
 
@@ -6297,23 +6907,88 @@ void main() {
     return t;
   }
 
+  function makeGlazeTexture() {
+    const S = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, S, 0);
+    g.addColorStop(0, '#253c4c');
+    g.addColorStop(0.45, '#345468');
+    g.addColorStop(0.62, '#3c6076');
+    g.addColorStop(1, '#1f3442');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    let s = 4242;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < 2600; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? 'rgba(210,230,238,0.06)' : 'rgba(6,14,20,0.10)';
+      ctx.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2.4, 1 + rnd() * 2.4);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+
+  /* 雪夜飘雪：顶点着色器内完成下落与横漂，每帧零缓冲上传 */
+  function makeSnowMaterial(tex, count) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uTex: { value: tex },
+        uPixelRatio: { value: 1 }
+      },
+      vertexShader: `
+        attribute float aSeed;
+        attribute float aSize;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vFade;
+        void main() {
+          vec3 p = position;
+          float sp = 0.35 + aSeed * 0.85;
+          p.y = mod(p.y - uTime * sp + 2.0, 26.0) - 2.0;
+          p.x += sin(uTime * 0.45 + aSeed * 19.0) * 0.55;
+          p.z += cos(uTime * 0.32 + aSeed * 11.0) * 0.35;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aSize * uPixelRatio * (420.0 / max(1.0, -mv.z));
+          vFade = 0.55 + 0.45 * sin(uTime * 0.9 + aSeed * 31.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uTex;
+        varying float vFade;
+        void main() {
+          vec4 c = texture2D(uTex, gl_PointCoord);
+          c.rgb *= vec3(1.0, 0.9, 0.72);
+          c.a *= 0.62 * vFade;
+          if (c.a < 0.004) discard;
+          gl_FragColor = c;
+        }
+      `,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+  }
+
   class SugarScene {
     constructor(canvas, sugarLayer) {
       this.canvas = canvas;
       this.layer = sugarLayer;
 
       const renderer = new THREE.WebGLRenderer({
-        canvas, antialias: true, powerPreference: 'high-performance', alpha: false
+        canvas, antialias: false, powerPreference: 'high-performance', alpha: false
       });
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NoToneMapping;
       this.renderer = renderer;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0d1420);
-      scene.fog = new THREE.FogExp2(0x111826, 0.023);
+      scene.background = new THREE.Color(0x0b1220);
+      scene.fog = new THREE.FogExp2(0x101a2a, 0.02);
       this.scene = scene;
 
       this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 140);
@@ -6325,16 +7000,19 @@ void main() {
       this.camera.lookAt(this.camTarget);
 
       scene.environment = T().makeEnvironment(renderer);
-      scene.environmentIntensity = 0.68;
+      scene.environmentIntensity = 0.62;
 
       this.post = new window.SugarPost(renderer);
       this.usePost = true;
       this.time = 0;
+      this.frame = 0;
       this.extra = { uPowderAlpha: { value: sugarLayer.powderAlpha }, uHoldGlow: { value: 1.0 }, uStoneSugarAlpha: { value: 1.0 } };
       this.holdUniforms = { uHoldGlow: { value: 1.0 } };
       this.lanterns = [];
       this.bubbles = [];
-      this.potPos = new THREE.Vector3(-7.6, 0.35, -4.4);
+      this.steam = [];
+      this.maskProvider = null;
+      this.potPos = new THREE.Vector3(-7.15, 0.35, -2.35);
 
       this._buildLights();
       this._buildBoardAndTable();
@@ -6347,32 +7025,39 @@ void main() {
 
     _buildLights() {
       const s = this.scene;
-      const hemi = new THREE.HemisphereLight(0x8aa8e0, 0x4d2216, 0.6);
+      // 冷调夜空天光 + 暖炭火地光：拉开冷蓝与暖金的色彩对立
+      const hemi = new THREE.HemisphereLight(0x7fa2e0, 0x3e1c12, 0.58);
       s.add(hemi);
 
       // 主暖白顶灯（柔和阴影）
-      const key = new THREE.DirectionalLight(0xffe4be, 2.0);
+      const key = new THREE.DirectionalLight(0xffe2b8, 2.05);
       key.position.set(3.5, 17, 8.5);
       key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
-      key.shadow.camera.left = -11; key.shadow.camera.right = 11;
-      key.shadow.camera.top = 11; key.shadow.camera.bottom = -11;
-      key.shadow.camera.near = 2; key.shadow.camera.far = 45;
-      key.shadow.bias = -0.00035;
-      key.shadow.normalBias = 0.022;
-      key.shadow.radius = 3;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.left = -10; key.shadow.camera.right = 10;
+      key.shadow.camera.top = 10; key.shadow.camera.bottom = -10;
+      key.shadow.camera.near = 2; key.shadow.camera.far = 42;
+      key.shadow.bias = -0.0004;
+      key.shadow.normalBias = 0.024;
+      key.shadow.radius = 2.6;
       s.add(key);
       this.keyLight = key;
 
+      // 侧后冷蓝月光轮廓光（勾出铜器、木案与灯笼边缘的冷边）
+      const moon = new THREE.DirectionalLight(0x86aaff, 0.5);
+      moon.position.set(-9, 8, -13);
+      s.add(moon);
+      this.moonLight = moon;
+
       // 左侧铜锅炉火暖光补光（只照亮铜锅与木桌一角，不淹掉石板）
-      const warmL = new THREE.PointLight(0xffb15e, 17, 30, 2);
-      warmL.position.set(-6.8, 7.2, 3.8);
+      const warmL = new THREE.PointLight(0xffa458, 8, 26, 2);
+      warmL.position.set(-6.4, 6.6, 3.4);
       s.add(warmL);
       this.warmLeft = warmL;
 
       // 背光灯：位于主背景红灯笼处，举糖时增强，把糖体照得通透
-      this.backLight = new THREE.PointLight(0xff6a28, 38, 42, 2);
-      this.backLight.position.set(0.3, 3.2, -10.2);
+      this.backLight = new THREE.PointLight(0xff6a28, 30, 40, 2);
+      this.backLight.position.set(1.6, 3.2, -10.2);
       s.add(this.backLight);
 
       // 举糖时的正面柔光（让糖面立体高光出来）
@@ -6388,7 +7073,7 @@ void main() {
       const clothTex = T().makeClothTexture();
       const cloth = new THREE.Mesh(
         new THREE.PlaneGeometry(90, 90),
-        new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.92, metalness: 0.0, color: 0xb49a92 })
+        new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.94, metalness: 0.0, color: 0xa8928c })
       );
       cloth.rotation.x = -Math.PI / 2;
       cloth.position.y = -0.96;
@@ -6396,39 +7081,62 @@ void main() {
       s.add(cloth);
 
       // 老榆木画案（大木台，偏暗沉的胡桃木色）
-      const woodTex = T().makeWoodTexture('#3d2b20', '#1c130d');
-      woodTex.repeat.set(3, 3);
-      const tableMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xdcc8b8, roughness: 0.58, metalness: 0.04 });
+      const wood = T().makeWoodTexture('#3a281d', '#1a110b');
+      wood.map.repeat.set(1.6, 1.6);
+      wood.roughnessMap.repeat.set(1.6, 1.6);
+      const tableMat = new THREE.MeshStandardMaterial({
+        map: wood.map, roughnessMap: wood.roughnessMap, color: 0xbca898, roughness: 0.74, metalness: 0.03
+      });
       const tableTop = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.72, 14.4), tableMat);
       tableTop.position.set(0, -0.62, 0.3);
       tableTop.receiveShadow = true;
       tableTop.castShadow = true;
       s.add(tableTop);
 
-      // 桌沿描金细线装饰条
-      const goldTrim = new THREE.MeshStandardMaterial({ color: 0xa5792f, metalness: 0.85, roughness: 0.32 });
-      const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(16.24, 0.06, 0.05), goldTrim);
-      frontTrim.position.set(0, -0.38, 7.51);
+      // 桌沿描金细线 + 暗古铜包边
+      const goldTrim = new THREE.MeshStandardMaterial({ color: 0x8c6a34, metalness: 0.82, roughness: 0.42 });
+      const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(16.24, 0.05, 0.05), goldTrim);
+      frontTrim.position.set(0, -0.33, 7.51);
       s.add(frontTrim);
+      for (const sx of [-1, 1]) {
+        const sideTrim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 14.44), goldTrim);
+        sideTrim.position.set(sx * 8.12, -0.33, 0.3);
+        s.add(sideTrim);
+      }
 
       // 青石板侧体（厚度）+ 顶面高精度糖画材质
       const stoneTex = T().makeStoneTextures();
       const slabSideMat = new THREE.MeshStandardMaterial({
-        map: stoneTex.map, color: 0x9aaab2, roughness: 0.72, metalness: 0.04
+        map: stoneTex.map, color: 0x8d9ea8, roughness: 0.76, metalness: 0.04
       });
-      const slabBody = new THREE.Mesh(new THREE.BoxGeometry(L.SLAB + 0.02, 0.54, L.SLAB + 0.02), slabSideMat);
+      const slabBody = new THREE.Mesh(new THREE.BoxGeometry(L.SLAB + 0.04, 0.54, L.SLAB + 0.04), slabSideMat);
       slabBody.position.set(0, -0.27, 0);
       slabBody.castShadow = true;
       slabBody.receiveShadow = true;
       s.add(slabBody);
 
-      const slabTopMat = new THREE.MeshPhysicalMaterial({
+      // 石板倒角亮边（顶面一圈窄倒角，让边缘受光）
+      const bevelMat = new THREE.MeshStandardMaterial({ color: 0x51646e, roughness: 0.58, metalness: 0.06 });
+      const bevel = 0.07;
+      for (const [w, d, x, z] of [
+        [L.SLAB + 0.08, bevel, 0, L.SLAB / 2 + 0.005],
+        [L.SLAB + 0.08, bevel, 0, -L.SLAB / 2 - 0.005],
+        [bevel, L.SLAB + 0.08, L.SLAB / 2 + 0.005, 0],
+        [bevel, L.SLAB + 0.08, -L.SLAB / 2 - 0.005, 0]
+      ]) {
+        const bm = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), bevelMat);
+        bm.position.set(x, 0.015, z);
+        s.add(bm);
+      }
+
+      const slabTopMat = new THREE.MeshStandardMaterial({
         map: stoneTex.map,
         roughnessMap: stoneTex.roughnessMap,
-        roughness: 1.0,
-        metalness: 0.05,
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.38
+        bumpMap: stoneTex.bumpMap,
+        bumpScale: 0.035,
+        roughness: 0.9,
+        metalness: 0.06,
+        envMapIntensity: 1.05
       });
       L.createStonePatch(slabTopMat, this.extra);
       const slabGeo = new THREE.PlaneGeometry(L.SLAB, L.SLAB, 1, 1);
@@ -6439,25 +7147,32 @@ void main() {
       s.add(slabTop);
       this.slabTop = slabTop;
 
-      // 铜包角装饰（四个 L 形暗古铜护角，窄边压暗，不做亮橙胶带感）
-      const brassMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, metalness: 0.82, roughness: 0.42 });
+      // 铜包角装饰（四个 L 形暗古铜护角 + 铆钉，压暗做旧不抢戏）
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0x7d6034, metalness: 0.82, roughness: 0.46 });
+      const brassHi = new THREE.MeshStandardMaterial({ color: 0x9d7a44, metalness: 0.86, roughness: 0.38 });
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const g = new THREE.Group();
-          const a = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.045, 0.1), brassMat);
-          a.position.set(-0.32, 0, 0);
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 0.72), brassMat);
-          b.position.set(0, 0, 0.32);
-          g.add(a, b);
+          const a = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.13), brassMat);
+          a.position.set(-0.34, 0, 0);
+          const aHi = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.012, 0.03), brassHi);
+          aHi.position.set(-0.34, 0.03, 0.04);
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.05, 0.8), brassMat);
+          b.position.set(0, 0, 0.34);
+          const bHi = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.8), brassHi);
+          bHi.position.set(0.04, 0.03, 0.34);
+          g.add(a, aHi, b, bHi);
+          // 每片护角两颗铆钉
+          for (const [rx, rz] of [[-0.56, 0], [-0.12, 0], [0, 0.56], [0, 0.12]]) {
+            const rv = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), brassHi);
+            rv.position.set(rx, 0.032, rz);
+            g.add(rv);
+          }
           g.position.set(sx * (L.SLAB / 2 + 0.01), 0.024, sz * (L.SLAB / 2 + 0.01));
-          if (sx === -1 && sz === 1) g.rotation.y = Math.PI / 2;
-          else if (sx === -1 && sz === -1) g.rotation.y = 0; // 按象限摆正确朝向
-          // 统一用朝向中心旋转
-          g.rotation.set(0, 0, 0);
           if (sx === 1 && sz === 1) g.rotation.y = Math.PI;
           else if (sx === 1 && sz === -1) g.rotation.y = Math.PI / 2;
           else if (sx === -1 && sz === 1) g.rotation.y = -Math.PI / 2;
-          g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+          g.traverse((m) => { if (m.isMesh && m.geometry.type !== 'SphereGeometry') { m.castShadow = true; m.receiveShadow = true; } });
           s.add(g);
         }
       }
@@ -6466,53 +7181,90 @@ void main() {
     _buildCopperPot() {
       const s = this.scene;
       const copperRough = T().makeCopperRough();
+      copperRough.repeat.set(2, 1);
+      // 哑光做旧红铜：压低饱和与镜面亮度，只在棱边留窄高光（避免电镀油腻感）
       const copperMat = new THREE.MeshStandardMaterial({
-        color: 0xd47c40, metalness: 0.92, roughness: 0.28, roughnessMap: copperRough
+        color: 0x9a5a36, metalness: 0.9, roughness: 0.4, roughnessMap: copperRough, envMapIntensity: 0.85
       });
-      const darkIron = new THREE.MeshStandardMaterial({ color: 0x262328, metalness: 0.65, roughness: 0.55 });
+      const copperDark = new THREE.MeshStandardMaterial({
+        color: 0x5e3420, metalness: 0.85, roughness: 0.52, roughnessMap: copperRough
+      });
+      const darkIron = new THREE.MeshStandardMaterial({ color: 0x222026, metalness: 0.6, roughness: 0.6 });
 
       const potGroup = new THREE.Group();
       potGroup.position.copy(this.potPos);
       s.add(potGroup);
       this.potGroup = potGroup;
 
-      // 炭炉底座
-      const stove = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 2.15, 1.35, 32), darkIron);
+      // 炭炉底座（铁炉身 + 砖箍 + 炉口炭火）
+      const stove = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 2.14, 1.35, 32), darkIron);
       stove.position.y = -0.35; // 略沉入桌面
       stove.castShadow = true; stove.receiveShadow = true;
       potGroup.add(stove);
-      // 炉口炭火环（发光炭块）
+      // 炉身箍环与炉门
+      const bandMat = new THREE.MeshStandardMaterial({ color: 0x3a2420, metalness: 0.5, roughness: 0.62 });
+      for (const by of [0.02, -0.62]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(1.98 - by * 0.16, 0.045, 8, 40), bandMat);
+        band.rotation.x = Math.PI / 2; band.position.y = by;
+        potGroup.add(band);
+      }
+      const grate = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.075, 8, 40), copperDark);
+      grate.rotation.x = Math.PI / 2; grate.position.y = 0.36;
+      potGroup.add(grate);
+      // 炉口炭火环（发光炭块，疏密错落）
+      const emberTex = softDotTexture('rgba(255,190,90,0.95)', 'rgba(255,96,24,0.42)');
       const coalMat = new THREE.MeshStandardMaterial({
-        color: 0x3a1408, emissive: 0xff4a10, emissiveIntensity: 1.5, roughness: 0.9
+        color: 0x361206, emissive: 0xff4a10, emissiveIntensity: 1.45, roughness: 0.92
       });
-      for (let i = 0; i < 11; i++) {
-        const a = (i / 11) * Math.PI * 2;
-        const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28 + (i % 3) * 0.05, 0), coalMat);
-        coal.position.set(Math.cos(a) * 1.42, 0.32, Math.sin(a) * 1.42);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.2;
+        const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 + (i % 4) * 0.045, 0), coalMat);
+        coal.position.set(Math.cos(a) * 1.46, 0.3 + (i % 2) * 0.05, Math.sin(a) * 1.46);
         coal.rotation.set(i, i * 2, i * 0.5);
         potGroup.add(coal);
       }
       this.coalMat = coalMat;
-      this.fireLight = new THREE.PointLight(0xff5c1a, 8, 14, 2);
+      // 炉心辉光（加色柔光片，替代额外点光源）
+      const glowMat = new THREE.SpriteMaterial({
+        map: emberTex, color: new THREE.Color(1.0, 0.48, 0.2), transparent: true, opacity: 0.32,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const fireGlow = new THREE.Sprite(glowMat);
+      fireGlow.position.set(0, 0.55, 0);
+      fireGlow.scale.set(4.6, 2.4, 1);
+      potGroup.add(fireGlow);
+      this.fireGlow = fireGlow;
+      this.fireLight = new THREE.PointLight(0xff5c1a, 6, 12, 2);
       this.fireLight.position.set(0, 0.75, 0);
       potGroup.add(this.fireLight);
 
-      // 红铜熬糖锅（旋成鼓腹锅）
+      // 红铜熬糖锅（鼓腹 + 卷沿，多段车削曲线）
       const pts = [
-        new THREE.Vector2(0.0, 0.42), new THREE.Vector2(1.25, 0.42), new THREE.Vector2(1.78, 0.62),
-        new THREE.Vector2(2.05, 1.02), new THREE.Vector2(2.12, 1.38), new THREE.Vector2(2.05, 1.58),
-        new THREE.Vector2(1.94, 1.58), new THREE.Vector2(1.96, 1.36), new THREE.Vector2(1.88, 1.05)
+        new THREE.Vector2(0.0, 0.42), new THREE.Vector2(1.05, 0.42), new THREE.Vector2(1.55, 0.5),
+        new THREE.Vector2(1.86, 0.72), new THREE.Vector2(2.02, 1.02), new THREE.Vector2(2.1, 1.28),
+        new THREE.Vector2(2.11, 1.46), new THREE.Vector2(2.06, 1.6), new THREE.Vector2(1.97, 1.63),
+        new THREE.Vector2(1.92, 1.57), new THREE.Vector2(1.94, 1.36), new THREE.Vector2(1.86, 1.05)
       ];
-      const pot = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), copperMat);
+      const pot = new THREE.Mesh(new THREE.LatheGeometry(pts, 56), copperMat);
       pot.castShadow = true; pot.receiveShadow = true;
       potGroup.add(pot);
-      // 锅沿铜箍
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.06, 0.07, 12, 64), copperMat);
-      rim.rotation.x = Math.PI / 2; rim.position.y = 1.58;
+      // 锅沿卷边铜箍（亮棱）
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.07, 0.065, 12, 64), copperMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 1.60;
       potGroup.add(rim);
+      // 锅腹装饰箍线 + 8 颗铆钉
+      const waist = new THREE.Mesh(new THREE.TorusGeometry(2.07, 0.028, 8, 56), copperDark);
+      waist.rotation.x = Math.PI / 2; waist.position.y = 1.16;
+      potGroup.add(waist);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.25;
+        const stud = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), copperDark);
+        stud.position.set(Math.cos(a) * 2.1, 1.34, Math.sin(a) * 2.1);
+        potGroup.add(stud);
+      }
       // 两侧铜耳
       for (const sx of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.055, 10, 24), copperMat);
+        const ear = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.055, 10, 24), copperMat);
         ear.position.set(sx * 2.2, 1.38, 0);
         ear.rotation.y = Math.PI / 2;
         potGroup.add(ear);
@@ -6521,23 +7273,22 @@ void main() {
       // 浓稠琥珀麦芽糖液面（旋涡拉丝贴图 + 缓慢流动波纹法线）
       const syrupTex = T().makeSyrupTextures();
       this.syrupTex = syrupTex;
-      this.syrupMat = new THREE.MeshPhysicalMaterial({
+      this.syrupMat = new THREE.MeshStandardMaterial({
         map: syrupTex.map, normalMap: syrupTex.normalMap,
-        normalScale: new THREE.Vector2(0.85, 0.85),
-        color: 0xbf9c7e, roughness: 0.05, metalness: 0.05,
-        clearcoat: 1.0, clearcoatRoughness: 0.04,
-        emissive: 0x722a04, emissiveIntensity: 0.045
+        normalScale: new THREE.Vector2(0.9, 0.9),
+        color: 0xbf9c7e, roughness: 0.07, metalness: 0.12, envMapIntensity: 1.7,
+        emissive: 0x722a04, emissiveIntensity: 0.05
       });
-      const syrup = new THREE.Mesh(new THREE.CircleGeometry(1.95, 64), this.syrupMat);
+      const syrup = new THREE.Mesh(new THREE.CircleGeometry(1.94, 64), this.syrupMat);
       syrup.rotation.x = -Math.PI / 2;
       syrup.position.y = 1.38;
       potGroup.add(syrup);
       this.syrupMesh = syrup;
 
-      // 糖液表面的小气泡
-      const bubbleMat = new THREE.MeshPhysicalMaterial({
-        color: 0xd99b40, roughness: 0.03, metalness: 0.0, transmission: 0.5, thickness: 0.15,
-        transparent: true, opacity: 0.62, emissive: 0x6a2c04, emissiveIntensity: 0.18, clearcoat: 1.0
+      // 糖液表面的小气泡（不透明清漆球，替代昂贵透射）
+      const bubbleMat = new THREE.MeshStandardMaterial({
+        color: 0xd9973c, roughness: 0.06, metalness: 0.05, envMapIntensity: 1.8,
+        transparent: true, opacity: 0.72, emissive: 0x6a2c04, emissiveIntensity: 0.22
       });
       for (let i = 0; i < 7; i++) {
         const b = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 10), bubbleMat);
@@ -6548,81 +7299,141 @@ void main() {
         this.bubbles.push(b);
       }
 
-      // 靠在锅边备用的长柄大铜勺（静物）
-      const restSpoon = new THREE.Group();
-      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), copperMat);
-      bowl.scale.set(1, 0.6, 1.25);
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 3.8, 12), copperMat);
-      handle.position.set(0, 0.2, -2.1);
-      handle.rotation.x = Math.PI / 2 - 0.22;
-      restSpoon.add(bowl, handle);
-      restSpoon.position.set(this.potPos.x + 1.7, this.potPos.y + 1.58, this.potPos.z + 1.1);
-      restSpoon.rotation.y = -0.55;
-      restSpoon.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-      s.add(restSpoon);
+      // （原锅边静物空勺已移除：全场景只用一把随指针/示范移动的铜勺，避免双勺同框）
+
+      // 锅口热蒸汽：8 片柔光蒸汽 sprite 缓缓升腾（每帧只动 8 个 sprite，开销极小）
+      const steamTex = softDotTexture('rgba(255,244,226,0.55)', 'rgba(255,230,200,0.16)');
+      for (let i = 0; i < 8; i++) {
+        const sm = new THREE.SpriteMaterial({
+          map: steamTex, color: new THREE.Color(1, 0.92, 0.82), transparent: true, opacity: 0,
+          depthWrite: false, blending: THREE.NormalBlending
+        });
+        const sp = new THREE.Sprite(sm);
+        sp.userData = { phase: i / 8, sx: (Math.random() - 0.5) * 1.6, sz: (Math.random() - 0.5) * 1.6 };
+        potGroup.add(sp);
+        this.steam.push(sp);
+      }
     }
 
     _buildTools() {
       const s = this.scene;
       const bambooTex = T().makeBambooTexture();
-      this.bambooMat = new THREE.MeshStandardMaterial({ map: bambooTex, roughness: 0.46, metalness: 0.04 });
+      this.bambooMat = new THREE.MeshStandardMaterial({ map: bambooTex, roughness: 0.5, metalness: 0.04 });
 
-      // 右后方粗陶竹签筒
+      // 右后方粗陶竹签筒（釉面圆肩卷口）
       const jarPts = [
-        new THREE.Vector2(0, 0), new THREE.Vector2(0.85, 0), new THREE.Vector2(1.15, 0.6),
-        new THREE.Vector2(1.2, 1.4), new THREE.Vector2(1.0, 2.0), new THREE.Vector2(0.95, 2.15)
+        new THREE.Vector2(0, 0), new THREE.Vector2(0.8, 0), new THREE.Vector2(1.02, 0.16),
+        new THREE.Vector2(1.14, 0.62), new THREE.Vector2(1.22, 1.28), new THREE.Vector2(1.12, 1.86),
+        new THREE.Vector2(0.96, 2.1), new THREE.Vector2(0.98, 2.2), new THREE.Vector2(0.88, 2.2),
+        new THREE.Vector2(0.84, 2.06)
       ];
-      const jarMat = new THREE.MeshStandardMaterial({ color: 0x283e4e, roughness: 0.28, metalness: 0.12 });
-      const jar = new THREE.Mesh(new THREE.LatheGeometry(jarPts, 36), jarMat);
+      const jarMat = new THREE.MeshStandardMaterial({
+        map: makeGlazeTexture(), color: 0xffffff, roughness: 0.3, metalness: 0.1, envMapIntensity: 1.35
+      });
+      const jar = new THREE.Mesh(new THREE.LatheGeometry(jarPts, 40), jarMat);
       jar.position.set(6.9, -0.25, -4.0);
       jar.castShadow = true; jar.receiveShadow = true;
       s.add(jar);
       // 罐口白瓷圈
       const collar = new THREE.Mesh(
-        new THREE.TorusGeometry(1.0, 0.08, 10, 36),
-        new THREE.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.3 })
+        new THREE.TorusGeometry(0.95, 0.075, 10, 40),
+        new THREE.MeshStandardMaterial({ color: 0xe6decb, roughness: 0.32 })
       );
       collar.rotation.x = Math.PI / 2;
-      collar.position.set(6.9, 1.92, -4.0);
+      collar.position.set(6.9, 1.94, -4.0);
       s.add(collar);
 
-      // 一把斜插的竹签
-      for (let i = 0; i < 22; i++) {
-        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 3.6, 8), this.bambooMat);
-        const a = (i / 22) * Math.PI * 2, r = 0.25 + (i % 4) * 0.16;
-        st.position.set(6.9 + Math.cos(a) * r, 2.2 + (i % 3) * 0.12, -4.0 + Math.sin(a) * r);
+      // 一把斜插的竹签（长短微差、深浅微差）
+      for (let i = 0; i < 20; i++) {
+        const len = 3.3 + (i % 4) * 0.16;
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.028, len, 8), this.bambooMat);
+        const a = (i / 20) * Math.PI * 2, r = 0.22 + (i % 4) * 0.15;
+        st.position.set(6.9 + Math.cos(a) * r, 2.25 + (i % 3) * 0.1, -4.0 + Math.sin(a) * r);
         st.rotation.set(Math.sin(a) * 0.22, 0, -Math.cos(a) * 0.22);
+        s.add(st);
+      }
+
+      // 竹签托盘与几支散签（桌面右下角手作痕迹）
+      const tray = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.42, 1.5, 0.14, 32),
+        new THREE.MeshStandardMaterial({ map: this.bambooMat.map, color: 0x6f5836, roughness: 0.72 })
+      );
+      tray.position.set(7.0, -0.19, 1.1);
+      tray.receiveShadow = true;
+      s.add(tray);
+      const trayRim = new THREE.Mesh(
+        new THREE.TorusGeometry(1.44, 0.07, 8, 40),
+        new THREE.MeshStandardMaterial({ color: 0x4e3a20, roughness: 0.62 })
+      );
+      trayRim.rotation.x = Math.PI / 2;
+      trayRim.position.set(7.0, -0.16, 1.1);
+      s.add(trayRim);
+      for (let i = 0; i < 4; i++) {
+        const stMatDark = new THREE.MeshStandardMaterial({ map: this.bambooMat.map, color: 0x6b5838, roughness: 0.68 });
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.026, 3.0, 8), stMatDark);
+        st.position.set(6.55 + i * 0.32, -0.08, 0.55 + (i % 2) * 0.9);
+        st.rotation.set(Math.PI / 2, 0, 0.35 + i * 0.14);
         st.castShadow = true;
         s.add(st);
       }
+      // 红笺纸叠（右下案角：两三张烫金边红纸与铜镇纸，呼应封贺卡）
+      const paperTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#4a100e'; ctx.fillRect(0, 0, 256, 180);
+        ctx.strokeStyle = 'rgba(196,152,80,0.72)'; ctx.lineWidth = 2;
+        ctx.strokeRect(8, 8, 240, 164);
+        ctx.strokeStyle = 'rgba(232,190,104,0.4)'; ctx.lineWidth = 1;
+        ctx.strokeRect(14, 14, 228, 152);
+        for (let i = 0; i < 40; i++) {
+          ctx.fillStyle = 'rgba(245,205,120,0.35)';
+          ctx.fillRect(20 + (i * 37) % 216, 20 + (i * 53) % 140, 2, 2);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      })();
+      const paperMat = new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.82, metalness: 0.02 });
+      for (let i = 0; i < 3; i++) {
+        const sheet = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.02, 1.24), paperMat);
+        sheet.position.set(-7.45 + i * 0.05, -0.2 + i * 0.022, 3.75 - i * 0.04);
+        sheet.rotation.y = 0.22 + i * 0.05;
+        sheet.receiveShadow = true;
+        s.add(sheet);
+      }
+      const weight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 0.12, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x7d6034, metalness: 0.82, roughness: 0.44 })
+      );
+      weight.position.set(-7.55, -0.1, 3.75);
+      weight.rotation.y = 0.3;
+      weight.castShadow = true;
+      s.add(weight);
 
       // 后方木架草把上插着的成品糖画展示（氛围道具：压暗缩小为远景陪衬，不抢主角）
       const rackWood = new THREE.Mesh(
         new THREE.CylinderGeometry(0.14, 0.18, 9.5, 12),
-        new THREE.MeshStandardMaterial({ color: 0x261710, roughness: 0.78 })
+        new THREE.MeshStandardMaterial({ color: 0x241610, roughness: 0.8 })
       );
-      rackWood.position.set(-10.8, 3.4, -12.8);
-      rackWood.castShadow = true;
+      rackWood.position.set(-13.0, 3.0, -13.6);
       s.add(rackWood);
-      // 草把束
       const straw = new THREE.Mesh(
         new THREE.CylinderGeometry(0.95, 0.78, 2.4, 18),
-        new THREE.MeshStandardMaterial({ color: 0x5e4a2c, roughness: 0.92 })
+        new THREE.MeshStandardMaterial({ color: 0x5a462a, roughness: 0.94 })
       );
-      straw.position.set(-10.8, 7.6, -12.8);
+      straw.position.set(-13.0, 7.2, -13.6);
       s.add(straw);
       const band = new THREE.Mesh(
         new THREE.CylinderGeometry(0.98, 0.98, 0.22, 18),
-        new THREE.MeshStandardMaterial({ color: 0x6f1715, roughness: 0.7 })
+        new THREE.MeshStandardMaterial({ color: 0x6f1715, roughness: 0.72 })
       );
-      band.position.set(-10.8, 7.6, -12.8);
+      band.position.set(-13.0, 7.2, -13.6);
       s.add(band);
 
-      const showcaseSugar = new THREE.MeshPhysicalMaterial({
-        color: 0x7a4212, emissive: 0x351604, emissiveIntensity: 0.08,
-        roughness: 0.32, transmission: 0.2, thickness: 0.3, ior: 1.5
+      const showcaseSugar = new THREE.MeshStandardMaterial({
+        color: 0x8a4a16, emissive: 0x3f1804, emissiveIntensity: 0.22, roughness: 0.34, metalness: 0.05
       });
-      // 两支展示糖画：蝴蝶状、团花环（简化剪影，压暗退后）
       const placePiece = (x, y, z, type, rotZ) => {
         const g = new THREE.Group();
         const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.4, 8), this.bambooMat);
@@ -6646,138 +7457,179 @@ void main() {
         }
         g.position.set(x, y, z);
         g.rotation.set(0.1, 0.25, rotZ);
-        g.scale.setScalar(0.8);
-        g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+        g.scale.setScalar(0.66);
         s.add(g);
       };
-      placePiece(-11.4, 9.8, -12.6, 'bf', 0.22);
-      placePiece(-10.2, 10.1, -12.7, 'ring', -0.12);
+      // 草把只留质朴草束与红带作远景陪衬，不挂模糊糖片以免干扰窗棂
     }
 
     _buildBackground() {
       const s = this.scene;
-      // 5 盏红灯笼（主背景大灯笼 + 左右错落远景灯）
-      const texMain = T().makeLanternTexture('甜春2027'.replace('2027', '福')); // '甜春福'
+      // 6 盏红灯笼（主背景大灯笼略偏右避开糖画中轴 + 左右错落远景灯，均不被画幅上沿裁切）
+      const texMain = T().makeLanternTexture('甜春福吉');
       const texSpring = T().makeLanternTexture('春福吉庆');
       const texSweet = T().makeLanternTexture('甜吉祥福');
 
       const specs = [
-        { p: [0.35, 3.1, -12.0], r: 2.35, tex: texMain, main: true, light: 26 },
-        { p: [-7.8, 7.9, -15.5], r: 1.55, tex: texSpring, light: 8 },
-        { p: [8.8, 7.6, -15.0], r: 1.6, tex: texSweet, light: 8 },
-        { p: [-15.5, 11.5, -19.5], r: 2.1, tex: texSweet, light: 5 },
-        { p: [16.0, 11.0, -20.0], r: 2.1, tex: texSpring, light: 5 },
-        { p: [13.5, 3.2, -18.5], r: 1.3, tex: texMain, light: 4 }
+        { p: [1.85, 3.25, -12.2], r: 2.32, tex: texMain, main: true },
+        { p: [-7.9, 7.1, -15.6], r: 1.55, tex: texSpring },
+        { p: [8.9, 6.9, -15.2], r: 1.58, tex: texSweet },
+        { p: [-14.6, 9.4, -20.6], r: 1.95, tex: texSweet },
+        { p: [14.8, 9.1, -21.0], r: 1.95, tex: texSpring },
+        { p: [13.3, 2.85, -18.6], r: 1.28, tex: texMain }
       ];
 
+      const haloTex = T().makeBokehTexture();
       specs.forEach((sp, idx) => {
         const g = new THREE.Group();
         const lanternMat = new THREE.MeshStandardMaterial({
           map: sp.tex, emissiveMap: sp.tex,
           emissive: new THREE.Color(0xff6a24),
-          emissiveIntensity: sp.main ? 1.5 : 0.92,
-          roughness: 0.65, metalness: 0.0
+          emissiveIntensity: sp.main ? 1.55 : 0.95,
+          roughness: 0.7, metalness: 0.0
         });
         const body = new THREE.Mesh(new THREE.SphereGeometry(sp.r, 40, 28), lanternMat);
         body.scale.set(1.06, 0.88, 1.06);
         g.add(body);
 
-        const capMat = new THREE.MeshStandardMaterial({ color: 0x4a1412, roughness: 0.45, metalness: 0.35 });
-        const goldCap = new THREE.MeshStandardMaterial({ color: 0xd8a545, roughness: 0.3, metalness: 0.85 });
-        const capTop = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.56, sp.r * 0.64, sp.r * 0.18, 28), capMat);
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x45120f, roughness: 0.5, metalness: 0.35 });
+        const goldCap = new THREE.MeshStandardMaterial({ color: 0xb98d3f, roughness: 0.36, metalness: 0.82 });
+        const capTop = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.54, sp.r * 0.64, sp.r * 0.18, 28), capMat);
         capTop.position.y = sp.r * 0.86;
         const capBot = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.62, sp.r * 0.54, sp.r * 0.16, 28), capMat);
         capBot.position.y = -sp.r * 0.86;
         g.add(capTop, capBot);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(sp.r * 0.63, sp.r * 0.035, 8, 32), goldCap);
-        ring.rotation.x = Math.PI / 2; ring.position.y = -sp.r * 0.8;
+        ring.rotation.x = Math.PI / 2; ring.position.y = -sp.r * 0.79;
         g.add(ring);
 
-        // 吊绳与流苏穗子
-        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 8, 6), capMat);
+        // 吊绳与流苏穗子（多股细穗）
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 8, 6), capMat);
         cord.position.y = sp.r * 0.95 + 4;
         g.add(cord);
         const tasselGroup = new THREE.Group();
         tasselGroup.position.y = -sp.r * 0.95;
         const bead = new THREE.Mesh(new THREE.SphereGeometry(sp.r * 0.1, 12, 10), goldCap);
         tasselGroup.add(bead);
-        const tassel = new THREE.Mesh(
-          new THREE.CylinderGeometry(sp.r * 0.06, sp.r * 0.2, sp.r * 1.15, 14),
-          new THREE.MeshStandardMaterial({ color: 0xc91f1b, roughness: 0.85, emissive: 0x3a0505, emissiveIntensity: 0.4 })
-        );
-        tassel.position.y = -sp.r * 0.64;
+        const tasselMat = new THREE.MeshStandardMaterial({ color: 0xb81b18, roughness: 0.88, emissive: 0x3a0505, emissiveIntensity: 0.4 });
+        const tassel = new THREE.Mesh(new THREE.CylinderGeometry(sp.r * 0.05, sp.r * 0.16, sp.r * 1.05, 10), tasselMat);
+        tassel.position.y = -sp.r * 0.6;
         tasselGroup.add(tassel);
+        const strandCount = sp.main ? 5 : 0;
+        for (let k = 0; k < strandCount; k++) {
+          const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, sp.r * 0.72, 5), tasselMat);
+          const a = (k / 5) * Math.PI * 2;
+          strand.position.set(Math.cos(a) * sp.r * 0.06, -sp.r * 1.02, Math.sin(a) * sp.r * 0.06);
+          strand.rotation.z = Math.cos(a) * 0.1;
+          strand.rotation.x = Math.sin(a) * 0.1;
+          tasselGroup.add(strand);
+        }
         g.add(tasselGroup);
 
+        // 灯笼暖晕 sprite（加色光晕，替代点光源）
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: haloTex, color: new THREE.Color(1.0, 0.52, 0.26), transparent: true,
+          opacity: sp.main ? 0.22 : 0.13, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        halo.scale.set(sp.r * 3.6, sp.r * 3.6, 1);
+        halo.position.z = -0.4;
+        g.add(halo);
+
         g.position.set(sp.p[0], sp.p[1], sp.p[2]);
-        g.userData = { basePos: new THREE.Vector3(sp.p[0], sp.p[1], sp.p[2]), phase: idx * 1.7, tassel: tasselGroup, r: sp.r };
+        g.userData = {
+          basePos: new THREE.Vector3(sp.p[0], sp.p[1], sp.p[2]), phase: idx * 1.7,
+          tassel: tasselGroup, r: sp.r, halo
+        };
         s.add(g);
         this.lanterns.push(g);
-
-        if (sp.light) {
-          const pl = new THREE.PointLight(0xff5c22, sp.light, sp.r * 14, 2);
-          pl.position.set(sp.p[0], sp.p[1], sp.p[2] + sp.r * 0.6);
-          s.add(pl);
-        }
       });
 
-      // 远景中式步步锦暖窗（后方宣纸透出暖橘灯火，木格成剪影）
-      const woodDark = new THREE.MeshStandardMaterial({ color: 0x3a1e17, roughness: 0.76 });
+      // 远景中式步步锦暖窗：木格与回纹直接烘进宣纸发光贴图（1 张平面 + 立体外框 + 窗台薄雪），
+      // 大幅减少远景绘制调用，同时保留窗棂层次与暖光纸面
+      const woodDark = new THREE.MeshStandardMaterial({ color: 0x321a14, roughness: 0.78 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xc9d6e6, roughness: 0.86 });
       const lattice = new THREE.Group();
       const winTex = T().makeWindowTexture();
-      const paperGlow = new THREE.MeshBasicMaterial({ map: winTex, color: new THREE.Color(0.68, 0.60, 0.52) });
+      const paperGlow = new THREE.MeshBasicMaterial({ map: winTex, color: new THREE.Color(0.66, 0.54, 0.43) });
       for (const xBase of [-14.5, 14.5]) {
-        const back = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 14), paperGlow);
+        const ww = 11.5, hh = 14;
+        const back = new THREE.Mesh(new THREE.PlaneGeometry(ww - 0.5, hh - 0.5), paperGlow);
         back.position.set(xBase, 6.5, -24.6);
         lattice.add(back);
-        const panel = new THREE.Group();
-        const ww = 11.5, hh = 14;
-        const top = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.6, 0.36, 0.34), woodDark); top.position.y = hh / 2;
-        const bot = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.6, 0.36, 0.34), woodDark); bot.position.y = -hh / 2;
-        const l = new THREE.Mesh(new THREE.BoxGeometry(0.36, hh, 0.34), woodDark); l.position.x = -ww / 2;
-        const r = new THREE.Mesh(new THREE.BoxGeometry(0.36, hh, 0.34), woodDark); r.position.x = ww / 2;
-        panel.add(top, bot, l, r);
-        // 步步锦细木格
-        for (let i = -2; i <= 2; i++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.10, hh, 0.14), woodDark);
-          bar.position.x = i * 2.25;
-          panel.add(bar);
-        }
-        for (let j = -2; j <= 2; j++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.10, 0.14), woodDark);
-          bar.position.y = j * 2.6;
-          panel.add(bar);
-        }
-        // 中心回纹小方框（步步锦点睛）
-        for (const gx of [-1.125, 1.125]) {
-          for (const gy of [-1.3, 1.3]) {
-            const cw = 0.78;
-            const fT = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.07, 0.13), woodDark); fT.position.set(gx, gy + cw / 2, 0);
-            const fB = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.07, 0.13), woodDark); fB.position.set(gx, gy - cw / 2, 0);
-            const fL = new THREE.Mesh(new THREE.BoxGeometry(0.07, cw, 0.13), woodDark); fL.position.set(gx - cw / 2, gy, 0);
-            const fR = new THREE.Mesh(new THREE.BoxGeometry(0.07, cw, 0.13), woodDark); fR.position.set(gx + cw / 2, gy, 0);
-            panel.add(fT, fB, fL, fR);
-          }
-        }
-        panel.position.set(xBase, 6.5, -24.2);
-        lattice.add(panel);
+        // 立体外框四条边
+        const frameDepth = 0.5;
+        const top = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.8, 0.5, frameDepth), woodDark); top.position.set(xBase, 6.5 + hh / 2, -24.1);
+        const bot = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.8, 0.5, frameDepth), woodDark); bot.position.set(xBase, 6.5 - hh / 2, -24.1);
+        const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, hh, frameDepth), woodDark); l.position.set(xBase - ww / 2, 6.5, -24.1);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, hh, frameDepth), woodDark); r.position.set(xBase + ww / 2, 6.5, -24.1);
+        lattice.add(top, bot, l, r);
+        // 窗台 + 薄雪
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 1.4, 0.36, 1.1), woodDark);
+        sill.position.set(xBase, -0.72, -23.8);
+        lattice.add(sill);
+        const snowCap = new THREE.Mesh(new THREE.BoxGeometry(ww + 1.2, 0.1, 1.0), snowMat);
+        snowCap.position.set(xBase, -0.52, -23.8);
+        lattice.add(snowCap);
       }
-      // 中央屋檐横梁与灯笼挂杆
+      // 中央屋檐横梁 + 檐瓦一排（InstancedMesh 一次绘制）
       const beam = new THREE.Mesh(new THREE.BoxGeometry(58, 0.85, 0.85), woodDark);
       beam.position.set(0, 13.8, -20);
       lattice.add(beam);
+      const eaveMat = new THREE.MeshStandardMaterial({ color: 0x1b2333, roughness: 0.72 });
+      const tileGeo = new THREE.CylinderGeometry(0.3, 0.34, 0.95, 8, 1, false, 0, Math.PI);
+      tileGeo.rotateZ(Math.PI / 2);
+      const tiles = new THREE.InstancedMesh(tileGeo, eaveMat, 30);
+      const tileDummy = new THREE.Object3D();
+      for (let i = 0; i < 30; i++) {
+        tileDummy.position.set(-28 + i * 1.93, 14.42, -19.1);
+        tileDummy.rotation.set(0, 0, 0);
+        tileDummy.updateMatrix();
+        tiles.setMatrixAt(i, tileDummy.matrix);
+      }
+      lattice.add(tiles);
+      const eaveSnow = new THREE.Mesh(new THREE.BoxGeometry(58, 0.09, 0.5), snowMat);
+      eaveSnow.position.set(0, 14.86, -19.1);
+      lattice.add(eaveSnow);
       s.add(lattice);
 
+      // 远景屋脊剪影（冷蓝夜色里的重檐轮廓，补足中景留白纵深）
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x0a1220, roughness: 0.92 });
+      const roofSpecs = [[-19, 10.2, -33, 20, 5.2], [0, 11.4, -35, 26, 6.0], [19, 10.6, -34, 20, 5.4]];
+      for (const [x, y, z, w, h] of roofSpecs) {
+        const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1, h, 4, 1), roofMat);
+        roof.scale.set(w * 0.52, 1, 1.4);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.set(x, y, z);
+        s.add(roof);
+      }
+      // 远处市集灯火点点（冷蓝夜色里的暖光散景）
+      const dotTex = T().makeBokehTexture();
+      const farLights = [
+        [-21, 3.2, -31, 1.7, 0.34], [-13, 3.0, -31, 1.2, 0.26],
+        [11, 2.8, -30, 1.4, 0.28], [19, 4.4, -32, 1.6, 0.3], [6, 8.6, -34, 1.1, 0.2]
+      ];
+      this.farLights = [];
+      for (const [x, y, z, s2, op] of farLights) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: dotTex, color: new THREE.Color(1.0, 0.72, 0.42), transparent: true,
+          opacity: op, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        sp.position.set(x, y, z);
+        sp.scale.set(s2, s2, 1);
+        sp.userData = { baseOp: op, phase: x * 0.7 };
+        s.add(sp);
+        this.farLights.push(sp);
+      }
+
       // 灯笼群后方的暖色景深光晕（bokeh），赋予夜景纵深氛围
-      const bokehTex = T().makeBokehTexture();
       const bokehSpecs = [
-        [0.3, 3.2, -14.5, 11, 0.55, 0.34], [-7.4, 8.0, -17.5, 9, 0.55, 0.36],
-        [9.0, 7.6, -17, 10, 0.55, 0.34], [-16.5, 11.8, -23, 13, 0.55, 0.3], [17, 11.2, -23.5, 13, 0.55, 0.3]
+        [1.2, 3.3, -14.5, 10, 0.22], [-7.6, 7.2, -17.5, 9, 0.2],
+        [9.0, 7.0, -17, 10, 0.2], [-15.5, 9.8, -23, 12, 0.18], [16, 9.5, -23.5, 12, 0.18]
       ];
       this.bokehSprites = [];
-      for (const [bx, by, bz, sc, hue, op] of bokehSpecs) {
+      for (const [bx, by, bz, sc, op] of bokehSpecs) {
         const sm = new THREE.SpriteMaterial({
-          map: bokehTex, color: new THREE.Color(1.0, 0.78, 0.62),
+          map: dotTex, color: new THREE.Color(1.0, 0.72, 0.52),
           transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending
         });
         const sp = new THREE.Sprite(sm);
@@ -6788,8 +7640,8 @@ void main() {
         this.bokehSprites.push(sp);
       }
 
-      // 地面散落的金色糖粒与红纸屑小点缀（画案桌面近景细节）
-      const crumbMat = new THREE.MeshPhysicalMaterial({ color: 0xd9821e, roughness: 0.14, transmission: 0.5, thickness: 0.15 });
+      // 地面散落的金色糖粒（画案桌面近景细节，不透明清漆替代透射）
+      const crumbMat = new THREE.MeshStandardMaterial({ color: 0xc9822a, roughness: 0.16, metalness: 0.1, emissive: 0x3a1502, emissiveIntensity: 0.2 });
       for (let i = 0; i < 18; i++) {
         const a = i * 2.4, r = 5.6 + (i % 5) * 0.35;
         const cr = new THREE.Mesh(new THREE.DodecahedronGeometry(0.045 + (i % 3) * 0.02, 0), crumbMat);
@@ -6800,29 +7652,84 @@ void main() {
 
     _buildParticles() {
       const s = this.scene;
-      // 1) 夜空飘雪与暖金尘埃
-      const N = 320;
+      // 1) 夜空飘雪（顶点着色器驱动）
+      const N = 420;
       const pos = new Float32Array(N * 3);
-      this.snowSeeds = new Float32Array(N * 3);
+      const seed = new Float32Array(N);
+      const size = new Float32Array(N);
       for (let i = 0; i < N; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 46;
-        pos[i * 3 + 1] = Math.random() * 24 - 2;
-        pos[i * 3 + 2] = -24 + Math.random() * 30;
-        this.snowSeeds[i * 3] = Math.random() * 100;
-        this.snowSeeds[i * 3 + 1] = 0.25 + Math.random() * 0.55;
-        this.snowSeeds[i * 3 + 2] = Math.random();
+        pos[i * 3] = (Math.random() - 0.5) * 48;
+        pos[i * 3 + 1] = Math.random() * 26;
+        pos[i * 3 + 2] = -25 + Math.random() * 34;
+        seed[i] = Math.random();
+        size[i] = 0.1 + Math.random() * 0.22;
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const snowTex = softDotTexture('rgba(255,238,200,0.95)', 'rgba(255,210,130,0.45)');
-      this.snowPoints = new THREE.Points(geo, new THREE.PointsMaterial({
-        size: 0.19, map: snowTex, transparent: true, opacity: 0.62,
-        depthWrite: false, blending: THREE.AdditiveBlending
-      }));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      const snowTex = softDotTexture('rgba(255,240,208,0.95)', 'rgba(255,214,140,0.42)');
+      this.snowMat = makeSnowMaterial(snowTex, N);
+      this.snowPoints = new THREE.Points(geo, this.snowMat);
+      this.snowPoints.frustumCulled = false;
       s.add(this.snowPoints);
 
-      // 2) 通用爆发粒子池（吹粉白雾、铜铲糖屑等）
-      const M = 360;
+      // 2) 炉火火星（细小暖橙光点，自锅边缓缓升起；顶点着色器驱动）
+      const M0 = 26;
+      const ep = new Float32Array(M0 * 3);
+      const es = new Float32Array(M0);
+      const ez = new Float32Array(M0);
+      for (let i = 0; i < M0; i++) {
+        ep[i * 3] = (Math.random() - 0.5) * 2.4;
+        ep[i * 3 + 1] = Math.random() * 3.2;
+        ep[i * 3 + 2] = (Math.random() - 0.5) * 2.4;
+        es[i] = Math.random();
+        ez[i] = 0.6 + Math.random() * 0.9;
+      }
+      const egeo = new THREE.BufferGeometry();
+      egeo.setAttribute('position', new THREE.BufferAttribute(ep, 3));
+      egeo.setAttribute('aSeed', new THREE.BufferAttribute(es, 1));
+      egeo.setAttribute('aSize', new THREE.BufferAttribute(ez, 1));
+      this.emberMat = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uTex: { value: snowTex }, uPixelRatio: { value: 1 }, uOrigin: { value: this.potPos.clone() } },
+        vertexShader: `
+          attribute float aSeed;
+          attribute float aSize;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          uniform vec3 uOrigin;
+          varying float vFade;
+          void main() {
+            vec3 p = position;
+            float cyc = fract(uTime * (0.16 + aSeed * 0.12) + aSeed * 7.0);
+            p.y = cyc * 3.6 - 0.6;
+            p.x += sin(uTime * 1.3 + aSeed * 23.0) * 0.35 * cyc;
+            p.z += cos(uTime * 1.1 + aSeed * 17.0) * 0.3 * cyc;
+            vec4 mv = modelViewMatrix * vec4(p + uOrigin + vec3(0.0, 0.35, 0.0), 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = aSize * uPixelRatio * (260.0 / max(1.0, -mv.z));
+            vFade = sin(cyc * 3.14159) * (0.5 + 0.5 * aSeed);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uTex;
+          varying float vFade;
+          void main() {
+            vec4 c = texture2D(uTex, gl_PointCoord);
+            c.rgb *= vec3(1.35, 0.62, 0.22);
+            c.a *= vFade * 0.85;
+            if (c.a < 0.01) discard;
+            gl_FragColor = c;
+          }
+        `,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      this.emberPoints = new THREE.Points(egeo, this.emberMat);
+      this.emberPoints.frustumCulled = false;
+      s.add(this.emberPoints);
+
+      // 3) 通用爆发粒子池（吹粉白雾、铜铲糖屑等）
+      const M = 300;
       this.pCount = M;
       this.pPos = new Float32Array(M * 3);
       this.pCol = new Float32Array(M * 3);
@@ -6835,6 +7742,7 @@ void main() {
       pgeo.setAttribute('position', new THREE.BufferAttribute(this.pPos, 3));
       pgeo.setAttribute('color', new THREE.BufferAttribute(this.pCol, 3));
       this.particleTex = softDotTexture('rgba(255,255,255,0.88)', 'rgba(255,252,244,0.32)');
+      this.burstActive = false;
       this.burstPoints = new THREE.Points(pgeo, new THREE.PointsMaterial({
         size: 0.62, map: this.particleTex, vertexColors: true,
         transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending
@@ -6843,7 +7751,7 @@ void main() {
       s.add(this.burstPoints);
     }
 
-    /* 发射一阵粒子（mode: 'powder' 白雾 | 'crumb' 金糖屑 | 'spark' 金星） */
+    /* 发射一阵粒子（mode: 'powder' 白雾 | 'crumb' 金糖屑 | 'spark' 金星 | 'gold' 起糖金粉） */
     emitParticles(origin, count, mode) {
       let spawned = 0;
       for (let i = 0; i < this.pCount && spawned < count; i++) {
@@ -6865,6 +7773,12 @@ void main() {
           p.vz = 2.0 + Math.random() * 5.0;
           p.max = p.life = 0.9 + Math.random() * 0.6;
           p.col = [1.4, 0.72, 0.2];
+        } else if (mode === 'gold') {
+          p.vx = (Math.random() - 0.5) * 5.2;
+          p.vy = 0.8 + Math.random() * 4.2;
+          p.vz = (Math.random() - 0.5) * 4.2;
+          p.max = p.life = 1.1 + Math.random() * 1.0;
+          p.col = [1.7, 1.12, 0.42];
         } else {
           p.vx = (Math.random() - 0.5) * 4;
           p.vy = 1.5 + Math.random() * 3;
@@ -6873,6 +7787,7 @@ void main() {
           p.col = [1.6, 1.15, 0.4];
         }
       }
+      this.burstActive = true;
     }
 
     /* 设置镜头预设 */
@@ -6882,8 +7797,8 @@ void main() {
         this.camGoalPos.set(0, 16.6, 8.2);
         this.camGoalTarget.set(0, 0.0, 0.95);
       } else {
-        this.camGoalPos.set(0, 5.6, 15.8);
-        this.camGoalTarget.set(0, 4.55, 3.4);
+        this.camGoalPos.set(0, 5.35, 16.3);
+        this.camGoalTarget.set(0, 3.62, 3.4);
       }
       if (instant) {
         this.camPos.copy(this.camGoalPos);
@@ -6892,7 +7807,7 @@ void main() {
     }
 
     resize(w, h, dpr) {
-      this.renderer.setPixelRatio(Math.min(dpr || 1, 2));
+      this.renderer.setPixelRatio(Math.min(dpr || 1, 1.75));
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / Math.max(1, h);
       // 窄屏时增大视角焦距补偿：用 FOV 微调保证整块石板可见
@@ -6900,10 +7815,14 @@ void main() {
       this.camera.updateProjectionMatrix();
       const px = this.renderer.getDrawingBufferSize(new THREE.Vector2());
       this.post.setSize(px.x, px.y);
+      const pr = this.renderer.getPixelRatio();
+      if (this.snowMat) this.snowMat.uniforms.uPixelRatio.value = pr;
+      if (this.emberMat) this.emberMat.uniforms.uPixelRatio.value = pr;
     }
 
     update(dt, opts) {
       this.time += dt;
+      this.frame++;
       const t = this.time;
 
       // 镜头缓动 + 细微呼吸感
@@ -6920,8 +7839,8 @@ void main() {
 
       // 背光与举糖正面补光平滑切换
       const isHold = this.viewMode === 'hold';
-      this.backLight.intensity += ((isHold ? 95 : 34) - this.backLight.intensity) * k;
-      this.frontHoldLight.intensity += ((isHold ? 26 : 0) - this.frontHoldLight.intensity) * k;
+      this.backLight.intensity += ((isHold ? 62 : 26) - this.backLight.intensity) * k;
+      this.frontHoldLight.intensity += ((isHold ? 15 : 0) - this.frontHoldLight.intensity) * k;
       this.extra.uPowderAlpha.value += (this.layer.powderAlpha - this.extra.uPowderAlpha.value) * Math.min(1, dt * 6);
 
       // 灯笼随风轻摆与流苏摆动
@@ -6931,18 +7850,23 @@ void main() {
         g.rotation.z = swayA;
         g.rotation.x = Math.cos(t * 0.7 + ph) * 0.025;
         g.userData.tassel.rotation.z = Math.sin(t * 1.5 + ph + 0.6) * 0.12;
+        g.userData.halo.material.opacity = (g.userData.r > 2 ? 0.22 : 0.13) * (0.88 + Math.sin(t * 1.2 + ph) * 0.12);
       }
 
       // 景深光晕缓慢呼吸
       for (const sp of this.bokehSprites) {
         sp.material.opacity = sp.userData.baseOp * (0.86 + Math.sin(t * 0.9 + sp.userData.phase) * 0.14);
       }
+      for (const sp of this.farLights) {
+        sp.material.opacity = sp.userData.baseOp * (0.75 + Math.sin(t * 0.7 + sp.userData.phase) * 0.25);
+      }
 
       // 炉火呼吸与糖泡
       const flick = 0.82 + Math.sin(t * 7.3) * 0.1 + Math.sin(t * 13.7) * 0.08;
-      this.fireLight.intensity = 8 * flick;
-      this.coalMat.emissiveIntensity = 1.5 * flick;
-      this.syrupMat.emissiveIntensity = 0.045 + Math.sin(t * 2.1) * 0.012;
+      this.fireLight.intensity = 6 * flick;
+      this.coalMat.emissiveIntensity = 1.45 * flick;
+      if (this.fireGlow) this.fireGlow.material.opacity = 0.26 + 0.08 * flick;
+      this.syrupMat.emissiveIntensity = 0.05 + Math.sin(t * 2.1) * 0.012;
       this.syrupTex.map.rotation = t * 0.055;
       this.syrupTex.normalMap.rotation = t * 0.075;
       for (const b of this.bubbles) {
@@ -6952,43 +7876,64 @@ void main() {
         b.scale.setScalar(Math.max(0.05, s * 1.35));
         b.position.y = 1.37 + s * 0.05;
       }
-
-      // 飘雪更新
-      const sp = this.snowPoints.geometry.attributes.position.array;
-      for (let i = 0; i < this.snowSeeds.length / 3; i++) {
-        const seed = this.snowSeeds[i * 3], speed = this.snowSeeds[i * 3 + 1];
-        sp[i * 3] += Math.sin(t * 0.5 + seed) * dt * 0.35;
-        sp[i * 3 + 1] -= speed * dt;
-        if (sp[i * 3 + 1] < -2) sp[i * 3 + 1] = 23;
+      // 热蒸汽升腾循环
+      for (const sp of this.steam) {
+        const u = sp.userData;
+        const cyc = ((t * 0.16 + u.phase) % 1);
+        sp.position.set(u.sx + Math.sin(t * 0.6 + u.phase * 9) * 0.35 * cyc, 1.9 + cyc * 2.6, u.sz + Math.cos(t * 0.5 + u.phase * 7) * 0.3 * cyc);
+        const sc = 0.8 + cyc * 2.2;
+        sp.scale.set(sc, sc, 1);
+        sp.material.opacity = Math.sin(cyc * Math.PI) * 0.16;
       }
-      this.snowPoints.geometry.attributes.position.needsUpdate = true;
 
-      // 爆发粒子池更新
-      const cols = this.burstPoints.geometry.attributes.color.array;
-      for (let i = 0; i < this.pCount; i++) {
-        const p = this.pData[i];
-        if (p.life <= 0) continue;
-        p.life -= dt;
-        if (p.life <= 0) {
-          this.pPos[i * 3 + 1] = -100;
-          cols[i * 3] = cols[i * 3 + 1] = cols[i * 3 + 2] = 0;
-          continue;
+      // 顶点着色器驱动的雪与火星只更新时间
+      this.snowMat.uniforms.uTime.value = t;
+      this.emberMat.uniforms.uTime.value = t;
+
+      // 爆发粒子池更新（无活跃粒子时跳过缓冲上传）
+      if (this.burstActive) {
+        const cols = this.burstPoints.geometry.attributes.color.array;
+        let alive = false;
+        for (let i = 0; i < this.pCount; i++) {
+          const p = this.pData[i];
+          if (p.life <= 0) continue;
+          p.life -= dt;
+          if (p.life <= 0) {
+            this.pPos[i * 3 + 1] = -100;
+            cols[i * 3] = cols[i * 3 + 1] = cols[i * 3 + 2] = 0;
+            continue;
+          }
+          alive = true;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+          p.vy -= 9.8 * dt * 0.35;
+          const fade = Math.max(0, p.life / p.max);
+          this.pPos[i * 3] = p.x; this.pPos[i * 3 + 1] = p.y; this.pPos[i * 3 + 2] = p.z;
+          cols[i * 3] = p.col[0] * fade; cols[i * 3 + 1] = p.col[1] * fade; cols[i * 3 + 2] = p.col[2] * fade;
         }
-        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-        p.vy -= 9.8 * dt * 0.35;
-        const fade = Math.max(0, p.life / p.max);
-        this.pPos[i * 3] = p.x; this.pPos[i * 3 + 1] = p.y; this.pPos[i * 3 + 2] = p.z;
-        cols[i * 3] = p.col[0] * fade; cols[i * 3 + 1] = p.col[1] * fade; cols[i * 3 + 2] = p.col[2] * fade;
+        this.burstPoints.geometry.attributes.position.needsUpdate = true;
+        this.burstPoints.geometry.attributes.color.needsUpdate = true;
+        if (!alive) this.burstActive = false;
       }
-      this.burstPoints.geometry.attributes.position.needsUpdate = true;
-      this.burstPoints.geometry.attributes.color.needsUpdate = true;
+
+      // 阴影贴图隔帧更新（省一半阴影渲染开销，肉眼无差）
+      if ((this.frame & 1) === 0) this.renderer.shadowMap.needsUpdate = true;
 
       this.render();
     }
 
     render() {
       if (this.usePost) {
-        this.post.render(this.scene, this.camera, this.time, 0.72, 0.34);
+        // 灯下赏糖焦平面落在糖画（距机位约 12.2），举糖后灯笼与窗棂退成柔焦散景；
+        // 俯视作画焦平面落在石板，整块画案保持清晰
+        let dof;
+        if (this.viewMode === 'hold' && this.maskProvider) {
+          // 赏糖：以糖片轮廓为焦点遮罩，灯笼与窗棂退成柔焦，糖画保持锐利
+          dof = { mask: true, provider: this.maskProvider, sugarTex: this.layer.sugarTex, strength: 0.58 };
+        } else {
+          // 俯视作画：石板中心为焦点区，画案四周与铜锅竹筒轻微虚化
+          dof = { center: { x: 0.5, y: 0.46 }, radius: 0.46, soft: 0.3, strength: 0.34 };
+        }
+        this.post.render(this.scene, this.camera, this.time, 0.72, 0.34, dof);
       } else {
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.05;
@@ -7023,7 +7968,10 @@ void main() {
       this.nextNoteTime = 0;
       this.melodyStep = 0;
       this.burstTimer = 0;
+      this.crackleTimer = 0;
       this.started = false;
+      this.stage = 'draw';
+      this.droneNodes = null;
       // D 宫五声：D E F# A B（Hz）
       this.scale = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0];
       // 原创五声小调动机（音阶索引，-1 休止），温暖喜庆
@@ -7031,7 +7979,17 @@ void main() {
         [5, -1, 3, 4, 5, -1, 6, 5, 4, -1, 3, 2, 0, -1, -1, -1],
         [4, -1, 5, 6, 8, -1, 7, 6, 5, -1, 4, 5, 3, -1, -1, -1],
         [5, 6, 5, 4, 3, -1, 2, 4, 3, -1, 1, 2, 0, -1, -1, -1],
-        [2, -1, 3, 4, 5, -1, 4, 3, 2, 4, 1, 2, 0, -1, -1, -1]
+        [2, -1, 3, 4, 5, -1, 4, 3, 2, 4, 1, 2, 0, -1, -1, -1],
+        [5, -1, 4, 3, 2, -1, 3, 4, 5, -1, 6, 5, 3, -1, -1, -1],
+        [1, 2, 3, -1, 4, 3, 2, -1, 3, 4, 5, -1, 4, 3, 0, -1]
+      ];
+      // 灯下赏糖：更慢、更绵长的抒情句（疏朗上扬，留出空间看透光）
+      this.holdPhrases = [
+        [5, -1, -1, 6, -1, 5, 4, -1, -1, 3, -1, 4, 5, -1, -1, -1],
+        [3, -1, 4, -1, 5, -1, -1, 7, 6, -1, 5, -1, 4, -1, 3, -1],
+        [6, -1, 5, -1, 4, -1, 3, -1, 2, 3, 4, -1, 5, -1, -1, -1],
+        [4, -1, 5, -1, 6, -1, -1, 5, -1, 3, -1, 4, -1, 2, -1, -1],
+        [2, 3, 4, -1, 5, -1, 4, -1, 3, -1, 2, -1, 3, 4, 5, -1]
       ];
     }
 
@@ -7132,7 +8090,7 @@ void main() {
       lfo.connect(lfoG); lfoG.connect(g.gain); lfo.start();
     }
 
-    /* 古筝/扬琴式拨弦：多泛音叠加 + 拨片短噪 + 衰减揉弦 */
+    /* 古筝/扬琴式拨弦：多泛音叠加 + 双弦微失谐 + 琴箱低频共鸣 + 拨片短噪 + 衰减揉弦 */
     pluck(freq, vel = 0.6, delay = 0, dur = 2.6, dest) {
       if (!this.ctx) return;
       const c = this.ctx, t = c.currentTime + delay;
@@ -7144,26 +8102,43 @@ void main() {
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       g.connect(out);
 
-      const partials = [1, 2, 3, 4, 5.04, 6.1];
-      const amps = [1, 0.46, 0.24, 0.13, 0.07, 0.04];
+      const partials = [1, 2.0, 3.01, 4.02, 5.04, 6.1, 7.2];
+      const amps = [1, 0.43, 0.27, 0.16, 0.1, 0.06, 0.035];
       for (let i = 0; i < partials.length; i++) {
         const o = c.createOscillator();
         o.type = 'sine';
-        o.frequency.setValueAtTime(freq * partials[i] * (i === 0 ? 0.997 : 1), t);
-        o.frequency.linearRampToValueAtTime(freq * partials[i], t + 0.018);
+        o.frequency.setValueAtTime(freq * partials[i] * (i === 0 ? 0.996 : 0.999), t);
+        o.frequency.linearRampToValueAtTime(freq * partials[i], t + 0.02);
         const og = c.createGain();
         og.gain.setValueAtTime(amps[i], t);
-        og.gain.exponentialRampToValueAtTime(Math.max(0.002, amps[i] * 0.1), t + dur * (1 - i * 0.12));
+        og.gain.exponentialRampToValueAtTime(Math.max(0.002, amps[i] * 0.1), t + dur * (1 - i * 0.11));
         o.connect(og); og.connect(g);
         // 0.4s 后轻微揉弦颤动
         if (i === 0) {
           const vib = c.createOscillator(); vib.frequency.value = 5.2;
-          const vg = c.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(freq * 0.004, t + 0.4);
+          const vg = c.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(freq * 0.0045, t + 0.4);
           vib.connect(vg); vg.connect(o.frequency);
           vib.start(t); vib.stop(t + dur);
         }
         o.start(t); o.stop(t + dur + 0.05);
       }
+      // 第二根微失谐琴弦（合唱感/厚度）与低八度琴箱共鸣（松香木腔）
+      const det = c.createOscillator(); det.type = 'triangle';
+      det.frequency.value = freq * 1.004;
+      const dg = c.createGain();
+      dg.gain.setValueAtTime(vel * 0.22, t);
+      dg.gain.exponentialRampToValueAtTime(vel * 0.03, t + dur * 0.7);
+      det.connect(dg); dg.connect(out);
+      det.start(t); det.stop(t + dur * 0.8);
+      const body = c.createOscillator(); body.type = 'sine';
+      body.frequency.value = freq * 0.5;
+      const bg = c.createGain();
+      bg.gain.setValueAtTime(0.0001, t);
+      bg.gain.linearRampToValueAtTime(vel * 0.26, t + 0.012);
+      bg.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.5);
+      body.connect(bg); bg.connect(out);
+      body.start(t); body.stop(t + dur * 0.6);
+
       // 指甲触弦噪声
       const ns = c.createBufferSource(); ns.buffer = this.noiseBuf;
       const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 3.2; bp.Q.value = 2;
@@ -7196,7 +8171,44 @@ void main() {
       }
     }
 
-    /* 五声上行刮奏（庆祝） */
+    /* 洞箫/竹笛式长音：正弦+三角泛音慢起呼吸、气声噪声与轻颤音（给赏糖段叠一层民乐层次） */
+    flute(freq, vel = 0.08, delay = 0, dur = 2.6) {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime + delay;
+      const out = this.musicGain;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vel, t + 0.22);
+      g.gain.setValueAtTime(vel, t + dur * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.connect(out);
+      for (const [mult, type, amp] of [[1, 'sine', 1], [2, 'triangle', 0.18], [3, 'sine', 0.07]]) {
+        const o = c.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(freq * mult * 0.994, t);
+        o.frequency.linearRampToValueAtTime(freq * mult, t + 0.12);
+        const og = c.createGain(); og.gain.value = amp;
+        o.connect(og); og.connect(g);
+        if (mult === 1) {
+          const vib = c.createOscillator(); vib.frequency.value = 4.6;
+          const vg = c.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(freq * 0.006, t + 0.5);
+          vib.connect(vg); vg.connect(o.frequency);
+          vib.start(t); vib.stop(t + dur);
+        }
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      // 气声吹管噪声
+      const ns = c.createBufferSource(); ns.buffer = this.noiseBuf;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 2.1; bp.Q.value = 1.2;
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(vel * 0.55, t + 0.2);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.9);
+      ns.connect(bp); bp.connect(ng); ng.connect(out);
+      ns.start(t, Math.random() * 1.4, dur);
+    }
+
+    /* 五声上行刮奏（封卡 / 甲级庆祝） */
     gliss() {
       if (!this.ensure()) return;
       const notes = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -7205,6 +8217,115 @@ void main() {
       });
       this.chime(1174.66, 0.2, 0.45, 5.5);
       this.chime(587.33, 0.16, 0.5, 5.5);
+    }
+
+    /* 起糖华彩：按品级区分力度与音型（甲：鼓+琶音+三磬；乙：轻鼓+短琶音；丙：两声温润拨弦） */
+    liftFanfare(grade) {
+      if (!this.ensure()) return;
+      const c = this.ctx, t = c.currentTime;
+      const drum = (dt, f, g0) => {
+        const o = c.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(f * 1.6, t + dt);
+        o.frequency.exponentialRampToValueAtTime(f, t + dt + 0.16);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t + dt);
+        g.gain.linearRampToValueAtTime(g0, t + dt + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.5);
+        o.connect(g); g.connect(this.sfxGain);
+        o.start(t + dt); o.stop(t + dt + 0.55);
+      };
+      if (grade === '甲') {
+        drum(0.02, 92, 0.36); drum(0.26, 78, 0.24);
+        [3, 5, 6, 7, 8, 6, 8].forEach((idx, i) => {
+          this.pluck(this.scale[idx], 0.32 - i * 0.012, 0.16 + i * 0.075, 3.6, this.sfxGain);
+        });
+        this.flute(this.scale[5] * 0.5, 0.06, 0.3, 2.4);
+        this.chime(1760, 0.18, 0.72, 4.6);
+        this.chime(1174.66, 0.2, 0.82, 5.6);
+        this.chime(2349.3, 0.1, 0.98, 3.8);
+      } else if (grade === '乙') {
+        // 乙级：单声轻鼓 + 三音上行短琶音 + 单磬（不再与甲共用长琶音）
+        drum(0.02, 86, 0.18);
+        [3, 5, 6].forEach((idx, i) => {
+          this.pluck(this.scale[idx], 0.26 - i * 0.02, 0.14 + i * 0.1, 2.8, this.sfxGain);
+        });
+        this.chime(1174.66, 0.12, 0.56, 3.8);
+      } else {
+        // 丙级：低沉温润的两声下行拨弦 + 低音铜磬，无鼓无高音，一听即知未达标
+        this.pluck(this.scale[3], 0.2, 0.12, 2.6, this.sfxGain);
+        this.pluck(this.scale[1], 0.17, 0.34, 3.0, this.sfxGain);
+        this.chime(587.33, 0.09, 0.28, 3.4);
+      }
+    }
+
+    /* 铜锅回锅蘸糖：粘稠糖液搅动 + 勺碰锅沿 */
+    scoop() {
+      if (!this.ensure()) return;
+      const c = this.ctx, t = c.currentTime;
+      // 低通噪声搅动
+      const s = c.createBufferSource(); s.buffer = this.noiseBuf;
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+      lp.frequency.setValueAtTime(260, t);
+      lp.frequency.exponentialRampToValueAtTime(640, t + 0.32);
+      lp.frequency.exponentialRampToValueAtTime(300, t + 0.7);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.2, t + 0.14);
+      g.gain.setValueAtTime(0.18, t + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
+      s.connect(lp); lp.connect(g); g.connect(this.sfxGain);
+      s.start(t, 0.2, 0.85);
+      // 勺沿轻碰「叮」
+      this.woodTap(0.34, 1180);
+      this.chime(1760, 0.05, 0.36, 1.6);
+    }
+
+    /* 糖液回满的小气泡「咕嘟」 */
+    syrupBlup() {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const st = t + i * 0.055;
+        const o = c.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(260 + i * 90, st);
+        o.frequency.exponentialRampToValueAtTime(520 + i * 140, st + 0.07);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.linearRampToValueAtTime(0.11, st + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.11);
+        o.connect(g); g.connect(this.sfxGain);
+        o.start(st); o.stop(st + 0.13);
+      }
+    }
+
+    /* 切换声景阶段：draw（俯视作画）/ hold（灯下赏糖，加一层暖弦长音） */
+    setStage(stage) {
+      this.stage = stage === 'hold' ? 'hold' : 'draw';
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime;
+      if (this.musicGain) this.musicGain.gain.setTargetAtTime(this.stage === 'hold' ? 0.52 : 0.42, t, 0.4);
+      if (this.stage === 'hold') {
+        if (!this.droneNodes) {
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.085, t + 1.6);
+          g.connect(this.musicGain);
+          const oscs = [];
+          for (const [f, det, vol, type] of [[110.0, -3, 0.42, 'sine'], [146.83, -4, 0.5, 'triangle'], [220.0, 3, 0.36, 'triangle'], [293.66, 0, 0.26, 'triangle'], [440.0, 2, 0.12, 'sine']]) {
+            const o = c.createOscillator(); o.type = type;
+            o.frequency.value = f; o.detune.value = det;
+            const og = c.createGain(); og.gain.value = vol;
+            o.connect(og); og.connect(g);
+            o.start();
+            oscs.push(o);
+          }
+          this.droneNodes = { g, oscs };
+        } else {
+          this.droneNodes.g.gain.setTargetAtTime(0.085, t, 0.5);
+        }
+      } else if (this.droneNodes) {
+        this.droneNodes.g.gain.setTargetAtTime(0.0001, t, 0.35);
+      }
     }
 
     /* 起笔蘸糖、糖丝拉起 */
@@ -7390,28 +8511,53 @@ void main() {
       this.chime(1567.98, 0.1, 0, 2.2);
     }
 
-    /* 每帧驱动背景古筝即兴 */
+    /* 每帧驱动背景古筝即兴（分阶段：作画从容 / 赏糖绵长 + 炭火噼啪） */
     update(dt) {
       if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       if (this.nextNoteTime < now - 0.5) this.nextNoteTime = now + 0.05;
-      const stepDur = 0.36; // 约 83 分音符从容速度
+      const hold = this.stage === 'hold';
+      const phrases = hold ? this.holdPhrases : this.phrases;
+      const stepDur = hold ? 0.5 : 0.36;
       while (this.nextNoteTime < now + 0.25) {
-        const bar = Math.floor(this.melodyStep / 16) % this.phrases.length;
+        const bar = Math.floor(this.melodyStep / 16) % phrases.length;
         const idx = this.melodyStep % 16;
-        const note = this.phrases[bar][idx];
+        const note = phrases[bar][idx];
         if (note >= 0) {
-          const vel = (idx % 4 === 0 ? 0.26 : 0.18) * (0.85 + Math.random() * 0.3);
-          this.pluck(this.scale[note], vel, Math.max(0, this.nextNoteTime - now), 2.8);
-          // 低声部五度/八度轻托
+          const vel = (idx % 4 === 0 ? 0.26 : 0.18) * (hold ? 0.86 : 1.0) * (0.85 + Math.random() * 0.3);
+          this.pluck(this.scale[note], vel, Math.max(0, this.nextNoteTime - now), hold ? 3.6 : 2.8);
           if (idx === 0 || idx === 8) {
             this.pluck(this.scale[Math.max(0, note - 4)] * 0.5, 0.14, Math.max(0, this.nextNoteTime - now) + 0.02, 3.4);
+          }
+          // 赏糖阶段偶尔加一颗清亮高八度泛音 + 每两小节叠一笛长音（民乐层次）
+          if (hold && idx % 8 === 4 && Math.random() > 0.4) {
+            this.pluck(this.scale[Math.min(8, note + 3)] * 2, 0.07, Math.max(0, this.nextNoteTime - now) + 0.12, 2.4);
+          }
+          if (idx === 0 && (Math.floor(this.melodyStep / 16) % 2 === 0)) {
+            this.flute(this.scale[hold ? 3 : 2], hold ? 0.085 : 0.04, Math.max(0, this.nextNoteTime - now), hold ? 2.8 : 2.2);
           }
         }
         this.nextNoteTime += stepDur;
         this.melodyStep++;
       }
-      // 偶发远处模糊爆竹与风铃
+      // 炭火细碎噼啪（随机极短噪声脉冲，炉火活着的底声）
+      this.crackleTimer -= dt;
+      if (this.crackleTimer <= 0) {
+        this.crackleTimer = 0.18 + Math.random() * 0.75;
+        if (this.ambGain && !this.muted) {
+          const c = this.ctx, t = c.currentTime;
+          const s = c.createBufferSource(); s.buffer = this.noiseBuf;
+          const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+          bp.frequency.value = 1200 + Math.random() * 2600; bp.Q.value = 2.5;
+          const g = c.createGain();
+          const amp = 0.02 + Math.random() * 0.055;
+          g.gain.setValueAtTime(amp, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.025 + Math.random() * 0.03);
+          s.connect(bp); bp.connect(g); g.connect(this.ambGain);
+          s.start(t, Math.random() * 2.0, 0.08);
+        }
+      }
+      // 偶发远处模糊风铃
       this.burstTimer += dt;
       if (this.burstTimer > 16 + Math.random() * 8) {
         this.burstTimer = 0;
@@ -7432,7 +8578,8 @@ void main() {
 
   const SERIF = '"Kaiti SC", "STKaiti", "KaiTi", "Kaiti TC", "Noto Serif SC", "SimSun", serif';
 
-  /* 把糖层厚度场 alpha 重绘为带高光、厚度色衰减与白霜边的琥珀糖画（保留咬痕） */
+  /* 把糖层厚度场 alpha 重绘为带高光、厚度色衰减与白霜边的琥珀糖画（保留咬痕）
+   * 逐像素流水化（原地变量 + 内联邻域取值），导出贺卡时不阻塞主线程太久 */
   function renderGlossySugar(layer) {
     const S = 1024;
     const src = layer.ctx.getImageData(0, 0, S, S).data;
@@ -7442,41 +8589,41 @@ void main() {
     const img = outCtx.createImageData(S, S);
     const dst = img.data;
 
-    const alphaAt = (x, y) => {
-      if (x < 0 || y < 0 || x >= S || y >= S) return 0;
-      return src[(y * S + x) * 4 + 3] / 255;
-    };
-
     for (let y = 0; y < S; y++) {
+      const rowUp = y >= 2 ? (y - 2) * S : y * S;
+      const rowDn = y < S - 2 ? (y + 2) * S : y * S;
       for (let x = 0; x < S; x++) {
         const i = (y * S + x) * 4;
-        const a = src[i + 3] / 255;
-        if (a < 0.045) { dst[i + 3] = 0; continue; }
-        const thick = Math.min(1, a / 0.86);
-        // 法线（屏幕坐标 x 向右、y 向下）
-        const gx = (alphaAt(x + 2, y) - alphaAt(x - 2, y)) * 5.0;
-        const gy = (alphaAt(x, y + 2) - alphaAt(x, y - 2)) * 5.0;
+        const a255 = src[i + 3];
+        if (a255 < 12) { continue; }
+        const a = a255 / 255;
+        const thick = a > 0.86 ? 1 : a / 0.86;
+        // 法线（屏幕坐标 x 向右、y 向下），邻域 ±2 像素
+        const xl = x >= 2 ? x - 2 : x, xr = x < S - 2 ? x + 2 : x;
+        const gx = (src[(y * S + xr) * 4 + 3] - src[(y * S + xl) * 4 + 3]) * 0.0196078 * 5.0;
+        const gy = (src[(rowDn + x) * 4 + 3] - src[(rowUp + x) * 4 + 3]) * 0.0196078 * 5.0;
         let nx = -gx, ny = -gy, nz = 1.0;
-        const nl = Math.hypot(nx, ny, nz) || 1;
+        const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
         nx /= nl; ny /= nl; nz /= nl;
 
         // 主光源在左上前方，辅背光透射
         const diff = Math.max(0, nx * -0.42 + ny * -0.55 + nz * 0.72);
-        const spec = Math.pow(Math.max(0, nx * -0.38 + ny * -0.5 + nz * 0.78), 58);
+        const spv = nx * -0.38 + ny * -0.5 + nz * 0.78;
+        const spec = spv > 0 ? Math.pow(spv, 58) : 0;
 
         // 颜色插值（sRGB）
-        const lerp = (a1, b1, t) => a1 + (b1 - a1) * t;
         let r, g, b;
         if (thick < 0.45) {
           const t = thick / 0.45;
-          r = lerp(255, 246, t); g = lerp(206, 138, t); b = lerp(84, 26, t);
+          r = 255 - 9 * t; g = 206 - 68 * t; b = 84 - 58 * t;
         } else {
           const t = (thick - 0.45) / 0.55;
-          r = lerp(246, 226, t); g = lerp(138, 86, t); b = lerp(26, 14, t);
+          r = 246 - 20 * t; g = 138 - 52 * t; b = 26 - 12 * t;
         }
         // 白霜薄边
         const frost = a > 0.04 && a < 0.28 ? Math.sin(Math.min(1, Math.max(0, (a - 0.04) / 0.24)) * Math.PI) : 0;
-        r = lerp(r, 255, frost * 0.58); g = lerp(g, 236, frost * 0.58); b = lerp(b, 196, frost * 0.58);
+        const f = frost * 0.58;
+        r += (255 - r) * f; g += (236 - g) * f; b += (196 - b) * f;
 
         // 漫射调光 + 高光
         const shade = 0.76 + diff * 0.52;
@@ -7485,13 +8632,12 @@ void main() {
         b = Math.min(255, b * shade + spec * 190);
 
         // 边缘透金亮边
-        const rim = Math.min(1, Math.hypot(gx, gy) * 1.2);
+        const rim = Math.min(1, Math.sqrt(gx * gx + gy * gy) * 1.2);
         r = Math.min(255, r + rim * 35);
         g = Math.min(255, g + rim * 28);
 
-        const alpha = Math.max(0, Math.min(1, (a - 0.04) / 0.08));
         dst[i] = r; dst[i + 1] = g; dst[i + 2] = b;
-        dst[i + 3] = Math.round(alpha * 255);
+        dst[i + 3] = a255 < 24 ? 0 : 255;
       }
     }
     outCtx.putImageData(img, 0, 0);
@@ -7559,6 +8705,7 @@ void main() {
 
   async function exportCard(opts) {
     const { layer, wish, from } = opts;
+    const grade = opts.grade || '';
     const W = 1920, H = 1080;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -7702,17 +8849,17 @@ void main() {
     blessingCol.forEach((ch, i) => ctx.fillText(ch, 356, 364 + i * 44));
     ctx.restore();
 
-    // 祝词与落款（右下区域）
+    // 祝词与落款（右下区域，收在圆窗金环左侧，不压金线）
     ctx.fillStyle = '#fdeec4';
-    ctx.font = `36px ${SERIF}`;
+    ctx.font = `34px ${SERIF}`;
     const wishText = (wish || '日子像糖，越过越甜').trim();
-    const lines = drawWrappedText(ctx, wishText, 510, 780, 560, 52, 3);
+    const lines = drawWrappedText(ctx, wishText, 500, 776, 456, 50, 3);
 
     ctx.fillStyle = 'rgba(248,220,146,0.92)';
     ctx.font = `28px ${SERIF}`;
     const fromText = (from || '').trim();
     ctx.textAlign = 'right';
-    ctx.fillText(fromText ? `—— ${fromText} 敬贺` : '—— 糖画小匠 敬贺', 1068, 800 + lines * 52);
+    ctx.fillText(fromText ? `—— ${fromText} 敬贺` : '—— 糖画小匠 敬贺', 978, 796 + lines * 50);
 
     // 朱文印章「甜」（方形红印白文 + 金边）
     const sx = 462, sy = 214, ss = 72;
@@ -7731,9 +8878,40 @@ void main() {
     ctx.fillText('甜', sx + ss / 2, sy + ss / 2 + 3);
     ctx.restore();
 
+    // 摊单品级小印（甲/乙/丙）：封进贺卡留作纪念
+    if (grade === '甲' || grade === '乙' || grade === '丙') {
+      const gx = 556, gy = 214;
+      ctx.save();
+      ctx.fillStyle = grade === '甲' ? '#c62d21' : grade === '乙' ? '#9a5a1c' : '#5f4a3a';
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(gx, gy, 60, 60, 7) : ctx.rect(gx, gy, 60, 60);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(251,230,178,0.7)';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(gx + 6, gy + 6, 48, 48);
+      ctx.fillStyle = '#fbe6b2';
+      ctx.font = `bold 38px ${SERIF}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(grade, gx + 30, gy + 32);
+      ctx.font = `16px ${SERIF}`;
+      ctx.fillStyle = 'rgba(248,220,146,0.85)';
+      ctx.textBaseline = 'top';
+      ctx.fillText('品 级', gx + 30, gy + 66);
+      ctx.restore();
+    }
+
+    // 只编码一次 PNG：toBlob 产出下载用 blob，再由 FileReader 生成预览 dataURL（省去二次 toDataURL 卡顿）
     return new Promise((resolve) => {
       c.toBlob((blob) => {
-        resolve({ blob, canvas: c, dataUrl: c.toDataURL('image/png') });
+        if (blob && typeof FileReader !== 'undefined') {
+          const fr = new FileReader();
+          fr.onloadend = () => resolve({ blob, canvas: c, dataUrl: fr.result });
+          fr.onerror = () => resolve({ blob, canvas: c, dataUrl: c.toDataURL('image/png') });
+          fr.readAsDataURL(blob);
+        } else {
+          resolve({ blob, canvas: c, dataUrl: c.toDataURL('image/png') });
+        }
       }, 'image/png');
     });
   }
@@ -7761,6 +8939,28 @@ void main() {
     '甜头尝遍，好运常伴'
   ];
 
+  /* ── 庙会摊单：每个图样一份点单 + 学徒/师傅/大师三档难度 ── */
+  const ORDER_DEFS = {
+    sheep: { title: '福气小羊', customer: '邻家小囡想要一只圆滚滚的卷毛小羊', width: 1.0, widthName: '匀称' },
+    koi: { title: '锦鲤好运', customer: '赶考的书生求一尾跃龙门的小锦鲤', width: 0.68, widthName: '细丝' },
+    fu: { title: '团圆福字', customer: '阿婆想带一幅圆圆满满的团福回家', width: 1.0, widthName: '匀称' },
+    butterfly: { title: '彩蝶报春', customer: '扎羊角辫的小姑娘要一只对称彩蝶', width: 0.68, widthName: '细丝' },
+    free: { title: '自由心意', customer: '老主顾说：随你心意，画个最拿手的', width: 0, widthName: '' }
+  };
+  const TIER_DEFS = [
+    { name: '学徒', minCov: 0.55, minHeat: 0.25, widthReq: false, noUndo: false, handReq: false, freeStrokes: 2 },
+    { name: '师傅', minCov: 0.75, minHeat: 0.55, widthReq: true, noUndo: false, handReq: true, freeStrokes: 3 },
+    { name: '大师', minCov: 0.88, minHeat: 0.72, widthReq: true, noUndo: true, handReq: true, freeStrokes: 5 }
+  ];
+  const GRADE_TITLES = [
+    { min: 0, name: '糖画学徒' },
+    { min: 6, name: '糖画师傅' },
+    { min: 16, name: '非遗小传人' }
+  ];
+  const SUGAR_CAPACITY = 1800; // 一勺糖可拉画布像素（按 28px 匀称线宽折算）
+  const HEAT_DECAY = 0.017;    // 每秒火候自然走低
+  const HEAT_HOT = 0.72;
+
   const app = {
     mode: 'draw',
     patternId: 'sheep',
@@ -7771,7 +8971,28 @@ void main() {
     toastTimer: 0,
     time: 0,
     fps: 60,
-    inputLockUntil: 0
+    inputLockUntil: 0,
+    tier: 1,
+    fame: 0,
+    bestGrades: {},
+    lastGrade: null,
+    strokeModes: [],
+    undoCount: 0,
+    usedDemo: false,
+    liveCoverage: 0,
+    orderDirty: true,
+    orderSig: '',
+    warnedSugar: false,
+    warnedHeat: false
+  };
+
+  /* ── 糖勺工艺状态：勺中糖量 + 火候（回锅蘸糖一并补满） ── */
+  const craft = {
+    sugar: 1.0,
+    heat: 1.0,
+    dipping: false,
+    dipT: 0,
+    dipRefilled: false
   };
 
   /* ── 初始化渲染与糖层 ── */
@@ -7796,8 +9017,9 @@ void main() {
 
   /* ── 3D 铜勺（作画工具，实时跟随） ── */
   const spoonGroup = new THREE.Group();
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: 0.88, roughness: 0.22 });
-  const woodHandleMat = new THREE.MeshStandardMaterial({ color: 0x3b1b0e, roughness: 0.4, metalness: 0.1 });
+  // 哑光做旧黄铜：压低饱和、细高光只在棱边（避免电镀金油腻感）
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xb07a3c, metalness: 0.88, roughness: 0.34 });
+  const woodHandleMat = new THREE.MeshStandardMaterial({ color: 0x3b1b0e, roughness: 0.48, metalness: 0.08 });
   const spoonBowlMat = brassMat.clone();
   spoonBowlMat.side = THREE.DoubleSide;
   const spoonBowl = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), spoonBowlMat);
@@ -7810,7 +9032,7 @@ void main() {
   spoonRim.position.y = 0.245;
   const spoonLiquid = new THREE.Mesh(
     new THREE.CircleGeometry(0.245, 28),
-    new THREE.MeshPhysicalMaterial({ color: 0xa65c10, roughness: 0.05, metalness: 0.05, emissive: 0x521e02, emissiveIntensity: 0.26, clearcoat: 1, clearcoatRoughness: 0.03 })
+    new THREE.MeshStandardMaterial({ color: 0xa65c10, roughness: 0.06, metalness: 0.05, envMapIntensity: 1.6, emissive: 0x521e02, emissiveIntensity: 0.3 })
   );
   spoonLiquid.rotation.x = -Math.PI / 2;
   spoonLiquid.scale.set(1, 1.22, 1);
@@ -7830,8 +9052,8 @@ void main() {
   scene.add(spoonGroup);
 
   // 从勺嘴垂下的金糖流
-  const streamMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf0a028, roughness: 0.05, emissive: 0xb85c08, emissiveIntensity: 0.65, clearcoat: 1
+  const streamMat = new THREE.MeshStandardMaterial({
+    color: 0xf0a028, roughness: 0.06, metalness: 0.04, envMapIntensity: 1.6, emissive: 0xb85c08, emissiveIntensity: 0.65
   });
   const streamGeo = new THREE.CylinderGeometry(0.016, 0.036, 1, 12, 1, true);
   streamGeo.translate(0, -0.5, 0); // 顶端在原点，向下延伸 1 单位
@@ -7839,10 +9061,12 @@ void main() {
   syrupStream.visible = false;
   scene.add(syrupStream);
 
-  const spoonPos = new THREE.Vector3(-5.4, 2.2, -3.8);
-  const spoonRestPos = new THREE.Vector3(-5.4, 2.2, -3.8);
+  const spoonPos = new THREE.Vector3(world.potPos.x + 1.8, world.potPos.y + 2.1, world.potPos.z + 1.4);
+  const spoonRestPos = spoonPos.clone();
+  const potDipPos = new THREE.Vector3(world.potPos.x + 0.45, world.potPos.y + 1.45, world.potPos.z + 0.55);
   let spoonGoal = spoonRestPos.clone();
   let pointerOnBoard = false;
+  let pointerOverPot = false;
   const pointerWorld = new THREE.Vector3();
 
   /* ── 竹签模型（插签、举糖共用一根） ── */
@@ -7859,23 +9083,20 @@ void main() {
   let stickStoneLocal = { x: 0, z: 2.4 }; // 石板局部躺放中心（x, z）
   // 举起时竹签在 holdGroup 中的局部位姿（上端没入糖内，下端伸出供握持）
   let stickHoldLocal = new THREE.Vector3(0, -3.0, -0.05);
+  let stickSeedPt = null; // 竹签插入糖体的接触点（画布像素坐标，供咬糖连通判定）
 
   /* ── 举糖组合（糖片 + 竹签） ── */
   const holdGroup = new THREE.Group();
   holdGroup.visible = false;
   scene.add(holdGroup);
 
-  const holdMat = new THREE.MeshPhysicalMaterial({
+  // 举起后的糖片：不启用 transmission 通道（省一整遍场景重绘与巨型着色器编译），
+  // 糖线为空处 discard 直接透出后方红灯笼，糖体本身按厚度做琥珀透光散射 + 自发光 + 清漆高光
+  const holdMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.1,
+    roughness: 0.09,
     metalness: 0.0,
-    transmission: 0.86,
-    thickness: 0.24,
-    ior: 1.52,
-    attenuationColor: new THREE.Color('#ffae42'),
-    attenuationDistance: 1.4,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.5,
     side: THREE.DoubleSide
   });
   layer.createHoldPatch(holdMat, world.holdUniforms);
@@ -7885,6 +9106,7 @@ void main() {
   holdMesh.receiveShadow = false;
   holdMesh.customDepthMaterial = layer.createDepthMaterial();
   holdGroup.add(holdMesh);
+  world.maskProvider = holdMesh;
 
   // 举糖时手部的姿态偏移（拖动翻转）
   const holdRot = { yaw: 0, pitch: 0, roll: 0, goalYaw: 0, goalPitch: 0, velYaw: 0, velPitch: 0 };
@@ -7912,8 +9134,8 @@ void main() {
   /* ── 3D 琥珀糖渣碎粒（InstancedMesh 池） ── */
   const CRUMB_MAX = 96;
   const crumbGeo = new THREE.DodecahedronGeometry(0.065, 0);
-  const crumbMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe89220, roughness: 0.12, metalness: 0.05, clearcoat: 1, emissive: 0x6a2802, emissiveIntensity: 0.35
+  const crumbMat = new THREE.MeshStandardMaterial({
+    color: 0xe89220, roughness: 0.14, metalness: 0.08, envMapIntensity: 1.5, emissive: 0x6a2802, emissiveIntensity: 0.35
   });
   const crumbMesh = new THREE.InstancedMesh(crumbGeo, crumbMat, CRUMB_MAX);
   crumbMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -7943,6 +9165,7 @@ void main() {
     }
   }
 
+  let crumbsActive = false;
   function updateCrumbs(dt) {
     let any = false;
     for (let i = 0; i < CRUMB_MAX; i++) {
@@ -7950,6 +9173,11 @@ void main() {
       if (c.life > 0) {
         any = true;
         c.life -= dt;
+        if (c.life <= 0) {
+          dummy.position.set(0, -200, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix();
+          crumbMesh.setMatrixAt(i, dummy.matrix);
+          continue;
+        }
         c.v.y -= 13.5 * dt;
         c.p.addScaledVector(c.v, dt);
         c.rot.x += c.rv.x * dt; c.rot.y += c.rv.y * dt; c.rot.z += c.rv.z * dt;
@@ -7959,12 +9187,10 @@ void main() {
         dummy.scale.setScalar(Math.max(0.0001, c.s * fade));
         dummy.updateMatrix();
         crumbMesh.setMatrixAt(i, dummy.matrix);
-      } else {
-        dummy.position.set(0, -200, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix();
-        crumbMesh.setMatrixAt(i, dummy.matrix);
       }
     }
-    crumbMesh.instanceMatrix.needsUpdate = any || crumbMesh.instanceMatrix.needsUpdate;
+    if (any || crumbsActive) crumbMesh.instanceMatrix.needsUpdate = true;
+    crumbsActive = any;
   }
 
   /* ── UI 初始化 ── */
@@ -7988,20 +9214,259 @@ void main() {
     app.toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2700);
   }
 
+  let blowStateTimer = 0;
   function setNowState(text) {
     $('now-state').textContent = text;
+  }
+  function clearBlowStateTimer() {
+    if (blowStateTimer) { clearTimeout(blowStateTimer); blowStateTimer = 0; }
   }
 
   function refreshButtons() {
     $('btn-undo').disabled = !layer.canUndo() || app.mode !== 'draw';
     $('btn-blow').disabled = layer.powderAlpha <= 0.01 || app.mode !== 'draw';
+    $('btn-dip').disabled = app.mode !== 'draw';
     $('btn-demo').textContent = demo.active ? '停下接手' : '师父示范';
     $('btn-demo').classList.toggle('is-active', demo.active);
+  }
+
+  /* ── 摊单 · 糖勺工艺状态 ── */
+  function currentOrderDef() { return ORDER_DEFS[app.patternId] || ORDER_DEFS.free; }
+  function currentTier() { return TIER_DEFS[app.tier]; }
+
+  function resetCraftBoard() {
+    craft.sugar = 1.0;
+    craft.heat = 1.0;
+    craft.dipping = false;
+    craft.dipT = 0;
+    craft.dipRefilled = false;
+    app.strokeModes = [];
+    app.undoCount = 0;
+    app.usedDemo = false;
+    app.liveCoverage = 0;
+    app.warnedSugar = false;
+    app.warnedHeat = false;
+    app.orderDirty = true;
+    app.orderSig = '';
+    lastSugarPct = -1;
+    lastHeatPct = -1;
+  }
+
+  function updateCoverageCache() {
+    if (app.patternId === 'free' || !layer.refData) { app.liveCoverage = 0; return; }
+    try { app.liveCoverage = layer.coverage().coverage; } catch (_) { app.liveCoverage = 0; }
+  }
+
+  function consumeSugar(amount) {
+    if (amount <= 0) return true;
+    if (craft.sugar <= 0.0005) return false;
+    craft.sugar = Math.max(0, craft.sugar - amount);
+    if (craft.sugar < 0.22 && !app.warnedSugar && app.mode === 'draw') {
+      app.warnedSugar = true;
+      toast('勺里糖快见底啦～点「蘸糖」或铜锅回锅蘸一蘸', 2400);
+    }
+    return craft.sugar > 0.0005;
+  }
+
+  function computeReqs() {
+    const def = currentOrderDef();
+    const tier = currentTier();
+    const isFree = app.patternId === 'free';
+    const reqs = [];
+    if (!isFree) {
+      reqs.push({
+        key: 'coverage',
+        label: `完整度 ≥${Math.round(tier.minCov * 100)}%`,
+        value: `${Math.round(app.liveCoverage * 100)}%`,
+        ok: app.liveCoverage >= tier.minCov
+      });
+    } else {
+      reqs.push({
+        key: 'strokes',
+        label: `糖线 ≥${tier.freeStrokes} 笔`,
+        value: `${layer.strokeCount} 笔`,
+        ok: layer.strokeCount >= tier.freeStrokes
+      });
+    }
+    if (tier.widthReq && !isFree) {
+      const wOk = app.strokeModes.length > 0 && app.strokeModes.every((m) => Math.abs(m - def.width) < 0.02);
+      reqs.push({
+        key: 'width',
+        label: `丝路：${def.widthName}`,
+        value: wOk ? '达成' : (app.strokeModes.length ? '已换档' : '待画'),
+        ok: wOk
+      });
+    }
+    reqs.push({
+      key: 'heat',
+      label: `趁热起糖 ≥${Math.round(tier.minHeat * 100)}%`,
+      value: `${Math.round(craft.heat * 100)}%`,
+      ok: craft.heat >= tier.minHeat - 1e-4
+    });
+    if (tier.handReq) {
+      reqs.push({
+        key: 'hand',
+        label: '亲手浇制 · 不用示范',
+        value: app.usedDemo ? '用过示范' : '达成',
+        ok: !app.usedDemo
+      });
+    }
+    if (tier.noUndo) {
+      reqs.push({
+        key: 'undo',
+        label: '一气呵成 · 不撤销',
+        value: app.undoCount === 0 ? (layer.strokeCount > 0 ? '达成' : '待画') : `撤销 ${app.undoCount} 次`,
+        ok: app.undoCount === 0 && layer.strokeCount > 0
+      });
+    }
+    return reqs;
+  }
+
+  function evaluateOrder() {
+    const reqs = computeReqs();
+    const total = reqs.length;
+    const okCount = reqs.filter((r) => r.ok).length;
+    const allOk = okCount === total;
+    const tier = currentTier();
+    const def = currentOrderDef();
+    const isFree = app.patternId === 'free';
+    let grade = '丙';
+    if (allOk) grade = '甲';
+    else if (okCount >= Math.ceil(total * 0.5)) grade = '乙';
+    const covScore = isFree
+      ? Math.min(1, layer.strokeCount / Math.max(1, tier.freeStrokes))
+      : Math.min(1, app.liveCoverage / Math.max(0.01, tier.minCov));
+    const heatScore = Math.min(1, craft.heat);
+    const widthOk = !tier.widthReq || isFree || (app.strokeModes.length > 0 && app.strokeModes.every((m) => Math.abs(m - def.width) < 0.02));
+    const cleanScore = ((app.undoCount === 0 ? 1 : 0.45) + (app.usedDemo ? 0.25 : 1)) / 2;
+    const score = Math.round(45 * covScore + 25 * heatScore + 15 * (widthOk ? 1 : 0.35) + 15 * cleanScore);
+    return {
+      grade, score, okCount, total, reqs,
+      tier: app.tier, tierName: tier.name,
+      title: def.title, patternId: app.patternId, patternName: app.pattern.name,
+      demoUsed: app.usedDemo
+    };
+  }
+
+  function updatePatternBadges() {
+    [...patRow.children].forEach((el) => {
+      const pat = PATTERNS.find((p) => p.id === el.dataset.pat);
+      const best = app.bestGrades[el.dataset.pat];
+      el.textContent = (pat ? pat.name : '') + (best === 3 ? ' ★' : '');
+    });
+  }
+
+  let lastSugarPct = -1, lastHeatPct = -1;
+  function refreshMeters(force) {
+    const sp = Math.round(craft.sugar * 100), hp = Math.round(craft.heat * 100);
+    if (force || sp !== lastSugarPct) {
+      lastSugarPct = sp;
+      const el = $('meter-sugar');
+      el.style.transform = `scaleX(${craft.sugar.toFixed(3)})`;
+      el.classList.toggle('is-low', craft.sugar < 0.25);
+      $('val-sugar').textContent = sp + '%';
+      $('meter-sugar-wrap').classList.toggle('is-warn', craft.sugar < 0.22);
+      $('btn-dip').classList.toggle('is-active', craft.sugar < 0.35 || craft.heat < 0.45);
+    }
+    if (force || hp !== lastHeatPct) {
+      lastHeatPct = hp;
+      const el = $('meter-heat');
+      el.style.transform = `scaleX(${craft.heat.toFixed(3)})`;
+      el.classList.toggle('is-hot', craft.heat >= HEAT_HOT);
+      el.classList.toggle('is-low', craft.heat < 0.35);
+      $('val-heat').textContent = hp + '%';
+      $('meter-heat-wrap').classList.toggle('is-warn', craft.heat < 0.35);
+      $('btn-dip').classList.toggle('is-active', craft.sugar < 0.35 || craft.heat < 0.45);
+    }
+  }
+
+  function refreshOrderUI(force) {
+    const def = currentOrderDef();
+    $('order-name').textContent = def.title;
+    $('order-pattern').textContent = app.pattern.name;
+    $('order-customer').textContent = def.customer;
+    const fameTitle = GRADE_TITLES.slice().reverse().find((t) => app.fame >= t.min).name;
+    $('order-fame').textContent = `摊誉 ${app.fame} · ${fameTitle}`;
+    [...$('order-tier').children].forEach((b) => b.classList.toggle('is-on', +b.dataset.tier === app.tier));
+    const reqs = computeReqs();
+    const sig = reqs.map((r) => `${r.label}|${r.value}|${r.ok ? 1 : 0}`).join(';') + '|' + app.fame + '|' + app.tier + '|' + app.patternId;
+    if (!force && sig === app.orderSig) return;
+    app.orderSig = sig;
+    const ul = $('order-reqs');
+    ul.innerHTML = '';
+    for (const r of reqs) {
+      const li = document.createElement('li');
+      li.dataset.req = r.key;
+      if (r.ok) li.classList.add('is-ok');
+      const span = document.createElement('span');
+      span.textContent = r.label;
+      const b = document.createElement('b');
+      b.textContent = r.value;
+      li.append(span, b);
+      ul.appendChild(li);
+    }
+  }
+
+  function finishDipNow() {
+    if (!craft.dipping) return;
+    if (!craft.dipRefilled) {
+      craft.dipRefilled = true;
+      craft.sugar = 1.0;
+      craft.heat = 1.0;
+      app.warnedSugar = false;
+      app.warnedHeat = false;
+    }
+    craft.dipping = false;
+    craft.dipT = 0;
+    app.orderDirty = true;
+    refreshButtons();
+  }
+
+  function startDip(fromPot) {
+    if (app.mode !== 'draw' || craft.dipping) return false;
+    if (craft.sugar > 0.985 && craft.heat > 0.985) {
+      if (!fromPot) toast('勺里糖正满、火候正旺～', 1500);
+      return false;
+    }
+    endStroke(true);
+    if (demo.active) stopDemo(true);
+    craft.dipping = true;
+    craft.dipT = 0;
+    craft.dipRefilled = false;
+    audio.scoop();
+    if (app.mode === 'draw') setNowState('回锅蘸糖 · 糖满火旺');
+    refreshButtons();
+    return true;
+  }
+
+  function updateDip(dt) {
+    if (!craft.dipping) return;
+    craft.dipT += dt;
+    const u = Math.min(1, craft.dipT / 0.85);
+    if (!craft.dipRefilled && u > 0.42) {
+      craft.dipRefilled = true;
+      craft.sugar = 1.0;
+      craft.heat = 1.0;
+      app.warnedSugar = false;
+      app.warnedHeat = false;
+      const pp = world.potPos;
+      world.emitParticles(new THREE.Vector3(pp.x + 0.35, pp.y + 1.68, pp.z + 0.35), 16, 'gold');
+      audio.syrupBlup();
+    }
+    if (u >= 1) {
+      finishDipNow();
+      if (app.mode === 'draw' && !demo.active) {
+        const suffix = layer.powderAlpha < 0.02 ? '（已吹净）' : '';
+        setNowState(app.pattern.strokes.length ? '粉稿 · ' + app.pattern.name + suffix : '自由创作 · 无粉稿');
+      }
+      refreshButtons();
+    }
   }
 
   function selectPattern(id, silent) {
     const p = PATTERNS.find((x) => x.id === id) || PATTERNS[0];
     if (app.mode !== 'draw') returnToDraw(true);
+    clearBlowStateTimer();
     if (demo.active) stopDemo(true);
     endStroke(true);
     layer.clearSugar(false);
@@ -8012,10 +9477,14 @@ void main() {
     layer.setPattern(p);
     layer.powderAlpha = 0;
     layer.powderTarget = p.strokes.length ? layer.basePowderAlpha : 0;
+    resetCraftBoard();
+    refreshMeters(true);
     [...patRow.children].forEach((el) => el.classList.toggle('is-on', el.dataset.pat === p.id));
     setNowState(p.strokes.length ? `粉稿 · ${p.name}` : '自由创作 · 无粉稿');
+    refreshButtons();
+    refreshOrderUI(true);
     if (!silent) {
-      toast(p.strokes.length ? `已换「${p.name}」粉稿：${p.tip}` : '无粉稿自由画：在石板上随心浇糖', 2300);
+      toast(p.strokes.length ? `摊单「${currentOrderDef().title}」· 已换「${p.name}」粉稿：${p.tip}` : '摊单「自由心意」· 无粉稿自由画', 2500);
       if (audio.ctx) audio.bellTing();
     }
   }
@@ -8047,11 +9516,20 @@ void main() {
   function startStroke(wx, wz) {
     if (app.mode !== 'draw' || performance.now() < app.inputLockUntil) return;
     if (!insideStone(wx, wz)) return;
+    // 回锅动画期间玩家一落笔即立刻完成蘸糖并接手，不吞输入
+    if (craft.dipping) finishDipNow();
+    if (craft.sugar <= 0.01) {
+      toast('勺里没糖啦～点「蘸糖」或铜锅回锅蘸一蘸', 2200);
+      audio.emptyBite();
+      return;
+    }
     endStroke(true);
     layer.pushUndo();
     const [cx, cy] = layer.worldToCanvas(wx, wz);
-    const baseW = 28 * app.widthScale;
+    const heatMul = 0.86 + (1 - craft.heat) * 0.42;
+    const baseW = 28 * app.widthScale * heatMul;
     layer.stampAt(cx, cy, baseW);
+    app.strokeModes.push(app.widthScale);
     activeStroke = {
       carry: 0,
       smoothSpeed: 120,
@@ -8069,6 +9547,7 @@ void main() {
     audio.dip();
     audio.flowStart();
     refreshButtons();
+    app.orderDirty = true;
     $('launch-hint').classList.add('is-hidden');
   }
 
@@ -8110,14 +9589,28 @@ void main() {
     const avail = s.carry + dist;
     const steps = Math.floor(avail / STEP_PX);
     if (steps <= 0) { s.carry = avail; return; }
+    let ranOut = false;
     for (let k = 1; k <= steps; k++) {
       const dTotal = k * STEP_PX - s.carry;
       const t = Math.min(1, Math.max(0, dTotal / dist));
       const nx = s.anchorX + dx * t, ny = s.anchorY + dy * t;
-      const targetW = s.baseW * Math.max(0.68, 1.22 - speedNorm * 0.48);
+      const targetW = s.baseW * Math.max(0.7, 1.2 - speedNorm * 0.46);
       s.width += (targetW - s.width) * 0.3;
+      // 勺中糖量按走线长度消耗（粗线更费糖）
+      const cost = (STEP_PX / SUGAR_CAPACITY) * (s.width / 28);
+      if (!consumeSugar(cost)) {
+        s.targetX = nx; s.targetY = ny;
+        ranOut = true;
+        break;
+      }
       layer.stampAt(nx, ny, s.width);
       s.travel += STEP_PX;
+    }
+    if (ranOut) {
+      endStroke(false);
+      toast('糖用完啦～按 Q 或点铜锅回锅蘸糖，再接着画', 2600);
+      refreshMeters();
+      return;
     }
     const usedDist = steps * STEP_PX - s.carry;
     const tEnd = Math.min(1, usedDist / dist);
@@ -8133,13 +9626,17 @@ void main() {
     activeStroke = null;
     if (s.travel < 3.5) {
       layer.drawDrop(s.targetX, s.targetY, s.baseW * 0.62);
+      consumeSugar(0.012);
     } else {
       // 自然圆头收笔：在终点补一颗同宽轻章
       layer.stampAt(s.targetX, s.targetY, s.width * 0.92);
     }
     layer.strokeCount++;
     if (!silentAudio) audio.dripEnd(); else audio.flowStop();
+    if (app.mode === 'draw') updateCoverageCache();
+    app.orderDirty = true;
     refreshButtons();
+    if (app.mode === 'draw') refreshOrderUI(true);
   }
 
   /* ── 吹粉 ── */
@@ -8159,7 +9656,13 @@ void main() {
       }, k * 130);
     }
     setNowState('吹净粉稿 · 金珀初现');
-    setTimeout(() => { if (app.mode === 'draw') setNowState(app.pattern.strokes.length ? '粉稿 · ' + app.pattern.name + '（已吹净）' : '自由创作 · 无粉稿'); }, 1600);
+    clearBlowStateTimer();
+    blowStateTimer = setTimeout(() => {
+      blowStateTimer = 0;
+      if (app.mode === 'draw' && !demo.active) {
+        setNowState(app.pattern.strokes.length ? '粉稿 · ' + app.pattern.name + '（已吹净）' : '自由创作 · 无粉稿');
+      }
+    }, 1600);
     toast('呼——吹散滑石粉，糖画透亮了！', 2200);
     refreshButtons();
     return true;
@@ -8186,6 +9689,12 @@ void main() {
     layer.setPattern(pat);
     layer.powderAlpha = 0;
     layer.powderTarget = layer.basePowderAlpha;
+    app.usedDemo = true;
+    app.liveCoverage = 0;
+    app.undoCount = 0;
+    app.strokeModes = pat.strokes.map(() => app.widthScale);
+    craft.sugar = 1.0;
+    craft.heat = 1.0;
 
     const strokes = [];
     let totalLen = 0;
@@ -8208,6 +9717,7 @@ void main() {
     demo.phase = 'move';
     demo.timer = 0;
     demo.active = true;
+    clearBlowStateTimer();
     setNowState('师父示范 · 运勺浇糖中');
     toast('师父运勺示范中：点画面任意处即可停下，自己接手画！', 3400);
     refreshButtons();
@@ -8331,6 +9841,8 @@ void main() {
     audio.flowStop();
     syrupStream.visible = false;
     layer.pushUndo();
+    updateCoverageCache();
+    app.orderDirty = true;
     // 示范完清理撤销栈只保留清空前的状态不必要，保留用户可撤销也行
     setNowState(app.pattern.strokes.length ? '粉稿 · ' + app.pattern.name + '（已画好）' : '示范糖画完成');
     toast('糖画浇好啦！点「吹粉」吹净粉稿，或直接「插签起糖」', 3600);
@@ -8361,43 +9873,51 @@ void main() {
   /* ── 插签起糖与举糖 ── */
   let liftAnim = null;
 
-  function ensureNonEmptySugar() {
-    if (layer.sugarMass() >= 1200) return false;
-    // 自动浇一朵六瓣小糖花，保证空石板也能体验完整起糖流程
-    const petals = [];
-    for (let i = 0; i <= 72; i++) {
-      const t = (i / 72) * Math.PI * 2;
-      const r = 0.32 + 0.14 * Math.cos(6 * t);
-      petals.push([Math.cos(t) * r, Math.sin(t) * r]);
-    }
-    const pts = petals.map((p) => layer.normToCanvas(p[0], p[1]));
-    layer.drawPolyline(pts, 30);
-    layer.drawDrop(512, 512, 26);
-    layer.strokeCount++;
-    return true;
-  }
-
   function startLift() {
     if (app.mode !== 'draw' || performance.now() < app.inputLockUntil) return false;
+    clearBlowStateTimer();
+    if (craft.dipping) return false;
     endStroke();
     if (demo.active) stopDemo(true);
+    if (layer.sugarMass() < 1200) {
+      toast('石板上还没有糖～先按住石板浇一笔，或点「师父示范」', 2800);
+      audio.emptyBite();
+      const b = $('btn-lift');
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      return false;
+    }
     world.extra.uStoneSugarAlpha.value = 1;
-    ensureNonEmptySugar();
     layer.blowPowder();
     layer.powderTarget = 0;
 
+    layer.bridgeIslands();
+    // 结算本幅摊单品级（即使未接单也给出本单师傅档的手艺评价）
+    const result = evaluateOrder();
+    app.lastGrade = result;
+    const baseGain = result.grade === '甲' ? 3 + app.tier : result.grade === '乙' ? 2 : 1;
+    app.fame += baseGain;
+    const prevBest = app.bestGrades[app.patternId] || 0;
+    const rank = result.grade === '甲' ? 3 : result.grade === '乙' ? 2 : 1;
+    let newBest = false;
+    if (rank > prevBest) { app.bestGrades[app.patternId] = rank; newBest = true; }
+    updatePatternBadges();
+    refreshOrderUI(true);
+
     // 依据糖层范围决定竹签插入位置
     const b = layer.bounds() || { minX: -2, maxX: 2, minZ: -2, maxZ: 2 };
-    const sx = Math.max(-1.2, Math.min(1.2, (b.minX + b.maxX) * 0.5));
-    // 竹签在石板上沿 +Z 方向躺放：上端没入糖体下方 1/3 处
-    // 上端没入糖画下缘 0.9 单位，下端露出糖画下缘 0.85 单位；下限 localY ≥ -3.3 保证绝不出画/不碰 dock
-    const botLocalY = Math.max(-3.3, -b.maxZ - 0.85);
-    const topLocalY = Math.max(botLocalY + 0.6, -b.maxZ + 0.9);
+    // 竹签锚点取糖层最下缘所在带的重心 (x, maxZ)：弧线/偏置糖画也能稳稳插在糖体下缘不脱节
+    const anchor = (layer.bottomAnchor && layer.bottomAnchor()) || { x: (b.minX + b.maxX) * 0.5, maxZ: b.maxZ };
+    const sx = Math.max(-3.8, Math.min(3.8, anchor.x));
+    const bottomZ = anchor.maxZ;
+    // 竹签在石板上沿 +Z 方向躺放：上端没入糖体下缘 1.15 单位（与糖体粘连），下端露出约 0.85 单位
+    const botLocalY = Math.max(-3.3, -bottomZ - 0.85);
+    const topLocalY = Math.max(botLocalY + 0.7, -bottomZ + 1.15);
     const len = topLocalY - botLocalY;
     const centerLocalY = (topLocalY + botLocalY) * 0.5;
-    const sxHold = Math.max(-0.5, Math.min(0.5, sx));
+    const sxHold = sx;
     stickStoneLocal = { x: sxHold, z: -centerLocalY };
     stickHoldLocal.set(sxHold, centerLocalY, -0.07);
+    stickSeedPt = (anchor && anchor.canvasX != null) ? [anchor.canvasX, anchor.canvasY] : [(sxHold / layer.SLAB + 0.5) * 1024, (0.5 - stickHoldLocal.y / layer.SLAB) * 1024];
     stickMesh.scale.set(1, len / STICK_BASE, 1);
     stickCap.scale.set(1, STICK_BASE / len, 1);
 
@@ -8429,7 +9949,9 @@ void main() {
       t: 0, dur: 2.35,
       startStickPos,
       startStickQuat: stickMesh.quaternion.clone(),
-      endGroupPos: new THREE.Vector3(0, 4.85, 3.6)
+      endGroupPos: new THREE.Vector3(0, 4.85, 3.6),
+      burst1: false, burst2: false,
+      gradeResult: result, newBest, gained: baseGain
     };
     return true;
   }
@@ -8439,6 +9961,15 @@ void main() {
     const L = liftAnim;
     L.t += dt;
     const t = Math.min(1, L.t / L.dur);
+    // 起糖上升时金粉迸散：两波加色金尘顺着背光上扬，强化举糖高潮
+    if (!L.burst1 && t > 0.32) {
+      L.burst1 = true;
+      world.emitParticles(new THREE.Vector3(0, 0.8, 1.2), 26, 'gold');
+    }
+    if (!L.burst2 && t > 0.66) {
+      L.burst2 = true;
+      world.emitParticles(new THREE.Vector3(0, 3.6, 3.2), 22, 'gold');
+    }
 
     // 铜铲剥离时石板上的糖同步被铲走消失
     world.extra.uStoneSugarAlpha.value = Math.max(0, 1 - Math.max(0, Math.min(1, (t - 0.08) / 0.2)));
@@ -8513,6 +10044,7 @@ void main() {
       stickMesh.position.z = -0.07;
       stickHoldLocal.copy(stickMesh.position);
 
+      const gr = L.gradeResult;
       liftAnim = null;
       app.mode = 'hold';
       document.body.dataset.mode = 'hold';
@@ -8521,9 +10053,38 @@ void main() {
       setNowState(`灯下赏糖 · ${app.patternId === 'sheep' ? '灵羊献瑞' : app.pattern.name}`);
       $('hold-status').textContent = '已咬 0 口 · 糖量 100%';
       $('poem-line').textContent = '灯下一举，金珀生光';
+      // 摊单品级结算展示
+      if (gr) {
+        const gs = $('grade-stamp');
+        gs.textContent = gr.grade;
+        gs.className = 'grade-stamp' + (gr.grade === '乙' ? ' is-b' : gr.grade === '丙' ? ' is-c' : '');
+        const failedLabels = (gr.reqs || []).filter((r) => !r.ok).map((r) => r.label.replace(/\s*≥.*$/, ''));
+        $('grade-text').textContent = `${gr.title} · ${gr.tierName}档 · 手艺 ${gr.score} · 达成 ${gr.okCount}/${gr.total}` + (failedLabels.length ? ` · 未达：${failedLabels.join('、')}` : ' · 全项达成');
+        $('hold-grade').hidden = false;
+        // 重播弹跳动画
+        gs.style.animation = 'none'; void gs.offsetWidth; gs.style.animation = '';
+        if (gr.grade === '甲') {
+          toast(L.newBest ? `甲级糖画！『${gr.title}』获甲等品 · 摊誉 +${L.gained}` : `甲级糖画！手艺 ${gr.score} 分，摊誉 +${L.gained}`, 3600);
+        } else if (gr.grade === '乙') {
+          toast(`乙级糖画 · 手艺 ${gr.score} 分；再对照摊单补一项就能冲甲～`, 3400);
+        } else {
+          toast(`丙级糖画 · 手艺 ${gr.score} 分；按摊单要求再练一幅试试`, 3400);
+        }
+        const allKeys = Object.keys(ORDER_DEFS);
+        if (L.newBest && gr.grade === '甲' && allKeys.every((k) => app.bestGrades[k] === 3)) {
+          setTimeout(() => toast('五单全甲！你就是庙会最亮的糖画小传人～', 4200), 1200);
+        }
+      } else {
+        $('hold-grade').hidden = true;
+      }
       refreshButtons();
-      audio.gliss();
-      toast('糖画起好啦！轻点咬一口，按住拖动翻转看透光', 3400);
+      updateToolLabels();
+      audio.setStage('hold');
+      audio.liftFanfare(gr ? gr.grade : '甲');
+      if (gr && gr.grade === '甲') setTimeout(() => audio.gliss(), 260);
+      setTimeout(() => {
+        if (app.mode === 'hold') toast('轻点糖画咬一口，按住拖动翻转看透光', 3400);
+      }, 1500);
     }
   }
 
@@ -8570,9 +10131,9 @@ void main() {
   }
 
   function stickCanvasPoint() {
-    const cx = (stickHoldLocal.x / layer.SLAB + 0.5) * 1024;
-    const cy = (0.5 - stickHoldLocal.y / layer.SLAB) * 1024;
-    return [cx, cy];
+    // 取竹签插入糖体的接触点作为咬糖连通主体判定点
+    if (stickSeedPt) return stickSeedPt;
+    return [(stickHoldLocal.x / layer.SLAB + 0.5) * 1024, (0.5 - stickHoldLocal.y / layer.SLAB) * 1024];
   }
 
   function biteAtUV(u, v) {
@@ -8621,6 +10182,12 @@ void main() {
     world.setView('draw');
     $('dock-draw').hidden = false;
     $('dock-hold').hidden = true;
+    $('hold-grade').hidden = true;
+    resetCraftBoard();
+    refreshMeters(true);
+    refreshOrderUI(true);
+    if (audio) audio.setStage('draw');
+    updateToolLabels();
 
     if (instant === true) {
       layer.clearSugar(false);
@@ -8656,6 +10223,9 @@ void main() {
       layer.setPattern(app.pattern);
       layer.powderAlpha = 0;
       layer.powderTarget = app.pattern.strokes.length ? layer.basePowderAlpha : 0;
+      resetCraftBoard();
+      refreshMeters(true);
+      refreshOrderUI(true);
     }
     if (W.cleared && layer.powderTarget > 0 && layer.powderAlpha < layer.powderTarget) {
       layer.powderAlpha = Math.min(layer.powderTarget, layer.powderAlpha + dt * 1.4);
@@ -8691,7 +10261,11 @@ void main() {
     try {
       const wish = $('wish-input').value || '';
       const from = $('from-input').value || '';
-      const out = await window.SugarCard.exportCard({ layer, wish, from });
+      const out = await window.SugarCard.exportCard({
+        layer, wish, from,
+        grade: app.lastGrade ? app.lastGrade.grade : '',
+        orderTitle: app.lastGrade ? app.lastGrade.title : ''
+      });
       if (out.blob) {
         const url = URL.createObjectURL(out.blob);
         const a = document.createElement('a');
@@ -8753,6 +10327,11 @@ void main() {
         return;
       }
       const p = screenToStone(e.clientX, e.clientY);
+      // 点中铜锅 → 回锅蘸糖（补满勺中糖与火候）
+      if (p && Math.hypot(p.x - world.potPos.x, p.z - world.potPos.z) < 2.55) {
+        startDip(true);
+        return;
+      }
       if (p && insideStone(p.x, p.z)) {
         startStroke(p.x, p.z);
         leftDown = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: 0, drawing: true };
@@ -8775,10 +10354,12 @@ void main() {
           moveStroke(p.x, p.z);
         } else {
           pointerWorld.copy(p);
-          pointerOnBoard = insideStone(p.x, p.z);
+          pointerOverPot = !activeStroke && !leftDown && Math.hypot(p.x - world.potPos.x, p.z - world.potPos.z) < 2.55;
+          pointerOnBoard = insideStone(p.x, p.z) && !leftDown;
         }
       } else {
         pointerOnBoard = false;
+        pointerOverPot = false;
       }
     }
     if (leftDown && leftDown.id === e.pointerId) {
@@ -8814,6 +10395,8 @@ void main() {
       leftDown = null;
       if (app.mode === 'draw') {
         endStroke();
+        // 松手后铜勺回位（等下一次指针再移到石板上时再跟手）
+        pointerOnBoard = false;
       } else if (app.mode === 'hold') {
         // 轻点（位移小、时间短）→ 在点击处咬一口糖画
         if (ld.moved < 7 && performance.now() - ld.t0 < 450) {
@@ -8852,12 +10435,37 @@ void main() {
     b.addEventListener('click', () => {
       app.widthScale = parseFloat(b.dataset.w);
       document.querySelectorAll('.seg-btn[data-w]').forEach((x) => x.classList.toggle('is-on', x === b));
+      app.orderDirty = true;
     });
   });
-  $('btn-undo').addEventListener('click', () => { if (app.mode === 'draw' && layer.undo()) { refreshButtons(); toast('已撤销上一笔', 1400); } });
+  function handleUndo() {
+    if (app.mode !== 'draw' || !layer.undo()) return;
+    app.undoCount++;
+    app.strokeModes.pop();
+    updateCoverageCache();
+    app.orderDirty = true;
+    refreshButtons();
+    refreshOrderUI(true);
+    refreshMeters(true);
+    toast('已撤销上一笔', 1400);
+  }
+  $('btn-undo').addEventListener('click', handleUndo);
   $('btn-blow').addEventListener('click', doBlow);
+  $('btn-dip').addEventListener('click', () => { audio.ensure(); startDip(false); });
   $('btn-demo').addEventListener('click', () => { audio.ensure(); startDemo(); });
   $('btn-lift').addEventListener('click', () => { audio.ensure(); startLift(); });
+
+  [...$('order-tier').children].forEach((b) => {
+    b.addEventListener('click', () => {
+      const t = +b.dataset.tier;
+      if (t === app.tier) return;
+      app.tier = t;
+      app.orderDirty = true;
+      refreshOrderUI(true);
+      toast(`摊单难度：${TIER_DEFS[t].name}档`, 1600);
+      if (audio.ctx) audio.bellTing();
+    });
+  });
 
   $('btn-bite').addEventListener('click', () => { audio.ensure(); biteAuto(); });
   $('btn-card').addEventListener('click', openCardModal);
@@ -8880,18 +10488,23 @@ void main() {
     app.muted = m;
     audio.ensure();
     audio.setMuted(m);
-    $('icon-snd-on').hidden = m;
-    $('icon-snd-off').hidden = !m;
+    // SVG 元素没有 .hidden 属性，必须操作 hidden 特性
+    const setHidden = (el, hide) => { if (hide) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); };
+    setHidden($('icon-snd-on'), m);
+    setHidden($('icon-snd-off'), !m);
     $('btn-audio').setAttribute('aria-pressed', String(!m));
+    $('btn-audio').classList.toggle('is-muted', m);
+    const atxt = $('audio-txt');
+    if (atxt) atxt.textContent = m ? '静音' : '声音';
+    $('btn-audio').setAttribute('aria-label', m ? '声音：已静音，点击开启' : '声音：开启，点击静音');
+    $('btn-audio').title = m ? '声音已静音 (M)' : '声音开启 (M)';
+    toast(m ? '已静音 · 再点或按 M 恢复声音' : '声音已开启', 1500);
   }
   $('btn-audio').addEventListener('click', () => setMuted(!app.muted));
 
-  let cleanHintTimer = 0;
   function pokeCleanHint() {
     if (!app.clean) return;
     $('clean-hint').style.opacity = '0.85';
-    clearTimeout(cleanHintTimer);
-    cleanHintTimer = setTimeout(() => { $('clean-hint').style.opacity = '0'; }, 2500);
   }
   window.addEventListener('pointermove', pokeCleanHint);
   function toggleClean(force) {
@@ -8901,12 +10514,19 @@ void main() {
     ch.hidden = !app.clean;
     if (app.clean) pokeCleanHint();
     $('btn-clean').setAttribute('aria-pressed', String(app.clean));
+    if (!app.clean) toast('已恢复界面', 1500);
   }
   $('btn-clean').addEventListener('click', () => toggleClean());
   $('clean-hint').addEventListener('click', () => toggleClean(false));
+  function updateToolLabels() {
+    const t = document.querySelector('#btn-reset-cam .icon-txt');
+    if (t) t.textContent = app.mode === 'hold' ? '摆正' : '复位';
+    $('btn-reset-cam').title = app.mode === 'hold' ? '摆正糖画视角（重画请点「再做一幅」）' : '复位视角 (双击画面)';
+  }
   $('btn-reset-cam').addEventListener('click', () => {
     orbit.gyaw = 0; orbit.gpitch = 0; orbit.gzoom = 1;
     holdRot.goalYaw = 0; holdRot.goalPitch = 0;
+    toast(app.mode === 'hold' ? '已摆正糖画视角 · 重画请点「再做一幅」' : '视角已复位', 1600);
   });
 
   window.addEventListener('keydown', (e) => {
@@ -8923,7 +10543,7 @@ void main() {
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
-      if (app.mode === 'draw' && layer.undo()) refreshButtons();
+      handleUndo();
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -8931,6 +10551,7 @@ void main() {
     if (k === 'm') setMuted(!app.muted);
     else if (k === 'h') toggleClean();
     else if (k === 'b') doBlow();
+    else if (k === 'q') { audio.ensure(); startDip(false); }
     else if (k === 't') { audio.ensure(); startDemo(); }
     else if (k === ' ') { e.preventDefault(); audio.ensure(); if (app.mode === 'draw') startLift(); }
     else if (k === 'e') { audio.ensure(); biteAuto(); }
@@ -8939,15 +10560,22 @@ void main() {
       if (app.mode === 'hold') returnToDraw(false);
       else if (app.mode === 'draw') { orbit.gyaw = 0; orbit.gpitch = 0; orbit.gzoom = 1; }
     } else if (k === '1' || k === '2' || k === '3') {
-      const map = { '1': '0.78', '2': '1.0', '3': '1.3' };
+      const map = { '1': '0.68', '2': '1.0', '3': '1.28' };
       document.querySelector(`.seg-btn[data-w="${map[k]}"]`).click();
     }
   });
 
   /* ── 尺寸与相机更新 ── */
+  function syncDockMetrics() {
+    const dock = $('dock-draw');
+    if (dock && !dock.hidden) {
+      document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px');
+    }
+  }
   function onResize() {
     const w = window.innerWidth, h = window.innerHeight;
     world.resize(w, h, window.devicePixelRatio || 1);
+    syncDockMetrics();
   }
   window.addEventListener('resize', onResize);
   onResize();
@@ -8973,11 +10601,11 @@ void main() {
       world.camGoalPos.copy(t).add(off);
       world.camGoalTarget.copy(t);
     } else if (world.viewMode === 'hold') {
-      // 赏糖窄屏拉远镜头，使整块糖画四周留边并露出红灯笼
-      const baseHold = new THREE.Vector3(0, 5.6, 15.8);
-      const tH = new THREE.Vector3(0, 4.55, 3.4);
+      // 赏糖机位略上移取景：糖画悬在画幅中上部，给底部工具栏留出完整空间（矮屏也不压住羊腿）
+      const baseHold = new THREE.Vector3(0, 5.35, 16.3);
+      const tH = new THREE.Vector3(0, 3.62, 3.4);
       let hs = 1;
-      if (aspect < 0.85) hs = 1 + (0.85 - aspect) * 1.35;
+      if (aspect < 0.85) hs = 1 + (0.85 - aspect) * 1.15;
       baseHold.sub(tH).multiplyScalar(hs * orbit.zoom).add(tH);
       world.camGoalPos.copy(baseHold);
       world.camGoalTarget.copy(tH);
@@ -8986,13 +10614,79 @@ void main() {
 
   /* ── 主循环（用性能计时器，不用已弃用的 Clock） ── */
   layer.setPattern(app.pattern);
-  layer.powderAlpha = 0;
-  layer.powderTarget = layer.basePowderAlpha;
+  layer._grid(256);
+  layer.powderAlpha = layer.powderTarget = layer.basePowderAlpha;
+  world.extra.uPowderAlpha.value = layer.powderAlpha;
   setNowState('粉稿 · 灵羊献瑞');
+  resetCraftBoard();
+  refreshMeters(true);
+  refreshOrderUI(true);
+  updatePatternBadges();
   refreshButtons();
+  updateToolLabels();
+  syncDockMetrics();
+
+  // 启动阶段异步并行编译全部着色器（含隐藏的举糖糖片 / 糖渣 / 刮板 / 竹签），
+  // 首帧不阻塞、起糖与咬糖无编译卡顿；编译完成后淡出启动幕布
+  let bootFaded = false;
+  function startRenderLoop() {
+    lastT = performance.now();
+    world.renderer.setAnimationLoop(tick);
+  }
+  (function warmupAll() {
+    const hidden = [];
+    const shelter = (obj, y) => {
+      hidden.push({ obj, pos: obj.position.clone(), visible: obj.visible });
+      obj.visible = true;
+      obj.position.set(0, y, -60);
+    };
+    shelter(holdGroup, -500);
+    holdGroup.rotation.set(0, 0, 0);
+    shelter(wiper, -500);
+    shelter(stickMesh, -500);
+    crumbMesh.visible = true;
+    const restore = () => {
+      holdGroup.position.set(0, 0.04, 0);
+      holdGroup.rotation.set(-Math.PI / 2, 0, 0);
+      for (const h of hidden) { h.obj.position.copy(h.pos); h.obj.visible = h.visible; }
+      wiper.position.set(-7.2, 0.2, 0);
+      stickMesh.position.set(0, 0, 0);
+      dummy.position.set(0, -200, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix();
+      crumbMesh.setMatrixAt(0, dummy.matrix);
+      crumbMesh.instanceMatrix.needsUpdate = true;
+    };
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      // 编译完成后补渲一帧（幕布遮挡下）：让阴影深度、定制糖片深度与糖渣实例深度着色器一并编译
+      try {
+        holdGroup.position.set(0, 4.85, 3.6);
+        wiper.position.set(0, 0.2, 1.5);
+        dummy.position.set(0, 4.2, 3.2); dummy.scale.setScalar(0.15); dummy.updateMatrix();
+        crumbMesh.setMatrixAt(0, dummy.matrix);
+        crumbMesh.instanceMatrix.needsUpdate = true;
+        world.renderer.shadowMap.needsUpdate = true;
+        // 走一遍完整后处理（含赏糖糖片遮罩景深通道），把所有后处理/遮罩着色器编译挪进启动幕布
+        world.post.render(scene, camera, 0, 0.72, 0.34, { mask: true, provider: holdMesh, sugarTex: layer.sugarTex, strength: 0.06 });
+      } catch (_) {}
+      restore();
+      startRenderLoop();
+    };
+    try {
+      if (typeof world.renderer.compileAsync === 'function') {
+        world.renderer.compileAsync(scene, camera).then(finish, finish);
+        // 兜底：若并行编译卡住（个别驱动），4 秒后强制开始渲染
+        setTimeout(finish, 4000);
+      } else {
+        world.renderer.compile(scene, camera);
+        finish();
+      }
+    } catch (_) { finish(); }
+  })();
 
   let lastT = performance.now();
   let fpsAcc = 0, fpsFrames = 0;
+  let uiAcc = 0;
   function tick(now) {
     const rawDt = (now - lastT) / 1000;
     lastT = now;
@@ -9004,14 +10698,31 @@ void main() {
     // 音频
     audio.update(dt);
 
+    // 火候随作画时间自然走低（回锅蘸糖回满）
+    if (app.mode === 'draw') {
+      craft.heat = Math.max(0, craft.heat - dt * HEAT_DECAY);
+      if (craft.heat < 0.35 && !app.warnedHeat) {
+        app.warnedHeat = true;
+        toast('糖凉啦～按 Q 或点铜锅回锅热一热，拉丝更亮更细', 2400);
+      } else if (craft.heat > 0.5) {
+        app.warnedHeat = false;
+      }
+    }
+    updateDip(dt);
+
     // 粉稿吹散/回显平滑
     if (app.mode === 'draw' && !wipeAnim) {
       if (layer.powderAlpha > layer.powderTarget) {
         layer.powderAlpha = Math.max(layer.powderTarget, layer.powderAlpha - dt * 0.95);
-        if (layer.powderAlpha < 0.01) refreshButtons();
       } else if (layer.powderAlpha < layer.powderTarget) {
         layer.powderAlpha = Math.min(layer.powderTarget, layer.powderAlpha + dt * 1.2);
       }
+    }
+    const blowOn = layer.powderAlpha > 0.02;
+    if (_blowOn !== blowOn || _undoOn !== layer.canUndo()) {
+      _blowOn = blowOn; _undoOn = layer.canUndo();
+      if (app.mode === 'draw') refreshButtons();
+      app.orderDirty = true;
     }
     world.extra.uPowderAlpha.value = layer.powderAlpha;
 
@@ -9019,8 +10730,17 @@ void main() {
     if (activeStroke) stepActiveStroke(dt);
     updateDemo(dt);
 
-    // 铜勺跟随目标
-    if (activeStroke) {
+    // 铜勺跟随目标（回锅蘸糖 → 沿锅口旋一圈）
+    if (craft.dipping) {
+      const u = Math.min(1, craft.dipT / 0.85);
+      const arc = Math.sin(u * Math.PI);
+      spoonGoal.set(
+        potDipPos.x + Math.sin(u * 12.0) * 0.34 * arc,
+        potDipPos.y + Math.sin(u * Math.PI) * 0.2,
+        potDipPos.z + Math.cos(u * 12.0) * 0.34 * arc
+      );
+      updateSyrupStream(false);
+    } else if (activeStroke) {
       spoonGoal.set(pointerWorld.x, 0.56, pointerWorld.z);
       updateSyrupStream(true, new THREE.Vector3(pointerWorld.x, 0, pointerWorld.z));
     } else if (!demo.active) {
@@ -9031,14 +10751,22 @@ void main() {
       }
       updateSyrupStream(false);
     }
-    const sk = 1 - Math.exp(-dt * (activeStroke ? 34 : 14));
+    const sk = 1 - Math.exp(-dt * ((activeStroke || craft.dipping) ? 26 : 14));
     spoonPos.lerp(spoonGoal, sk);
     spoonGroup.position.copy(spoonPos);
-    // 勺子随手速轻微前倾摆动
+    // 勺子随手速轻微前倾摆动；蘸糖时小幅旋勺
     const tiltTarget = activeStroke ? 0.16 : 0.05;
     spoonGroup.rotation.x += (tiltTarget - spoonGroup.rotation.x) * Math.min(1, dt * 10);
-    spoonGroup.rotation.z = Math.sin(app.time * 1.6) * 0.04;
+    spoonGroup.rotation.z = Math.sin(app.time * 1.6) * 0.04 + (craft.dipping ? Math.sin(craft.dipT * 17) * 0.22 * Math.sin(Math.min(1, craft.dipT / 0.85) * Math.PI) : 0);
     spoonGroup.visible = app.mode === 'draw' || app.mode === 'lifting';
+    // 勺中糖量 / 火候可视化：糖液面随糖量缩小、色温随火候由深橙转亮金
+    const heatT = Math.min(1, Math.max(0, craft.heat));
+    const fillS = 0.42 + 0.58 * craft.sugar;
+    spoonLiquid.scale.set(fillS, fillS * 1.22, 1);
+    spoonLiquid.material.color.setHSL(0.068 + heatT * 0.032, 0.8, 0.24 + heatT * 0.14);
+    spoonLiquid.material.emissiveIntensity = 0.06 + heatT * 0.3;
+    streamMat.color.setHSL(0.072 + heatT * 0.028, 0.9, 0.36 + heatT * 0.2);
+    streamMat.emissiveIntensity = 0.3 + heatT * 0.55;
 
     // 起糖过渡 / 刮板动画
     if (liftAnim) {
@@ -9066,21 +10794,31 @@ void main() {
     updateCrumbs(dt);
     updateCameraGoal(dt);
 
+    // 仪表与摊单进度（低频刷新，避免每帧重排）
+    refreshMeters();
+    uiAcc += dt;
+    if (uiAcc > 0.16) {
+      uiAcc = 0;
+      if (app.mode === 'draw') refreshOrderUI(false);
+    }
+
     layer.flushTexture();
     world.update(dt, app);
-
-    world.renderer.setAnimationLoop(tick);
+    // 首帧真正画出后再淡出启动幕布，保证揭幕即是流畅完整画面
+    if (!bootFaded) {
+      bootFaded = true;
+      setTimeout(() => {
+        $('boot').classList.add('is-gone');
+        setTimeout(() => { $('launch-hint').classList.remove('is-hidden'); }, 700);
+      }, 80);
+    }
   }
+  let _blowOn = false, _undoOn = false;
 
-  world.renderer.setAnimationLoop(tick);
-  // 首帧渲染完关闭启动幕布
-  setTimeout(() => {
-    $('boot').classList.add('is-gone');
-    setTimeout(() => { $('launch-hint').classList.remove('is-hidden'); }, 900);
-  }, 320);
 
   /* ── QA / 自动化调试接口 ── */
   window.__APP = {
+    _layer: layer,
     getState() {
       return {
         mode: app.mode,
@@ -9105,7 +10843,26 @@ void main() {
         holdPitch: holdRot.pitch,
         postActive: world.usePost,
         renderFrame: world.renderer.info.render.frame,
-        lastCard: window.__LAST_CARD__ || null
+        lastCard: window.__LAST_CARD__ || null,
+        stickSeed: stickSeedPt ? [Math.round(stickSeedPt[0]), Math.round(stickSeedPt[1])] : null,
+        craft: { sugar: +craft.sugar.toFixed(3), heat: +craft.heat.toFixed(3), dipping: craft.dipping },
+        order: {
+          tier: app.tier,
+          tierName: currentTier().name,
+          title: currentOrderDef().title,
+          fame: app.fame,
+          bestGrades: { ...app.bestGrades },
+          usedDemo: app.usedDemo,
+          undoCount: app.undoCount,
+          coverage: +app.liveCoverage.toFixed(3),
+          reqs: computeReqs().map((r) => ({ key: r.key, ok: r.ok, value: r.value })),
+          last: app.lastGrade
+        },
+        renderInfo: {
+          calls: world.renderer.info.render.calls,
+          triangles: world.renderer.info.render.triangles,
+          programs: world.renderer.info.programs ? world.renderer.info.programs.length : 0
+        }
       };
     },
     stoneToScreen,
@@ -9143,9 +10900,39 @@ void main() {
     biteAtUV,
     again: () => returnToDraw(false),
     coverage: () => layer.coverage(),
-    undo: () => layer.undo(),
+    undo: handleUndo,
     setMuted,
     toggleClean,
+    startDip,
+    setTier: (t) => {
+      app.tier = Math.max(0, Math.min(2, t | 0));
+      app.orderDirty = true;
+      refreshOrderUI(true);
+      return app.tier;
+    },
+    evaluateOrder: () => evaluateOrder(),
+    // 直接铺好当前底稿糖线（跳过示范动画，供截图/测试快速进入起糖流程）
+    debugFill(patternId) {
+      if (app.mode !== 'draw') return false;
+      const pat = PATTERNS.find((p) => p.id === patternId) || app.pattern;
+      if (pat.id !== app.patternId) selectPattern(pat.id, true);
+      layer.clearSugar(false);
+      for (const st of pat.strokes) {
+        if (st.kind === 'dot') {
+          const [cx, cy] = layer.normToCanvas(st.x, st.y);
+          layer.drawDrop(cx, cy, 16.5 * st.r * app.widthScale);
+        } else {
+          const pts = st.points.map((p) => layer.normToCanvas(p[0], p[1]));
+          layer.drawPolyline(pts, 28 * app.widthScale * (st.w || 1));
+        }
+      }
+      layer.strokeCount = pat.strokes.length;
+      app.strokeModes = pat.strokes.map(() => app.widthScale);
+      updateCoverageCache();
+      app.orderDirty = true;
+      refreshButtons();
+      return true;
+    },
     setHoldView: (yaw, pitch) => { holdRot.goalYaw = yaw; holdRot.goalPitch = pitch || 0; },
     spoonScreenPos: () => {
       const v = spoonPos.clone().project(camera);

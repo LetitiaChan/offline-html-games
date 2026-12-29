@@ -27,32 +27,6 @@
   "updatedAt": "2026-12-29",
   "scores": [
     {
-      "file": "岁律2027.html",
-      "title": "岁律 · 2027",
-      "category": "新年快乐",
-      "total": 92.5,
-      "breakdown": {
-        "visual": 27.94,
-        "gameplay": 22.99,
-        "audio": 14.25,
-        "craft": 17.78,
-        "creativity": 9.55
-      },
-      "note": "最值得留下的一刻是满弦冲破零点刹那，2026翻牌落定2027、铜穹顶莲瓣对开升起旋转浑天仪，伴随编钟版《友谊地久天长》与海湾万家灯火、烟花齐绽，亲手镌刻的古铜铭牌祝词映在暖金烛光下极具仪式温度；最影响体验的一处限制是重回23:59状态回流时出现明显短时掉帧，且发条静置衰减回退与共振剩余两点的触发机制缺少直观提示。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T09:51:29+08:00",
-        "session": "033088f8-74cc-49a6-94e7-56dbed8070d3",
-        "artifact": "f84f948f34a146202e1c92ab917552c0b5423a2426daec47ea8c95ef0cabb351",
-        "evidence": "b76e108c7020d2614c169232049b526c75f31c20a215226066fac9c95f040835"
-      }
-    },
-    {
       "file": "锦鲤衔春.html",
       "title": "锦鲤衔春",
       "category": "新年快乐",
@@ -183,32 +157,6 @@
       }
     },
     {
-      "file": "糖画新年.html",
-      "title": "糖画新年",
-      "category": "新年快乐",
-      "total": 84.5,
-      "breakdown": {
-        "visual": 25.13,
-        "gameplay": 22.13,
-        "audio": 12.85,
-        "craft": 15.22,
-        "creativity": 9.2
-      },
-      "note": "最值得留下的一刻是铜铲起糖时镜头顺滑仰起展露红灯笼夜市，琥珀糖画逆光透亮，还能伴着清脆「咔嚓」声亲口咬下一块并把真实缺口封进红金新年糖笺；最影响体验的限制是GPU环境下常态帧率偏低且起糖瞬间出现近一秒卡顿，同时立体举起后独立泡泡与鱼眼悬空穿帮、声音按钮双图标常驻无法辨别开关状态。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T22:51:48+08:00",
-        "session": "833af5f8-d2f7-4e89-80c5-c451ff1c9a9d",
-        "artifact": "f42b9f429a58aafa10913e8ce623f257f358ae73a40e4306c3b1269e9d3d40f5",
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "69d4c12abdcd106a2eae5741b367b76901d70ad559f848d99134e42ec0bd4968"
-      }
-    },
-    {
       "file": "花火迎新-2027.html",
       "title": "花火迎新 · 2027",
       "category": "新年快乐",
@@ -313,32 +261,6 @@
       }
     },
     {
-      "file": "星韵八音盒.html",
-      "title": "星韵八音盒",
-      "category": "音乐盒",
-      "total": 88.2,
-      "breakdown": {
-        "visual": 25.6,
-        "gameplay": 22.29,
-        "audio": 13.6,
-        "craft": 17.86,
-        "creativity": 8.85
-      },
-      "note": "最难忘的一刻是暂停后直接划过黄铜机芯下的29枚钢齿奏出晶莹星尘琶音，以及发条渐竭时旋律随扭矩放缓、合盖即刻柔化为木盒闷音的细腻机械真实感；最影响体验的限制是「舞台」特写下瓷偶建模与非真实反射椭圆镜显出程序简模感，且3D悬停提示在切向HUD操作后会短暂滞留。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T22:32:35+08:00",
-        "session": "252d24fb-90ca-4bb5-a17d-bb7879bee492",
-        "artifact": "15d31b886afad903f9989b28778fd52f0d17fed6f0e0d3eaf723e787a33734e7",
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "3fff896bf5e78d8ee2cdb7429a640ab3076980ba347ccdf5366b4148d45add3c"
-      }
-    },
-    {
       "file": "糖霜小屋.html",
       "title": "糖霜小屋",
       "category": "圣诞贺卡",
@@ -440,32 +362,6 @@
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
         "evidence": "49ef7ca09c5a73facd4ffb5de2006fb10679f53a60f41f4ef029c80921efd822"
-      }
-    },
-    {
-      "file": "圣诞雪夜贺卡.html",
-      "title": "圣诞雪夜贺卡",
-      "category": "圣诞贺卡",
-      "total": 80.1,
-      "breakdown": {
-        "visual": 24.58,
-        "gameplay": 20.07,
-        "audio": 11.35,
-        "craft": 16.26,
-        "creativity": 7.8
-      },
-      "note": "最值得留下的一刻是切至暖炉木屋与礼盒列车近景时，发光木屋、吐汽小火车与极光冰蓝灯串交织出的温暖冬夜微缩童话感；最影响体验的限制是低角度环游时极光天空露出明显竖直接缝，同时长提示条遮挡标题、弹窗内按H键会穿透隐藏底层界面。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "reviewedAt": "2026-12-28T09:17:20+08:00",
-        "session": "4c0a502a-5af5-4ae4-9f1d-e97579079816",
-        "artifact": "851cca7f920f15402ec8cfddba50202b4e72891a34ba5e78a479ae479544a349",
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "35f5df3e16b9c5738e3310a1de0ff1f70af12c0e2b3e01471a6727cddf2c2da5"
       }
     },
     {
@@ -706,6 +602,10 @@
   "pending": {
     "一纸雪夜-圣诞贺卡.html": "待复评",
     "星穹巡礼.html": "待复评",
-    "月隐镜庭.html": "待复评"
+    "月隐镜庭.html": "待复评",
+    "岁律2027.html": "待复评",
+    "糖画新年.html": "待复评",
+    "星韵八音盒.html": "待复评",
+    "圣诞雪夜贺卡.html": "待复评"
   }
 }
