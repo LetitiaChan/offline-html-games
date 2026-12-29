@@ -138,6 +138,105 @@ html, body {
   transition: opacity 0.4s ease;
 }
 
+/* 三泡饮尽后的收尾诗句：居中弹窗，渐入渐出；没有框，只有一团渐变边界、烟雾缭绕的暗云 */
+.poem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 7vh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.6s ease;
+}
+
+.poem.show { opacity: 1; }
+.poem.out { transition-duration: 1.5s; }
+
+.poem-cloud {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(84vw, 640px);
+  height: min(62vh, 430px);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(7, 9, 14, 0.82) 0%, rgba(7, 9, 14, 0.64) 36%, rgba(7, 9, 14, 0.30) 66%, rgba(7, 9, 14, 0) 100%);
+}
+
+.poem-text {
+  position: relative;
+  writing-mode: vertical-rl;
+  font-size: clamp(24px, 3.1vw, 34px);
+  line-height: 1.9;
+  letter-spacing: 0.42em;
+  color: rgba(239, 230, 212, 0.96);
+  text-shadow: 0 0 22px rgba(239, 230, 212, 0.28), 0 2px 18px rgba(0, 0, 0, 0.9);
+  transform: translateY(8px);
+  transition: transform 2.6s ease;
+}
+
+.poem.show .poem-text { transform: none; }
+.poem.out .poem-text { transition-duration: 1.5s; }
+.poem-text span { display: block; }
+
+/* 烟缕：几道弯曲的细烟沿各自的路径自下而上爬升、淡出 */
+.smoke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.smoke path {
+  fill: none;
+  stroke: rgba(239, 230, 212, 0.36);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-dasharray: 230 700;
+  filter: blur(5px);
+  animation: smoke-rise 9s linear infinite;
+}
+
+.smoke path:nth-child(2) { stroke: rgba(255, 200, 156, 0.32); stroke-width: 15; animation-duration: 11s; animation-delay: -3s; }
+.smoke path:nth-child(3) { stroke: rgba(239, 230, 212, 0.18); stroke-width: 20; animation-duration: 13s; animation-delay: -6s; }
+.smoke path:nth-child(4) { stroke: rgba(239, 230, 212, 0.30); stroke-width: 9; animation-duration: 10s; animation-delay: -7s; }
+.smoke path:nth-child(5) { stroke: rgba(255, 206, 164, 0.28); stroke-width: 12; animation-duration: 12s; animation-delay: -1.5s; }
+
+.poem:not(.show) .smoke path { animation-play-state: paused; }
+
+@keyframes smoke-rise {
+  0% { stroke-dashoffset: 250; opacity: 0; }
+  14% { opacity: 0.95; }
+  72% { opacity: 0.6; }
+  100% { stroke-dashoffset: -560; opacity: 0; }
+}
+
+/* 烟团：几团柔光各自缓慢上升、扩散、淡去，一半冷白一半被炉火映暖 */
+.wisp {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(20px);
+  opacity: 0;
+  background: radial-gradient(closest-side, rgba(239, 230, 212, 0.44), rgba(239, 230, 212, 0));
+  animation: wisp-rise 11s ease-in-out infinite;
+}
+
+.wisp.w1 { left: 6%; bottom: 4%; width: 46%; height: 40%; animation-delay: -1s; }
+.wisp.w2 { right: 4%; bottom: 8%; width: 42%; height: 36%; animation-duration: 13s; animation-delay: -5s; background: radial-gradient(closest-side, rgba(255, 196, 150, 0.38), rgba(255, 196, 150, 0)); }
+.wisp.w3 { left: 24%; top: 2%; width: 50%; height: 34%; animation-duration: 15s; animation-delay: -8s; }
+.wisp.w4 { right: 18%; top: 12%; width: 36%; height: 30%; animation-duration: 12s; animation-delay: -3s; }
+.wisp.w5 { left: 38%; bottom: -6%; width: 34%; height: 30%; animation-duration: 9s; animation-delay: -6s; background: radial-gradient(closest-side, rgba(255, 206, 160, 0.34), rgba(255, 206, 160, 0)); }
+
+.poem:not(.show) .wisp { animation-play-state: paused; }
+
+@keyframes wisp-rise {
+  0% { opacity: 0; transform: translate(0, 14px) scale(0.86); }
+  30% { opacity: 0.9; transform: translate(-10px, -8px) scale(1.02); }
+  70% { opacity: 0.6; transform: translate(12px, -30px) scale(1.12); }
+  100% { opacity: 0; transform: translate(-4px, -52px) scale(1.2); }
+}
+
 .hint {
   position: absolute;
   left: calc(24px + env(safe-area-inset-left, 0px));
@@ -194,8 +293,10 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boot-bar i { animation: none; }
-  #boot, .hint, .title-sub { transition: none; }
+  .boot-bar i, .wisp, .smoke path { animation: none; }
+  #boot, .hint, .title-sub, .poem, .poem-text { transition: none; }
+  .wisp { opacity: 0.5; }
+  .smoke path { stroke-dashoffset: -120; opacity: 0.5; }
 }
 
 </style>
@@ -215,6 +316,19 @@ html, body {
     <div class="title">
       <div class="title-name">松风煮茶</div>
       <div class="title-sub" id="infusion">第一泡</div>
+    </div>
+    <div class="poem" id="poem" role="img" aria-label="晚来天欲雪，能饮一杯无">
+      <div class="poem-cloud">
+        <svg class="smoke" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M70 290 C40 230 120 200 80 140 S130 60 90 10"/>
+          <path d="M330 290 C370 230 290 190 330 130 S280 50 320 10"/>
+          <path d="M200 300 C170 240 240 210 200 150 S230 70 205 20"/>
+          <path d="M130 295 C160 250 110 200 150 150 S120 80 150 30"/>
+          <path d="M280 295 C250 250 300 200 265 150 S290 80 260 30"/>
+        </svg>
+        <i class="wisp w1"></i><i class="wisp w2"></i><i class="wisp w3"></i><i class="wisp w4"></i><i class="wisp w5"></i>
+        <div class="poem-text"><span>晚来天欲雪</span><span>能饮一杯无</span></div>
+      </div>
     </div>
     <div class="hint" id="hint" aria-live="polite">按住炭炉，扇旺炭火</div>
     <button class="sound" id="sound" type="button" aria-label="声音开关" aria-pressed="false">声音</button>
@@ -4940,7 +5054,7 @@ void main() {
   }
 
   // ── 粗陶：拉坯环纹 + 细砂；颜色近白，由顶点色决定釉色 ────────────────
-  function clay() {
+  function clay(specks) {
     const W = 512, H = 512;
     const grain = fbm(W, H, 64, 64, 31, 2);
     const blot = fbm(W, H, 6, 6, 37, 3);
@@ -4962,6 +5076,17 @@ void main() {
       px[1] = 255 * clamp01(v * 0.985);
       px[2] = 255 * clamp01(v * 0.965);
     });
+    if (specks) {
+      // 釉里的铁斑：大小不一的深色小点
+      const ctx = map.getContext('2d');
+      const r = rng(57);
+      for (let i = 0; i < specks; i++) {
+        ctx.fillStyle = 'rgba(58,38,26,' + (0.25 + r() * 0.45).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(r() * W, r() * H, 0.5 + r() * 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     return { map, normal: normalFromHeight(height, W, H, 1.5) };
   }
 
@@ -4973,27 +5098,42 @@ void main() {
     const blot = fbm(W, H, 6, 6, 43, 2);
     const r = rng(19);
     const tone = [];
-    for (let i = 0; i < strips; i++) tone.push(0.82 + r() * 0.3);
+    const nodes = [];
+    for (let i = 0; i < strips; i++) {
+      tone.push(0.74 + r() * 0.4);
+      // 每根篾条 1～2 个竹节，位置随机
+      const n = 1 + Math.floor(r() * 2);
+      const arr = [];
+      for (let k = 0; k < n; k++) arr.push(r());
+      nodes.push(arr);
+    }
     const ties = 4;
     const height = new Float32Array(W * H);
     const map = paint(W, H, (x, y, px) => {
       const sv = (y / H) * strips;
       const si = Math.floor(sv) % strips;
       const f = sv - Math.floor(sv);
-      const round = Math.sin(f * Math.PI);
-      const gap = f < 0.06 || f > 0.94 ? 0.72 : 1;
-      const tx = ((x / W) * ties) % 1;
-      const tie = tx < 0.012 || tx > 0.988;
+      const round = Math.pow(Math.sin(f * Math.PI), 0.6); // 篾条截面：扁平带圆角，不是圆棍
+      const gap = f < 0.05 || f > 0.95 ? 0.62 : 1;
+      const u = x / W;
+      const tx = (u * ties) % 1;
+      const tie = tx < 0.006 || tx > 0.994;
       const i = y * W + x;
-      height[i] = clamp01(0.25 + round * 0.55 + (grain[i] - 0.5) * 0.18 - (tie ? 0.2 : 0));
-      const t = tone[si] * (0.86 + (grain[i] - 0.5) * 0.34) * gap * (0.92 + (blot[i] - 0.5) * 0.2);
+      let node = 0;
+      for (const nx of nodes[si]) {
+        let d = Math.abs(u - nx);
+        d = Math.min(d, 1 - d);
+        if (d < 0.004) node = Math.max(node, 1 - d / 0.004);
+      }
+      height[i] = clamp01(0.3 + round * 0.4 + (grain[i] - 0.5) * 0.22 - (tie ? 0.15 : 0) - node * 0.25);
+      const t = tone[si] * (0.84 + (grain[i] - 0.5) * 0.5) * gap * (0.92 + (blot[i] - 0.5) * 0.24) * (1 - node * 0.45);
       if (tie) {
-        px[0] = 96; px[1] = 76; px[2] = 50;
+        px[0] = 118; px[1] = 94; px[2] = 62;
       } else {
         px[0] = 176 * t; px[1] = 138 * t; px[2] = 88 * t;
       }
     });
-    return { map, normal: normalFromHeight(height, W, H, 2.4) };
+    return { map, normal: normalFromHeight(height, W, H, 1.6) };
   }
 
   // ── 炭块：焦黑表面 + 发光裂纹（用作自发光贴图）─────────────────────
@@ -5027,7 +5167,7 @@ void main() {
     const map = paint(W, H, (x, y, px) => {
       const i = y * W + x;
       const ring = Math.sin((y / H) * Math.PI * 2 * 22 + grain[i] * 5.5) * 0.5 + 0.5;
-      const t = 0.72 + ring * 0.26 + (grain[i] - 0.5) * 0.3 + (blot[i] - 0.5) * 0.18;
+      const t = 0.72 + ring * 0.26 + (grain[i] - 0.5) * 0.46 + (blot[i] - 0.5) * 0.18;
       height[i] = clamp01(0.5 + (ring - 0.5) * 0.3 + (grain[i] - 0.5) * 0.3);
       px[0] = base[0] * t; px[1] = base[1] * t; px[2] = base[2] * t;
     });
@@ -5048,8 +5188,8 @@ void main() {
       const warp = over ? Math.sin(fu * Math.PI) : Math.sin(fv * Math.PI);
       const i = y * W + x;
       height[i] = clamp01(0.3 + warp * 0.5 + (grain[i] - 0.5) * 0.2);
-      const t = 0.78 + warp * 0.2 + (grain[i] - 0.5) * 0.22;
-      px[0] = 62 * t; px[1] = 78 * t; px[2] = 112 * t;
+      const t = 0.86 + warp * 0.12 + (grain[i] - 0.5) * 0.2;
+      px[0] = 52 * t; px[1] = 68 * t; px[2] = 106 * t;
     });
     return { map, normal: normalFromHeight(height, W, H, 1.8) };
   }
@@ -5077,49 +5217,112 @@ void main() {
     ctx.strokeStyle = '#000';
     ctx.fillStyle = '#000';
     ctx.lineCap = 'round';
-    const r = rng(77);
+    const r = rng(91);
 
-    function needles(x, y, angle, len, spread) {
-      const count = 13;
+    // 一簇松针：自一点放射的细长针叶，略带弧度；中心一根短粗的松蕊
+    function tuft(g, x, y, angle, len, spread, count) {
+      g.strokeStyle = '#000';
       for (let i = 0; i < count; i++) {
-        const a = angle + (i / (count - 1) - 0.5) * spread + (r() - 0.5) * 0.12;
-        const l = len * (0.7 + r() * 0.5);
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
-        ctx.stroke();
+        const t = count > 1 ? i / (count - 1) - 0.5 : 0;
+        const a = angle + t * spread + (r() - 0.5) * 0.12;
+        const l = len * (0.74 + r() * 0.4) * (1 - Math.abs(t) * 0.3);
+        const bend = (r() - 0.5) * 0.14 * l;
+        g.lineWidth = 1.5 + r() * 1.0;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.quadraticCurveTo(
+          x + Math.cos(a) * l * 0.5 - Math.sin(a) * bend,
+          y + Math.sin(a) * l * 0.5 + Math.cos(a) * bend,
+          x + Math.cos(a) * l,
+          y + Math.sin(a) * l
+        );
+        g.stroke();
       }
+      g.lineWidth = 3.4;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(angle) * len * 0.3, y + Math.sin(angle) * len * 0.3);
+      g.stroke();
     }
 
-    function bough(x, y, angle, length, depth) {
+    // 一根侧枝：枝干由粗到细，中后段左右各一簇针叶，梢头一大簇
+    function branch(g, x, y, angle, length, width, curve) {
+      const steps = 5;
+      const pts = [[x, y, angle]];
+      let px = x;
+      let py = y;
+      let a = angle;
+      for (let s = 1; s <= steps; s++) {
+        a += curve;
+        px += Math.cos(a) * (length / steps);
+        py += Math.sin(a) * (length / steps);
+        pts.push([px, py, a]);
+      }
+      g.strokeStyle = '#000';
+      for (let s = 1; s < pts.length; s++) {
+        g.lineWidth = Math.max(2.6, width * (1 - (s / steps) * 0.7));
+        g.beginPath();
+        g.moveTo(pts[s - 1][0], pts[s - 1][1]);
+        g.lineTo(pts[s][0], pts[s][1]);
+        g.stroke();
+      }
+      tuft(g, pts[3][0], pts[3][1], pts[3][2] - 0.75, 46, 1.7, 24);
+      tuft(g, pts[4][0], pts[4][1], pts[4][2] + 0.75, 44, 1.7, 22);
+      tuft(g, pts[5][0], pts[5][1], pts[5][2], 60, 2.4, 40);
+    }
+
+    // 一根主枝：按固定弯势走，侧枝的位置与朝向写死，不让枝条互相穿插
+    function bough(g, x, y, angle, length, width, curve, twigs) {
       const steps = 8;
-      let px = x, py = y, a = angle;
-      for (let s = 0; s < steps; s++) {
-        const t = s / steps;
-        const nx = px + Math.cos(a) * (length / steps);
-        const ny = py + Math.sin(a) * (length / steps);
-        ctx.lineWidth = Math.max(1.6, (1 - t) * (depth === 0 ? 10 : 5));
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(nx, ny);
-        ctx.stroke();
-        if (depth < 1 && s > 1 && s % 3 === 0) {
-          const side = (s / 3) % 2 === 0 ? 1 : -1;
-          bough(nx, ny, a + side * (0.6 + r() * 0.2), length * (0.36 + r() * 0.1), depth + 1);
-        }
-        if (s % 2 === 1) {
-          needles(nx, ny, a - 1.2, 30 * (1 - t * 0.35), 1.3);
-          needles(nx, ny, a + 1.2, 30 * (1 - t * 0.35), 1.3);
-        }
-        px = nx; py = ny;
-        a += (r() - 0.5) * 0.2 + 0.03;
+      const pts = [[x, y, angle]];
+      let px = x;
+      let py = y;
+      let a = angle;
+      for (let s = 1; s <= steps; s++) {
+        a += curve;
+        px += Math.cos(a) * (length / steps);
+        py += Math.sin(a) * (length / steps);
+        pts.push([px, py, a]);
       }
-      needles(px, py, a, 34, 1.8);
+      g.strokeStyle = '#000';
+      for (let s = 1; s < pts.length; s++) {
+        g.lineWidth = Math.max(3, width * (1 - (s / steps) * 0.74));
+        g.beginPath();
+        g.moveTo(pts[s - 1][0], pts[s - 1][1]);
+        g.lineTo(pts[s][0], pts[s][1]);
+        g.stroke();
+      }
+      for (const tw of twigs) {
+        const n = pts[tw.at];
+        branch(g, n[0], n[1], n[2] + tw.da, tw.len, width * 0.5, tw.curve);
+      }
+      const e = pts[steps];
+      tuft(g, e[0], e[1], e[2], 64, 2.5, 44);
     }
 
-    bough(-20, 150, 0.12, 600, 0);
-    bough(60, 372, -0.16, 430, 0);
+    // 隔着窗纸看出去，枝影是虚的：先画在单独的层上，再整层带模糊叠上去
+    function layer(blur, draw) {
+      const t = canvas(W, H);
+      const g = t.getContext('2d');
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      draw(g);
+      ctx.save();
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = blur;
+      ctx.shadowOffsetX = W * 2; // 把图层画在画布外，只让它的模糊投影落在画布上
+      ctx.drawImage(t, -W * 2, 0);
+      ctx.restore();
+    }
+
+    // 一上一下两根枝，各自成势、互不交叉：上面一根自左上斜探，下面一根贴着窗脚短出
+    layer(1.6, (g) => {
+      bough(g, -30, 345, 0.06, 520, 18, 0.006, [
+        { at: 3, da: -0.62, len: 150, curve: -0.03 },
+        { at: 5, da: 0.62, len: 110, curve: 0.04 }
+      ]);
+      bough(g, -30, 458, -0.02, 220, 13, -0.008, []);
+    });
 
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.NoColorSpace;
@@ -5133,8 +5336,8 @@ void main() {
       const t = iron();
       return { map: colorTexture(t.map, 5, 3), normalMap: dataTexture(t.normal, 5, 3) };
     },
-    clay(repeatX, repeatY) {
-      const t = clay();
+    clay(repeatX, repeatY, specks) {
+      const t = clay(specks);
       return { map: colorTexture(t.map, repeatX, repeatY), normalMap: dataTexture(t.normal, repeatX, repeatY) };
     },
     bamboo() {
@@ -5147,7 +5350,20 @@ void main() {
     },
     linen() {
       const t = linen();
-      return { map: colorTexture(t.map, 3, 3), normalMap: dataTexture(t.normal, 3, 3) };
+      return { map: colorTexture(t.map, 4, 4), normalMap: dataTexture(t.normal, 4, 4) };
+    },
+    /** 竖纹木：把横纹木纹转 90°，给立柱和竖向窗套用 */
+    woodVertical(seed, base, rx, ry) {
+      const t = wood(seed, base);
+      const rot = (src) => {
+        const c = canvas(src.height, src.width);
+        const ctx = c.getContext('2d');
+        ctx.translate(c.width / 2, c.height / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(src, -src.width / 2, -src.height / 2);
+        return c;
+      };
+      return { map: colorTexture(rot(t.map), rx, ry), normalMap: dataTexture(rot(t.normal), rx, ry) };
     },
     coal() {
       const t = coal();
@@ -5255,11 +5471,15 @@ void main() {
       col *= mix(0.70, 1.0, smoothstep(0.0, 0.04, min(dx, dy)));
 
       // 松枝剪影：从窗左探进来，随风轻摆。
-      vec2 puv = (uv - vec2(uPineX, 0.06)) / vec2(0.52, 0.52);
+      vec2 puv = (uv - vec2(uPineX, 0.14)) / vec2(0.52, 0.52);
       puv.y += 0.004 * sin(uTime * 0.9 + uv.x * 6.0);
       puv.x += 0.003 * sin(uTime * 0.7);
       float pine = 0.0;
-      if (puv.x > 0.0 && puv.x < 1.0 && puv.y > 0.0 && puv.y < 1.0) pine = texture(uPine, puv).a;
+      if (puv.x > 0.0 && puv.x < 1.0 && puv.y > 0.0 && puv.y < 1.0) {
+        pine = texture(uPine, puv).a;
+        // 贴图上、右、下三边渐隐，枝影不会在窗上留出一条直边；左边不隐，枝是从窗外探进来的
+        pine *= smoothstep(1.0, 0.92, puv.x) * smoothstep(0.0, 0.08, puv.y) * smoothstep(1.0, 0.92, puv.y);
+      }
       col = mix(col, vec3(0.008, 0.012, 0.022), pine * 0.94);
 
       // 蒸汽把窗纸下半熏出白雾：自下而上、边缘带噪声；只到窗脚，不吞掉整扇窗。
@@ -5313,14 +5533,14 @@ void main() {
     };
 
     // ── 木桌 ────────────────────────────────────────────────────────
-    const tableTex = T.wood(61, [58, 40, 28], 2, 1);
+    const tableTex = T.wood(61, [72, 49, 33], 2, 1);
     const table = new THREE.Mesh(
       new THREE.BoxGeometry(2.4, 0.04, 2.0),
       new THREE.MeshStandardMaterial({
         map: tableTex.map,
         normalMap: tableTex.normalMap,
-        normalScale: new THREE.Vector2(0.7, 0.7),
-        roughness: 0.62,
+        normalScale: new THREE.Vector2(0.9, 0.9),
+        roughness: 0.55,
         metalness: 0.0
       })
     );
@@ -5335,8 +5555,8 @@ void main() {
       new THREE.MeshStandardMaterial({
         map: matTex.map,
         normalMap: matTex.normalMap,
-        normalScale: new THREE.Vector2(0.9, 0.9),
-        roughness: 0.58,
+        normalScale: new THREE.Vector2(0.5, 0.5),
+        roughness: 0.82,
         metalness: 0.0
       })
     );
@@ -5379,14 +5599,16 @@ void main() {
     group.add(cloth2);
 
     // ── 茶叶罐（青灰釉，带盖）──────────────────────────────────────
-    const clayTex = T.clay(3, 2);
-    const caddyMat = new THREE.MeshStandardMaterial({
+    const clayTex = T.clay(3, 2, 120);
+    const caddyMat = new THREE.MeshPhysicalMaterial({
       map: clayTex.map,
       normalMap: clayTex.normalMap,
       normalScale: new THREE.Vector2(0.35, 0.35),
       color: 0x6f8078,
-      roughness: 0.34,
-      metalness: 0.0
+      roughness: 0.46,
+      metalness: 0.0,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.2
     });
     const caddy = new THREE.Group();
     const bodyPts = [
@@ -5399,7 +5621,7 @@ void main() {
     caddy.add(caddyBody);
     const lidPts = [
       [0.0, 0.074], [0.027, 0.074], [0.0295, 0.0715], [0.0295, 0.077], [0.026, 0.081],
-      [0.012, 0.084], [0.006, 0.086], [0.004, 0.090], [0.0, 0.091]
+      [0.012, 0.084], [0.0055, 0.0865], [0.0045, 0.0895], [0.0065, 0.0925], [0.006, 0.0955], [0.003, 0.0975], [0.0, 0.098]
     ].map((p) => new THREE.Vector2(p[0], p[1]));
     // 罐盖的几何原点挪到盖心，换茶时才能绕自己的中心抬起倾身
     const caddyLid = new THREE.Mesh(new THREE.LatheGeometry(lidPts, 48), caddyMat);
@@ -5407,8 +5629,38 @@ void main() {
     caddyLid.position.y = 0.08;
     caddyLid.castShadow = true;
     caddy.add(caddyLid);
+    // 罐身贴一张小纸签，写着「茶」
+    {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 224;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#d6c9ae';
+      ctx.fillRect(0, 0, 160, 224);
+      ctx.strokeStyle = 'rgba(86,66,44,0.75)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(9, 9, 142, 206);
+      ctx.fillStyle = '#2a2018';
+      ctx.font = 'bold 112px "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('茶', 80, 116);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      const label = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0388, 0.0388, 0.03, 20, 1, true, -0.42, 0.84),
+        new THREE.MeshStandardMaterial({
+          map: tex, roughness: 0.92, metalness: 0.0,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+        })
+      );
+      label.position.y = 0.042;
+      caddy.add(label);
+    }
     caddy.position.set(0.315, GROUND, -0.115);
     group.add(caddy);
+    const caddyRest = { x: 0.315, z: -0.115 };
     const caddyShadow = addShadow(0.315, -0.115, 0.11, 0.11, 0.5);
 
     // ── 窗：窗纸 + 细窗棂 + 窗套 + 窗台 ─────────────────────────────
@@ -5443,6 +5695,13 @@ void main() {
       roughness: 0.7,
       metalness: 0.0
     });
+    const barTexV = T.woodVertical(89, [104, 74, 50], 1, 1);
+    const barMatV = new THREE.MeshStandardMaterial({
+      map: barTexV.map,
+      normalMap: barTexV.normalMap,
+      roughness: 0.7,
+      metalness: 0.0
+    });
     const barGeoV = new THREE.BoxGeometry(0.010, WIN.h, 0.016);
     const barGeoH = new THREE.BoxGeometry(WIN.w, 0.010, 0.016);
     for (let i = 0; i <= WIN.cols; i++) {
@@ -5459,9 +5718,10 @@ void main() {
     const frameW = 0.034;
     const frameD = 0.034;
     const frameV = new THREE.BoxGeometry(frameW, WIN.h + frameW * 2, frameD);
+    // 竖向构件的正面与背面用竖纹木
     const frameH = new THREE.BoxGeometry(WIN.w + frameW * 2, frameW, frameD);
     for (const sx of [-1, 1]) {
-      const f = new THREE.Mesh(frameV, barMat);
+      const f = new THREE.Mesh(frameV, [barMatV, barMatV, barMat, barMat, barMatV, barMatV]);
       f.position.set(sx * (WIN.halfW + frameW / 2), (WIN.y0 + WIN.y1) / 2, frameD / 2 - 0.004);
       f.receiveShadow = true;
       windowGroup.add(f);
@@ -5485,7 +5745,7 @@ void main() {
     group.add(wall);
 
     // ── 立柱：窗两侧各一根老木柱，把窗框在房间里 ───────────────────
-    const postTex = T.wood(97, [118, 86, 60], 1, 3);
+    const postTex = T.woodVertical(97, [112, 80, 56], 1, 2);
     const postMat = new THREE.MeshStandardMaterial({
       map: postTex.map,
       normalMap: postTex.normalMap,
@@ -5521,9 +5781,27 @@ void main() {
       setLayout(t) {
         const x = 0.19 + (0.315 - 0.19) * t;
         const z = -0.20 + (-0.115 + 0.20) * t;
+        caddyRest.x = x;
+        caddyRest.z = z;
         caddy.position.set(x, GROUND, z);
         caddyShadow.position.set(x, GROUND + 0.0006, z);
         paper.material.uniforms.uPineX.value = 0.17 * (1 - t);
+      },
+      /**
+       * 换新茶时的姿态：go 0→1 离席移到茶盏上方，tip 0→1 掀盖并朝茶盏倾身。
+       * 罐口倾到茶盏正上方，新茶叶从这里落进盏里。
+       */
+      setCaddyPose(go, tip, tx, tz) {
+        caddy.position.set(
+          caddyRest.x + (tx - caddyRest.x) * go,
+          GROUND + 0.092 * go,
+          caddyRest.z + (tz - caddyRest.z) * go
+        );
+        caddy.rotation.z = 0.3 * go * (1 - tip) + 0.95 * tip;
+        caddyLid.position.set(0.010 * tip, 0.08 + 0.004 * tip, 0);
+        caddyLid.rotation.z = -1.25 * tip;
+        caddyShadow.position.set(caddy.position.x, GROUND + 0.0006, caddy.position.z);
+        caddyShadow.material.opacity = 0.5 * (1 - 0.8 * go);
       }
     };
   }
@@ -5569,23 +5847,29 @@ void main() {
     return out;
   }
 
+  /** 炉壁外半径：鼓腹、收腰、口沿外撇 */
+  function stoveRadius(y) {
+    const t = y / STOVE_H;
+    const s1 = Math.sin(Math.min(1, t / 0.9) * Math.PI * 0.5);
+    const waist = Math.min(1, Math.max(0, (t - 0.55) / 0.3));
+    const flare = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
+    return 0.056 + 0.022 * s1 - 0.006 * waist * waist * (3 - 2 * waist) + 0.008 * flare * flare * (3 - 2 * flare);
+  }
+
+  /** 炉门半张角（弧度）：直边到四成高，其上收成拱 */
+  function stoveDoorHalf(y) {
+    if (y < DOOR_Y0 - 1e-6 || y >= DOOR_Y1 - 1e-6) return 0;
+    const k = (y - DOOR_Y0) / (DOOR_Y1 - DOOR_Y0);
+    if (k < 0.42) return DOOR_HALF;
+    const a = (k - 0.42) / 0.58;
+    return DOOR_HALF * Math.sqrt(Math.max(0, 1 - a * a));
+  }
+
   /** 有厚度的炉壁：拱形炉门边缘平滑，门洞有真实壁厚 */
   function stoveShell() {
     const TH = 0.0075;
-    const radius = (y) => {
-      const t = y / STOVE_H;
-      const s1 = Math.sin(Math.min(1, t / 0.9) * Math.PI * 0.5);
-      const waist = Math.min(1, Math.max(0, (t - 0.55) / 0.3));
-      const flare = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
-      return 0.056 + 0.022 * s1 - 0.006 * waist * waist * (3 - 2 * waist) + 0.008 * flare * flare * (3 - 2 * flare);
-    };
-    const doorHalf = (y) => {
-      if (y < DOOR_Y0 - 1e-6 || y >= DOOR_Y1 - 1e-6) return 0;
-      const k = (y - DOOR_Y0) / (DOOR_Y1 - DOOR_Y0);
-      if (k < 0.42) return DOOR_HALF;
-      const a = (k - 0.42) / 0.58;
-      return DOOR_HALF * Math.sqrt(Math.max(0, 1 - a * a));
-    };
+    const radius = stoveRadius;
+    const doorHalf = stoveDoorHalf;
     const ys = [];
     const seg = (a, b, n) => { for (let i = 0; i < n; i++) ys.push(a + (b - a) * (i / n)); };
     seg(0, DOOR_Y0, 5);
@@ -5870,6 +6154,40 @@ void main() {
     stovePick.userData.act = 'fan';
     stove.add(stovePick);
 
+    // 门框：一圈凸起的泥沿，让拱门有边
+    {
+      const pts = [];
+      const N = 22;
+      for (let i = 0; i <= N; i++) {
+        const y = DOOR_Y0 + (DOOR_Y1 - DOOR_Y0) * (i / N) * 0.985;
+        const r = stoveRadius(y) + 0.0006;
+        pts.push(new THREE.Vector3(-Math.sin(stoveDoorHalf(y)) * r, y, Math.cos(stoveDoorHalf(y)) * r));
+      }
+      for (let i = N; i >= 0; i--) {
+        const y = DOOR_Y0 + (DOOR_Y1 - DOOR_Y0) * (i / N) * 0.985;
+        const r = stoveRadius(y) + 0.0006;
+        pts.push(new THREE.Vector3(Math.sin(stoveDoorHalf(y)) * r, y, Math.cos(stoveDoorHalf(y)) * r));
+      }
+      const rb = stoveRadius(DOOR_Y0) + 0.0006;
+      for (let i = 1; i < 8; i++) {
+        const a = DOOR_HALF - (DOOR_HALF * 2 * i) / 8;
+        pts.push(new THREE.Vector3(Math.sin(a) * rb, DOOR_Y0, Math.cos(a) * rb));
+      }
+      const lip = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.2), 120, 0.0021, 8, true),
+        stoveMat
+      );
+      lip.castShadow = true;
+      stove.add(lip);
+    }
+    // 口沿下一道箍线、炉脚一道箍线：手作泥炉的收边
+    for (const [y, tube] of [[STOVE_H - 0.013, 0.0022], [0.0055, 0.003]]) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(stoveRadius(y) + tube * 0.3, tube, 8, 72), stoveMat);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = y;
+      stove.add(band);
+    }
+
     const floorDisc = new THREE.Mesh(
       new THREE.CircleGeometry(0.058, 40),
       new THREE.MeshStandardMaterial({ color: 0x17120f, roughness: 1.0, metalness: 0.0 })
@@ -6035,7 +6353,7 @@ void main() {
 
     const lidPts = [
       [0.0335, 0.0945], [0.035, 0.096], [0.033, 0.099], [0.023, 0.103], [0.012, 0.105],
-      [0.006, 0.106], [0.005, 0.110], [0.0085, 0.113], [0.0085, 0.117], [0.004, 0.120], [0.0, 0.1205]
+      [0.006, 0.106], [0.0055, 0.1105], [0.0105, 0.1135], [0.011, 0.1175], [0.006, 0.1215], [0.0, 0.1225]
     ].map((p) => new THREE.Vector2(p[0], p[1]));
     const lid = new THREE.Mesh(new THREE.LatheGeometry(lidPts, 48), ironMat);
     lid.castShadow = true;
@@ -6049,6 +6367,20 @@ void main() {
     spoutMesh.castShadow = true;
     kettle.add(spoutMesh);
 
+    // 口沿一圈、壶肩一道铸线、壶嘴根部的接口：让轮廓在暗处也有可读的边
+    const ring = (y, r, tube) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 64), ironMat);
+      m.rotation.x = Math.PI / 2;
+      m.position.y = y;
+      kettle.add(m);
+    };
+    ring(0.0952, 0.0352, 0.0017);
+    ring(0.064, 0.0598, 0.0013);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.0128, 0.0026, 8, 28), ironMat);
+    collar.position.set(0.0495, 0.0372, 0);
+    collar.lookAt(0.0495 + 0.92, 0.0372 + 0.39, 0);
+    kettle.add(collar);
+
     const tipLocal = new THREE.Vector3(0.1035, 0.0875, 0);
     const tipDirLocal = new THREE.Vector3(0.55, 0.83, 0).normalize();
     // 壶嘴口：一枚暗色小圆片，让开口读成孔而不是断口
@@ -6060,13 +6392,14 @@ void main() {
     spoutMouth.lookAt(spoutMouth.position.clone().add(tipDirLocal));
     kettle.add(spoutMouth);
 
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.0042, 10, 48, Math.PI), ironMat);
-    handle.scale.set(1, 1.3, 1);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.0048, 10, 48, Math.PI), ironMat);
+    handle.scale.set(1, 1.3, 0.62); // 压成扁带，不是圆棍
     handle.position.y = 0.084;
     handle.castShadow = true;
     kettle.add(handle);
     for (const sx of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 12, 10), ironMat);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.0078, 12, 10), ironMat);
+      ear.scale.set(1, 0.9, 0.62);
       ear.position.set(sx * 0.055, 0.084, 0);
       kettle.add(ear);
     }
@@ -6193,13 +6526,34 @@ void main() {
     fanLeaf.castShadow = true;
     fanLeaf.receiveShadow = true;
     fan.add(fanLeaf);
-    const fanHandle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.0038, 0.0048, 0.062, 10),
-      new THREE.MeshStandardMaterial({ color: 0x7a5a34, roughness: 0.7, metalness: 0.0 })
-    );
+    const bambooMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, roughness: 0.62, metalness: 0.0 });
+    const fanHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0046, 0.062, 12), bambooMat);
     fanHandle.position.set(0, -0.026, 0.001);
     fanHandle.castShadow = true;
     fan.add(fanHandle);
+    // 柄端收圆、柄上一道竹节
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.0046, 12, 10), bambooMat);
+    cap.position.set(0, -0.057, 0.001);
+    fan.add(cap);
+    const joint = new THREE.Mesh(new THREE.TorusGeometry(0.0044, 0.0009, 6, 16), bambooMat);
+    joint.rotation.x = Math.PI / 2;
+    joint.position.set(0, -0.036, 0.001);
+    fan.add(joint);
+    // 柄与扇面交接处的扎线
+    const lashing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.0064, 0.0056, 0.007, 14),
+      new THREE.MeshStandardMaterial({ color: 0x4a3418, roughness: 0.85, metalness: 0.0 })
+    );
+    lashing.position.set(0, 0.0015, 0.001);
+    fan.add(lashing);
+    // 扇沿包边：沿扇面轮廓走一圈细竹篾
+    const rimPts = fanShape.getPoints(40).map((p) => new THREE.Vector3(p.x, p.y, 0.0011));
+    const fanRim = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true), 96, 0.0016, 6, true),
+      new THREE.MeshStandardMaterial({ color: 0x5c4220, roughness: 0.8, metalness: 0.0 })
+    );
+    fanRim.castShadow = true;
+    fan.add(fanRim);
     for (const o of [fanLeaf, fanHandle]) o.userData.act = 'fan';
 
     const fanRest = { pos: new THREE.Vector3(-0.235, ground + 0.004, 0.185), quat: new THREE.Quaternion() };
@@ -6580,15 +6934,29 @@ void main() {
       colAttr[i * 3] = c.r; colAttr[i * 3 + 1] = c.g; colAttr[i * 3 + 2] = c.b;
     }
     bowlGeo.setAttribute('color', new THREE.BufferAttribute(colAttr, 3));
+    {
+      // 口沿不是正圆：沿一圈加一点高低起伏，手作盏的随意见
+      const p = bowlGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        if (p.getY(i) < 0.05) continue;
+        const th = Math.atan2(p.getZ(i), p.getX(i));
+        const k = (p.getY(i) - 0.05) / 0.006;
+        p.setY(i, p.getY(i) + k * (0.0007 * Math.sin(th * 3 + 1.1) + 0.0004 * Math.sin(th * 7 + 0.4)));
+      }
+      p.needsUpdate = true;
+    }
 
-    const clay = T.clay(4, 2);
-    const bowlMat = new THREE.MeshStandardMaterial({
+    // 釉面：底层粗陶 + 一层清漆高光，釉里有铁斑
+    const clay = T.clay(4, 2, 260);
+    const bowlMat = new THREE.MeshPhysicalMaterial({
       map: clay.map,
       normalMap: clay.normalMap,
       normalScale: new THREE.Vector2(0.55, 0.55),
       vertexColors: true,
-      roughness: 0.34,
-      metalness: 0.0
+      roughness: 0.5,
+      metalness: 0.0,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.22
     });
     const bowlMesh = new THREE.Mesh(bowlGeo, bowlMat);
     bowlMesh.castShadow = true;
@@ -6650,7 +7018,28 @@ void main() {
       bowl.add(m);
     }
 
-    const state = { level: 0, steep: 0, ripple: 0, heat: 0, infusion: 1, lift: 0 };
+    // 换新茶时从罐口落进盏里的新茶叶：到位后由盏底原有的干叶接替
+    const dropLeaves = [];
+    for (let i = 0; i < 5; i++) {
+      const mat = new THREE.ShaderMaterial({
+        glslVersion: THREE.GLSL3,
+        vertexShader: LEAF_VERT,
+        fragmentShader: LEAF_FRAG,
+        uniforms: {
+          uColor: { value: new THREE.Color().setHSL(0.19 + rand() * 0.04, 0.30, 0.12 + rand() * 0.03) },
+          uWarm: lightUniforms.uWarm,
+          uCool: lightUniforms.uCool
+        },
+        side: THREE.DoubleSide,
+        toneMapped: false
+      });
+      const m = new THREE.Mesh(leafGeo, mat);
+      m.visible = false;
+      bowl.add(m);
+      dropLeaves.push({ mesh: m, i, spin: 3 + rand() * 4 });
+    }
+
+    const state = { level: 0, steep: 0, ripple: 0, heat: 0, infusion: 1, lift: 0, leavesHidden: false, dropT: -1, dropFrom: new THREE.Vector3() };
     let shownLevel = 0;
 
     function surfaceY(level) {
@@ -6678,6 +7067,21 @@ void main() {
 
       const wet = shownLevel > 0.05;
       const k = Math.min(1, Math.max(0, state.infusion - 1) / 2);
+      for (const lf of leaves) lf.mesh.visible = !state.leavesHidden;
+      for (const d of dropLeaves) {
+        const p = state.dropT < 0 ? 0 : (state.dropT - d.i * 0.07) / 0.36;
+        if (p <= 0 || p >= 1) { d.mesh.visible = false; continue; }
+        const lf = leaves[d.i % leaves.length];
+        const tx = Math.cos(lf.a) * lf.r * 0.55;
+        const tz = Math.sin(lf.a) * lf.r * 0.55;
+        const sx = state.dropFrom.x - bowl.position.x;
+        const sy = state.dropFrom.y - bowl.position.y;
+        const sz = state.dropFrom.z - bowl.position.z;
+        d.mesh.visible = true;
+        d.mesh.position.set(sx + (tx - sx) * p, sy + (0.0122 - sy) * p * p + Math.sin(p * Math.PI) * 0.01, sz + (tz - sz) * p);
+        d.mesh.rotation.set(p * d.spin, p * d.spin * 0.7 + d.i, d.i);
+        d.mesh.scale.set(0.85, 0.5, 1);
+      }
       for (const lf of leaves) {
         lf.mesh.material.uniforms.uColor.value.setHSL(0.20 - 0.06 * k + lf.tint * 0.04, 0.32 - 0.06 * k, 0.13 - 0.045 * k + lf.tint * 0.03);
         const target = wet ? Math.min(1, state.steep * 1.5 + shownLevel * 0.5) : 0;
@@ -6902,9 +7306,9 @@ void main() {
     };
   }
 
-  function blip(freq, dur, gain, type) {
+  function blip(freq, dur, gain, type, when) {
     if (!ctx || muted) return;
-    const t = ctx.currentTime;
+    const t = when || ctx.currentTime;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type || 'sine';
@@ -6936,6 +7340,43 @@ void main() {
     f.connect(g);
     g.connect(master);
     src.start(t, Math.random() * 1.5, 0.12);
+  }
+
+  /** 滑音：f0 → f1，用于吞咽、磕碰这类有音高走向的短音 */
+  function sweep(f0, f1, dur, gain, when) {
+    if (!ctx || muted) return;
+    const t = when || ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
+  /** 定时短噪声：干茶落盏的簌簌声 */
+  function tick(when, freq, dur, gain) {
+    if (!ctx || muted) return;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = freq;
+    f.Q.value = 2.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(gain, when + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(master);
+    src.start(when, Math.random() * 1.5, dur + 0.03);
   }
 
   function update(s, dt, time) {
@@ -6970,26 +7411,45 @@ void main() {
     }
   }
 
+  /** 饮一口：盏举到嘴边吸饮（带通噪声音高上扬）→ 吞咽一声 → 盏落回杯垫的瓷声 */
   function sip() {
     if (!ctx || muted) return;
-    const t = ctx.currentTime;
+    const t = ctx.currentTime + 0.18;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     const f = ctx.createBiquadFilter();
     f.type = 'bandpass';
-    f.Q.value = 3;
-    f.frequency.setValueAtTime(2400, t);
-    f.frequency.exponentialRampToValueAtTime(700, t + 0.34);
+    f.Q.value = 3.0;
+    f.frequency.setValueAtTime(850, t);
+    f.frequency.exponentialRampToValueAtTime(2700, t + 0.3);
     const g = ctx.createGain();
+    // 吸饮声要有约 0.2 秒的持续段，不能一冒就收
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.16, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    g.gain.linearRampToValueAtTime(0.8, t + 0.06);
+    g.gain.setValueAtTime(0.8, t + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    g.gain.linearRampToValueAtTime(0, t + 0.44);
     src.connect(f);
     f.connect(g);
     g.connect(master);
-    src.start(t, Math.random(), 0.42);
-    blip(1720, 0.5, 0.035);
-    blip(2580, 0.35, 0.018);
+    src.start(t, Math.random(), 0.46);
+    sweep(250, 130, 0.15, 0.34, t + 0.32);
+    blip(2150, 0.26, 0.14, 'sine', t + 0.8);
+    blip(3220, 0.16, 0.07, 'sine', t + 0.8);
+    blip(165, 0.1, 0.22, 'sine', t + 0.8);
+  }
+
+  /** 换新茶：掀盖 → 干茶簌簌落盏 → 罐子落回席上 */
+  function reset() {
+    if (!ctx || muted) return;
+    const t = ctx.currentTime;
+    blip(190, 0.08, 0.24, 'sine', t + 0.45);
+    blip(1250, 0.12, 0.08, 'triangle', t + 0.45);
+    for (let i = 0; i < 9; i++) {
+      tick(t + 0.62 + i * 0.045 + Math.random() * 0.02, 2600 + Math.random() * 2600, 0.05, 0.5);
+    }
+    blip(170, 0.09, 0.22, 'sine', t + 1.42);
+    blip(980, 0.1, 0.06, 'triangle', t + 1.42);
   }
 
   function chime(base) {
@@ -7024,6 +7484,7 @@ void main() {
     start,
     update,
     sip,
+    reset,
     chime,
     setMuted,
     probe,
@@ -7206,26 +7667,26 @@ void main() {
     const S = {
       fire: 0.14, heat: 0.05, level: 0, steep: 0, infusion: 1, sips: 0,
       fanOn: false, pourHold: false, lift: 0, tilt: 0, pour: 0,
-      sipTarget: -1, sipT: -1, sipLift: 0, coldBrew: false, done: false, fog: 0, ripple: 0,
-      note: '', noteT: 0, time: 0, pourNoted: false, finishAt: 0, resetT: -1
+      sipTarget: -1, sipT: -1, sipLift: 0, poured: false, coldBrew: false, done: false, fog: 0, ripple: 0,
+      note: '', noteT: 0, time: 0, pourNoted: false, finishAt: 0, resetT: -1,
+      fireFloor: 0.08, cool: false
     };
     const INFUSION = ['第一泡', '第二泡', '第三泡'];
     const FULL = 0.92;
     const SIP = 0.26;
-    const REST = 0.14; // 三口饮尽后盏底留的一点茶底
 
     const steamBowl = { x: 0, y: 0, z: 0, radius: 0.03, rate: 0, size: 0.026, fadeIn: 0.30, grow: 2.4, vy: 0.045, life: 2.6 };
     const steamSpout = { x: 0, y: 0, z: 0, radius: 0.004, rate: 0, size: 0.013, fadeIn: 0.05, grow: 2.6, vy: 0.055, vx: 0.022, life: 2.2 };
-    const steamCaddy = { x: 0, y: 0, z: 0, radius: 0.006, rate: 0, size: 0.012, fadeIn: 0.10, grow: 2.6, vy: 0.035, life: 2.4 };
-    steam.emitters.push(steamBowl, steamSpout, steamCaddy);
+    steam.emitters.push(steamBowl, steamSpout); // 只有茶盏和壶嘴会冒汽；茶叶罐是盖着的，不冒
 
     function hintText() {
       if (S.noteT > 0) return S.note;
       if (S.done) return '三泡已尽 · 点茶叶罐换新茶';
       if (S.pourHold && S.pour > 0.3) return '松手即止';
-      if (S.level > 0.2) {
+      if (S.poured && S.level > 0.03) {
         if (S.sips === 0) return S.coldBrew ? '水未沸，茶味寡淡 · 点茶盏，饮一口' : '点茶盏，饮一口';
-        return S.sips === 1 ? '再饮两口' : '饮尽最后一口';
+        // 剩两口还是最后一口，按当前液位算：倒得少时一口就见底
+        return S.sips >= 2 || S.level - SIP <= 0.001 ? '饮尽最后一口' : '再饮两口';
       }
       if (S.fanOn && S.fire > 0.8) return '炭火已旺 · 松手等水沸';
       if (S.heat >= 0.78) return '按住铁壶，注水入盏';
@@ -7237,8 +7698,10 @@ void main() {
 
     const hintEl = document.getElementById('hint');
     const infEl = document.getElementById('infusion');
+    const poemEl = document.getElementById('poem');
     let shownHint = '';
     let shownInf = '';
+    let poemShown = false;
     function updateHud() {
       const h = hintText();
       if (h !== shownHint) {
@@ -7248,30 +7711,40 @@ void main() {
       }
       const inf = S.done ? '三泡已尽' : INFUSION[S.infusion - 1];
       if (inf !== shownInf) { shownInf = inf; infEl.textContent = inf; }
+      // 一轮饮尽，以诗句收尾；换新茶时渐隐
+      const showPoem = S.done && S.resetT < 0;
+      if (showPoem !== poemShown) {
+        poemShown = showPoem;
+        poemEl.classList.toggle('out', !showPoem);
+        poemEl.classList.toggle('show', showPoem);
+      }
     }
 
     function note(text, sec) { S.note = text; S.noteT = sec || 3.2; }
 
     function sip() {
-      if (S.done || S.pourHold || S.level < 0.2 || S.sips >= 3) return false;
+      if (S.done || S.pourHold || S.resetT >= 0 || S.level < 0.03 || S.sips >= 3) return false;
       S.sips += 1;
-      S.sipTarget = Math.max(REST, FULL - SIP * S.sips);
+      // 每一口都在当前液位上往下喝：倒得少就喝得少，不会越喝越多；第三口（或提前喝空）见底
+      S.sipTarget = S.sips >= 3 ? 0 : Math.max(0, S.level - SIP);
       S.sipT = 0;
       S.ripple = Math.max(S.ripple, 0.5);
       TeaAudio.sip();
-      if (S.sips >= 3) S.finishAt = S.time + 1.1;
+      if (S.sips >= 3 || S.sipTarget <= 0.001) S.finishAt = S.time + 1.1;
       return true;
     }
 
     function reset() {
-      // 茶底不是瞬间消失：罐盖先抬起倾身，茶香雾飘向茶盏，盏里才收干净
+      // 换新茶是一段动作：旧茶收走 → 茶叶罐移到茶盏上方掀盖倾身 → 新茶落进盏里 → 合盖归位
       S.resetT = 0;
-      S.sips = 0; S.infusion = 1; S.done = false;
-      S.fire = 0.14; S.heat = 0.08; S.sipTarget = -1; S.sipT = -1; S.sipLift = 0;
+      S.sips = 0; S.infusion = 1; S.done = false; S.poured = false;
+      // 炭火与水温不直接归零：换新茶时慢慢熄下去
+      S.fireFloor = 0.08; S.cool = true;
+      S.sipTarget = -1; S.sipT = -1; S.sipLift = 0;
       S.coldBrew = false; S.finishAt = 0; S.pourNoted = false;
       S.lift = 0; S.tilt = 0; S.pour = 0; S.pourHold = false; S.fanOn = false;
-      TeaAudio.chime(523.25);
-      note('新茶入盏 · 扇旺炭火', 2.4);
+      TeaAudio.reset();
+      note('新茶入盏 · 扇旺炭火', 2.6);
     }
 
     // ── 模拟 ────────────────────────────────────────────────────────
@@ -7279,12 +7752,22 @@ void main() {
       S.time += dt;
       if (S.noteT > 0) S.noteT -= dt;
 
-      // 炭火：扇则旺，不扇则慢慢回落
-      if (S.fanOn) S.fire = Math.min(1, S.fire + dt * 0.42);
-      else S.fire = Math.max(S.done ? 0.45 : 0.08, S.fire - dt * 0.026); // 收束后余炭不灭，房间留着暖意
+      // 炭火：扇则旺，不扇则慢慢回落；收束后余炭不灭；换新茶时渐灭，不是一下子熄掉
+      if (S.fanOn) {
+        S.fire = Math.min(1, S.fire + dt * 0.42);
+        S.cool = false;
+      } else if (S.cool) {
+        S.fire = approach(S.fire, 0.14, 1.4, dt);
+        if (S.fire < 0.16) S.cool = false;
+      } else if (S.fire < S.fireFloor) {
+        S.fire = approach(S.fire, S.fireFloor, 0.6, dt);
+      } else {
+        S.fire = Math.max(S.fireFloor, S.fire - dt * 0.026);
+      }
 
-      // 水温：滞后于火；火退则慢慢凉
-      if (S.fire > S.heat) S.heat += (S.fire - S.heat) * Math.min(1, dt * 0.34);
+      // 水温：滞后于火；火退则慢慢凉；换新茶时一并慢慢凉下去
+      if (S.cool) S.heat = approach(S.heat, 0.08, 1.0, dt);
+      else if (S.fire > S.heat) S.heat += (S.fire - S.heat) * Math.min(1, dt * 0.34);
       else S.heat -= (S.heat - S.fire) * Math.min(1, dt * 0.05);
 
       // 铁壶：提起 → 倾身 → 出水；松手先收水再回炉
@@ -7304,6 +7787,7 @@ void main() {
           if (S.coldBrew) note('水未沸，茶味寡淡', 3.4);
         }
         S.level = Math.min(FULL, S.level + dt * 0.27);
+        S.poured = true;
         S.sipTarget = -1;
         S.sipT = -1;
         S.ripple = 1;
@@ -7318,14 +7802,19 @@ void main() {
         S.steep += (target - S.steep) * Math.min(1, dt * (0.25 + 0.75 * S.heat));
       }
 
-      // 饮茶：举盏 → 液面快速下降 → 落回；分三口，盏底留一点茶底
+      // 饮茶：举盏 → 液面快速下降 → 落回；分三口，第三口喝光
       let lift = 0;
       if (S.sipT >= 0) {
         S.sipT += dt;
         const t = S.sipT;
         lift = t < 0.22 ? smooth(t / 0.22) : t < 0.5 ? 1 : t < 0.82 ? 1 - smooth((t - 0.5) / 0.32) : 0;
-        if (t >= 0.82) S.sipT = -1;
         if (S.sipTarget >= 0 && t > 0.12) S.level = approach(S.level, S.sipTarget, 5.0, dt);
+        // 最后一口要真的见底：收尾加速，盏落回时归零，不留一层薄茶
+        if (S.sipTarget === 0 && t > 0.5) S.level = approach(S.level, 0, 16, dt);
+        if (t >= 0.82) {
+          if (S.sipTarget === 0) S.level = 0;
+          S.sipT = -1;
+        }
       }
       S.sipLift = lift;
       if (S.finishAt && S.time >= S.finishAt) {
@@ -7333,23 +7822,25 @@ void main() {
         if (S.infusion < 3) {
           S.infusion += 1;
           S.sips = 0;
+          S.poured = false;
           S.sipTarget = -1;
           note(INFUSION[S.infusion - 1] + (S.heat >= 0.78 ? ' · 再注水' : ' · 先把水扇沸'), 2.6);
         } else {
           S.done = true;
+          S.fireFloor = 0.45;
           TeaAudio.chime(587.33);
         }
       }
 
-      // 换新茶：罐盖动作之后，盏里的茶底与旧叶一并收走
+      // 换新茶：先收走盏里的旧茶与旧叶，茶叶罐过来倒新茶，再归位
       if (S.resetT >= 0) {
         S.resetT += dt;
-        if (S.resetT > 0.24) {
-          S.level = approach(S.level, 0, 10, dt);
-          S.steep = approach(S.steep, 0, 10, dt);
+        if (S.resetT > 0.1) {
+          S.level = approach(S.level, 0, 12, dt);
+          S.steep = approach(S.steep, 0, 12, dt);
           if (S.level < 0.002) S.level = 0;
         }
-        if (S.resetT >= 1.0) S.resetT = -1;
+        if (S.resetT >= 1.5) S.resetT = -1;
       }
 
       S.ripple = Math.max(0, S.ripple - dt * 1.3);
@@ -7412,9 +7903,10 @@ void main() {
 
     function press(act) {
       TeaAudio.start();
+      if (S.resetT >= 0) return; // 换新茶的动作期间不接操作
       if (act === 'fan') S.fanOn = true;
       else if (act === 'pour') { if (!S.done) S.pourHold = true; }
-      else if (act === 'sip') { if (!sip() && S.level > 0.02 && S.sips >= 3) note('这一泡已饮尽', 2); }
+      else if (act === 'sip') { if (!sip() && S.sips > 0 && S.level <= 0.03) note('这一泡已饮尽', 2); }
       else if (act === 'reset') { if (S.done || S.level > 0.02 || S.infusion > 1) reset(); }
     }
     function release() { S.fanOn = false; S.pourHold = false; }
@@ -7527,17 +8019,26 @@ void main() {
       room.windowUniforms.uFire.value = f;
       room.windowUniforms.uFog.value = S.fog;
 
-      // 收束后茶叶罐轻轻呼吸暖光、冒一缕茶香，指给玩家「点这里换新茶」
+      // 收束后茶叶罐朝炉一侧的暖光轻轻呼吸，指给玩家「点这里换新茶」
       const cue = S.done ? 0.6 + 0.4 * Math.sin(time * 2.2) : 0;
       room.caddyMat.emissive.setRGB(0.02 * cue, 0.011 * cue, 0.004 * cue);
       caddyGlow.intensity = 0.02 * cue;
 
-      // 换新茶时罐盖抬起、倾身，再合上
+      // 换新茶：茶叶罐离席移到茶盏上方，掀盖倾身倒出新茶，再合盖归位
       const rt = S.resetT;
-      const open = rt < 0 ? 0 : rt < 0.6 ? smooth(Math.min(1, rt / 0.24)) : 1 - smooth(clamp((rt - 0.6) / 0.34, 0, 1));
-      room.caddyLid.position.y = 0.08 + open * 0.014;
-      room.caddyLid.rotation.z = open * 0.32;
-      room.caddyLid.position.x = -open * 0.004;
+      let go = 0;
+      let tip = 0;
+      if (rt >= 0) {
+        go = rt < 0.12 ? 0 : rt < 0.55 ? smooth((rt - 0.12) / 0.43) : rt < 1.05 ? 1 : rt < 1.45 ? 1 - smooth((rt - 1.05) / 0.4) : 0;
+        tip = rt > 0.45 && rt < 1.1 ? smooth(Math.min(1, (rt - 0.45) / 0.18)) * (1 - smooth(clamp((rt - 0.98) / 0.12, 0, 1))) : 0;
+      }
+      room.setCaddyPose(go, tip, tea.center.x + 0.062, tea.center.z);
+      tea.state.leavesHidden = rt >= 0.1 && rt < 1.25;
+      tea.state.dropT = rt >= 0.6 && rt < 1.3 ? rt - 0.6 : -1;
+      if (tea.state.dropT >= 0) {
+        room.caddy.updateMatrixWorld(true);
+        tea.state.dropFrom.set(0, 0.078, 0).applyMatrix4(room.caddy.matrixWorld);
+      }
 
       // 蒸汽
       steamBowl.x = tea.center.x;
@@ -7549,21 +8050,6 @@ void main() {
       steamSpout.y = kettle.tipWorld.y;
       steamSpout.z = kettle.tipWorld.z;
       steamSpout.rate = 24 * clamp((S.heat - 0.45) / 0.55, 0, 1);
-      steamCaddy.x = room.caddy.position.x;
-      steamCaddy.y = ground + 0.09;
-      steamCaddy.z = room.caddy.position.z;
-      steamCaddy.rate = S.done ? 3 : 0;
-      if (rt >= 0 && rt < 0.34) {
-        // 一团茶香雾自罐口飘向茶盏
-        steamCaddy.rate = 46;
-        steamCaddy.vx = (tea.center.x - room.caddy.position.x) * 1.1;
-        steamCaddy.vy = 0.012;
-        steamCaddy.life = 1.3;
-      } else {
-        steamCaddy.vx = 0;
-        steamCaddy.vy = 0.035;
-        steamCaddy.life = 2.4;
-      }
       steam.update(dt, time, warm, viewH / (2 * Math.tan((camera.fov * Math.PI) / 360)));
 
       // 镜头：随暖意极轻地推近；指针带来一点视差
