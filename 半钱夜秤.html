@@ -113,6 +113,7 @@ html, body {
   position: absolute; z-index: 20; min-width: 132px; padding: 9px 13px 8px; border-radius: 2px; pointer-events: none;
   transform: translate(-50%, -100%) rotate(0.6deg); transition: opacity 0.12s ease;
 }
+.tag.side { transform: translate(-50%, -50%) rotate(-0.6deg); }
 .tag-name { font-size: 26px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink); }
 .tag-line { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
 .tag-tip { font-size: 12px; color: var(--zhu); margin-top: 4px; letter-spacing: 0.04em; }
@@ -5801,7 +5802,7 @@ void main() {
     function updateSlip(data) { T.drawSlip(slipCv, data); slipTex.needsUpdate = true; }
 
     /* ── 物理与姿态 ─────────────────────────────────────── */
-    const st = { theta: 0, omega: 0, net: 0, target: 0, settle: 0 };
+    const st = { theta: 0, omega: 0, net: 0, target: 0, settle: 0, calm: 0 };
     function computeNet() {
       let l = heap.L, r = heap.R;
       weights.forEach(w => { if (w.pan === 'L') l += w.mass; else if (w.pan === 'R') r += w.mass; });
@@ -5817,7 +5818,9 @@ void main() {
     function update(t, dt) {
       st.net = computeNet();
       st.target = 0.245 * Math.tanh(st.net * 0.9);   // 约 ±14°，越接近平衡越灵敏
-      const k = 26, c = 4.2;
+      // 清盘 / 归盒时改成临界阻尼：横梁平稳回正，不左右甩
+      const k = 26, c = st.calm > 0 ? 2 * Math.sqrt(k) * 1.15 : 4.2;
+      if (st.calm > 0) st.calm -= dt;
       const sub = Math.max(1, Math.ceil(dt / 0.008));
       for (let i = 0; i < sub; i++) {
         const h = dt / sub;
@@ -5852,7 +5855,7 @@ void main() {
     function fly(from, to, color, delay, dur, onDone, peak) {
       const f = flyers.find(o => o.t >= 1 && o.delay <= 0) || flyers[0];
       f.mesh.material.color.set(color); f.mesh.geometry.dispose();
-      f.mesh.geometry = HERB_DEF[herbType].powder ? new THREE.SphereGeometry(0.022, 8, 6) : HERB_DEF[herbType].geo();
+      f.mesh.geometry = HERB_DEF[herbType].powder ? new THREE.SphereGeometry(0.013, 8, 6) : HERB_DEF[herbType].geo();
       f.from.copy(from); f.to.copy(to); f.t = 0; f.delay = delay || 0; f.dur = dur || 0.5; f.onDone = onDone || null; f.peak = peak || 0.4;
       f.mesh.visible = false;
     }
@@ -5877,7 +5880,7 @@ void main() {
     return {
       root, S, PIVOT_Y, HALF, HANG, CASE, SLIP, pans, weights, st, heap, mounds, chips,
       setHerbType, setHerb, refreshHeap, updateSlip, slipG, update: (t, dt) => { update(t, dt); updateFlyers(dt); },
-      fly, cancelFlyers, HERB_DEF,
+      fly, cancelFlyers, HERB_DEF, calm(t) { st.calm = t; },
       /** 窄屏时把砝码盒挪到天平近前，砝码的归位点跟着走 */
       setCasePos(x, z, ry) {
         CASE.set(x, 0, z); caseG.position.copy(CASE); caseG.rotation.y = ry;
@@ -6428,8 +6431,24 @@ void main() {
     seal.rotation.x = -Math.PI / 2; seal.position.set(0.34, 0.039, -0.12); seal.rotation.z = 0.12;
     const knot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), ropeMat); knot.position.set(0.25, 0.035, -0.25);
     root.add(ropeA, ropeB, seal, knot);
+    // 收束用的铜药匙：从秤盘把最后一味舀到纸上倾倒
+    const pour = new THREE.Group();
+    const pb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), env.brassMat);
+    pb.scale.set(1, 0.6, 1.35); pb.castShadow = true;
+    const ph = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, 0.26), env.brassMat);
+    ph.position.set(0, 0.012, -0.24); ph.castShadow = true;
+    pour.add(pb, ph); pour.visible = false;
+    env.scene.add(pour);
+    // 木印：落下再抬起，留下朱印
+    const stampTool = new THREE.Group();
+    const sb = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.07, 0.17), new THREE.MeshStandardMaterial({ color: 0x3a2416, roughness: 0.6 }));
+    sb.castShadow = true;
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.55 }));
+    sh.position.y = 0.095; sh.castShadow = true;
+    stampTool.add(sb, sh); stampTool.visible = false; stampTool.rotation.y = 0.12;
+    root.add(stampTool);
 
-    const st = { phase: 'idle', t: 0, onEvent: null, count: 0, baseY: 0.3, baseXZ: 0.62 };
+    const st = { phase: 'idle', t: 0, onEvent: null, count: 0, baseY: 0.3, baseXZ: 0.62, from: new THREE.Vector3(), to: new THREE.Vector3(), took: false, dropped: 0 };
     /** 新的一剂：换一张空纸 */
     function resetHeap() { st.count = 0; heap.visible = false; heap.scale.set(1, 0.32, 1); heap.position.set(0, 0.03, 0); }
     /** 一味称准：纸上的药堆高一层 */
@@ -6448,10 +6467,14 @@ void main() {
       resetHeap();
       ropeA.visible = ropeB.visible = seal.visible = knot.visible = false;
       ropeA.scale.set(1, 1, 1); ropeB.scale.set(1, 1, 1);
+      pour.visible = false; stampTool.visible = false;
     }
-    /** 开始折包：保留纸上已经倒好的药堆，不清空 */
-    function start(onEvent) {
-      st.phase = 'paper'; st.t = 0; st.onEvent = onEvent;
+    /** 开始收束：先用药匙把秤盘里的最后一味舀到纸上倾倒，再折包；from 为秤盘位置 */
+    function start(onEvent, from) {
+      st.phase = 'scoop'; st.t = 0; st.onEvent = onEvent; st.took = false; st.dropped = 0;
+      st.to.copy(root.position).add(new THREE.Vector3(0.02, 0.5, 0.02));
+      if (from) st.from.copy(from).add(new THREE.Vector3(0, 0.16, 0)); else st.from.copy(st.to);
+      pour.position.copy(st.from); pour.rotation.set(0, 0.6, 0); pour.visible = !!from;
       fxTop.rotation.z = 0; fxBot.rotation.z = 0; botG.rotation.x = 0;
       ropeA.visible = ropeB.visible = seal.visible = knot.visible = false;
       ropeA.scale.set(1, 1, 1); ropeB.scale.set(1, 1, 1);
@@ -6460,8 +6483,21 @@ void main() {
     function update(dt) {
       if (st.phase === 'idle' || st.phase === 'done') return;
       st.t += dt;
-      const ev = n => { if (st.onEvent) st.onEvent(n); };
-      if (st.phase === 'paper' && st.t > 0.9) { st.phase = 'fold'; st.t = 0; ev('fold'); }
+      const ev = (n, x, y) => { if (st.onEvent) st.onEvent(n, x, y); };
+      if (st.phase === 'scoop') {
+        const a = Math.min(1, st.t / 0.7), b = Math.max(0, Math.min(1, (st.t - 0.7) / 0.5)), c = Math.max(0, Math.min(1, (st.t - 1.4) / 0.45));
+        const k = ease(a);
+        pour.position.lerpVectors(st.from, st.to, k);
+        pour.position.y += Math.sin(k * Math.PI) * 0.28;
+        pour.rotation.z = -1.15 * ease(b) * (1 - ease(c));     // 药匙倾过去再收回
+        if (st.t > 0.68 && !st.took) { st.took = true; ev('take'); }
+        if (st.t > 0.8 && st.dropped < 8 && st.t > 0.8 + st.dropped * 0.055) {
+          st.dropped += 1;
+          ev('drop', st.dropped, pour.position.clone().add(new THREE.Vector3(0.05, -0.02, 0)));
+        }
+        if (st.t > 1.9) { pour.visible = false; st.phase = 'paper'; st.t = 0; ev('paper'); }
+      }
+      else if (st.phase === 'paper' && st.t > 0.35) { st.phase = 'fold'; st.t = 0; ev('fold'); }
       else if (st.phase === 'fold') {
         const a = Math.min(1, st.t / 0.75), b = Math.max(0, Math.min(1, (st.t - 0.85) / 0.75));
         fxTop.rotation.z = fxBot.rotation.z = -Math.PI * ease(a);
@@ -6477,17 +6513,17 @@ void main() {
       } else if (st.phase === 'string') {
         const k = ease(Math.min(1, st.t / 0.5));
         ropeA.scale.set(k, 1, 1); ropeB.scale.set(1, 1, k);
-        if (st.t > 0.8) { st.phase = 'stamp'; st.t = 0; seal.visible = true; ev('stamp'); }
+        if (st.t > 0.8) { st.phase = 'stamp'; st.t = 0; stampTool.visible = true; ev('stamp'); }
       } else if (st.phase === 'stamp') {
-        const k = Math.min(1, st.t / 0.18);
-        seal.position.y = 0.039 + (1 - k) * 0.12;
-        seal.scale.setScalar(1 + (1 - k) * 0.5);
-        if (st.t > 0.7) { st.phase = 'done'; ev('done'); }
+        const k = Math.min(1, st.t / 0.2), up = Math.max(0, Math.min(1, (st.t - 0.34) / 0.35));
+        stampTool.position.set(0.34, 0.039 + 0.035 + (1 - k) * 0.5 + up * 0.6, -0.12);
+        seal.visible = st.t > 0.19;
+        if (st.t > 0.8) { stampTool.visible = false; st.phase = 'done'; ev('done'); }
       }
     }
     reset();
     /** 新倒上的一味把纸上的药堆往它的颜色拉一点 */
-    function tintHeap(hex) { heap.material.color.lerp(new THREE.Color(hex), 0.5); }
+    function tintHeap(hex) { heap.material.color.lerp(new THREE.Color(hex), st.count > 0.05 ? 0.6 : 1); }
     return { root, start, update, reset, resetHeap, addHeap, tintHeap, st };
   }
 
@@ -6583,16 +6619,32 @@ void main() {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { t.className = 'toast' + (kind ? ' ' + kind : ''); }, ms || 3600);
     },
-    tag(info, x, y) {
+    /** 药签浮层；avoid 为需要避开的圆（秤盘），卡片压到就改放到指针左右两侧 */
+    tag(info, x, y, avoid) {
       const t = $('tag');
       if (!info) { t.hidden = true; return; }
       $('tag-name').textContent = info.name;
       $('tag-line').textContent = info.line || '';
       $('tag-tip').textContent = info.tip || '';
       t.hidden = false;
-      const w = t.offsetWidth, h = t.offsetHeight;
-      const px = Math.max(w / 2 + 8, Math.min(window.innerWidth - w / 2 - 8, x));
-      const py = Math.max(h + 10, Math.min(window.innerHeight - 8, y - 14));
+      const w = t.offsetWidth, h = t.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+      let px = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x));
+      let py = Math.max(h + 10, Math.min(H - 8, y - 14));
+      let side = false;
+      if (avoid && avoid.length) {
+        const hits = avoid.some(c => {
+          const dx = Math.max(Math.abs(c.x - px) - w / 2, 0), dy = Math.max(Math.abs(c.y - (py - h / 2)) - h / 2, 0);
+          return dx * dx + dy * dy < c.r * c.r;
+        });
+        if (hits) {
+          const left = avoid.every(c => x <= c.x);
+          px = left ? x - w / 2 - 24 : x + w / 2 + 24;
+          px = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, px));
+          py = Math.max(h / 2 + 8, Math.min(H - h / 2 - 8, y));
+          side = true;
+        }
+      }
+      t.className = side ? 'tag side' : 'tag';
       t.style.left = px + 'px'; t.style.top = py + 'px';
     },
     setMuted(m) { const b = $('btn-mute'); b.setAttribute('aria-pressed', m ? 'true' : 'false'); b.textContent = m ? '静' : '声'; },
@@ -6769,17 +6821,18 @@ void main() {
       } else if (e.type === 'pinch') {
         sc.setHerb('L', e.massL); sc.setHerb('R', e.massR); AUDIO.pinch(); UI.renderTally(puzzle);
       } else if (e.type === 'clear') {
-        sc.setHerb('L', 0); sc.setHerb('R', 0); UI.renderTally(puzzle);
+        sc.setHerb('L', 0); sc.setHerb('R', 0); sc.calm(0.9); UI.renderTally(puzzle);
       } else if (e.type === 'weightsHome') {
         sc.weights.forEach(w => { if (w.pan) { w.pan = null; w.hop = 0; } });
+        sc.calm(0.9);
       } else if (e.type === 'itemDone') {
         AUDIO.itemDone();
         UI.renderSlip(puzzle); sc.updateSlip(puzzle.slipData());
         const it = puzzle.current().items[puzzle.item - 1];
-        UI.toast((it ? it.name : '') + ' · ' + (it ? it.text : '') + '，称准了，入包。', null, 2600);
+        UI.toast((it ? it.name : '') + ' · ' + (it ? it.text : '') + (e.split ? '，分出来了。' : '，称准了，入包。'), null, 2600);
         closeDrawer();
-        pack('L', it ? it.name : '甘草');
-        if (e.split) sc.setHerb('R', 0);
+        // 最后一味留在秤盘里，收束时由药匙舀到纸上
+        if (e.split) sc.setHerb('R', 0); else pack('L', it ? it.name : '甘草');
       } else if (e.type === 'stageClear') {
         AUDIO.stageClear();
         UI.toast('第' + cn(e.stage + 1) + '剂齐了。', null, 2200);
@@ -6810,8 +6863,7 @@ void main() {
     UI.renderSlip(puzzle); sc.updateSlip(puzzle.slipData());
     UI.toast('药已称齐。包起来。', null, 3600);
     setMode('finale');
-    // 等最后一味药落到纸上再开始折（飞屑约 1.1 秒落定）
-    setTimeout(() => finale.start(onFinale), 1600);
+    setTimeout(() => finale.start(onFinale, sc.pans.L.pos.clone()), 1300);
   }
   /** 称准的一味从秤盘倒到包药纸上 */
   function pack(key, herb) {
@@ -6822,11 +6874,21 @@ void main() {
     for (let i = 0; i < 8; i++) {
       // 每片碎屑落定都让药堆长一点，不再是最后整堆切出来
       sc.fly(from, to.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.24, 0, (Math.random() - 0.5) * 0.24)), color, i * 0.05, 0.55 + Math.random() * 0.2,
-        () => { finale.addHeap(0.125); if (i === 7) { sc.setHerb(key, 0); AUDIO.pour(); } }, 0.45);
+        () => { finale.addHeap(0.125); if (i === 7) { sc.setHerb(key, 0); sc.calm(0.9); AUDIO.pour(); } }, 0.45);
     }
   }
-  function onFinale(n) {
-    if (n === 'fold') { AUDIO.paper(); }
+  function onFinale(n, a, b) {
+    if (n === 'take') {
+      // 药匙把最后一味从秤盘取走
+      const last = BQPuzzle.STAGES[BQPuzzle.STAGES.length - 1].items[0];
+      sc.setHerb('L', 0); sc.calm(1.0);
+      finale.tintHeap(sc.HERB_DEF[last.name].color);
+      AUDIO.scoop();
+    } else if (n === 'drop') {
+      const last = BQPuzzle.STAGES[BQPuzzle.STAGES.length - 1].items[0];
+      const to = finale.root.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.22, 0.08, (Math.random() - 0.5) * 0.22));
+      sc.fly(b, to, sc.HERB_DEF[last.name].color, 0, 0.42, () => { finale.addHeap(0.125); if (a === 8) AUDIO.pour(); }, 0.02);
+    } else if (n === 'fold') { AUDIO.paper(); }
     else if (n === 'string') { AUDIO.wood(); }
     else if (n === 'stamp') { AUDIO.stamp(); warmthGoal = 1; }
     else if (n === 'done') {
@@ -7078,7 +7140,9 @@ void main() {
       hover = p;
       const info = hoverInfo(p);
       canvas.classList.toggle('point', !!info);
-      UI.tag(info, ev.clientX, ev.clientY);
+      // 药签别压住秤盘：把两只盘在屏幕上的位置传过去
+      const avoid = info ? ['L', 'R'].map(k => { const pr = sc.pans[k].pos, c = screenOf(pr.x, pr.y - 0.04, pr.z), e2 = screenOf(pr.x + 0.52, pr.y - 0.04, pr.z); return { x: c[0], y: c[1], r: Math.hypot(e2[0] - c[0], e2[1] - c[1]) }; }) : null;
+      UI.tag(info, ev.clientX, ev.clientY, avoid);
     });
 
     const finish = ev => {
