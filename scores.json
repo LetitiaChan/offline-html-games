@@ -79,6 +79,32 @@
       }
     },
     {
+      "file": "木版印春.html",
+      "title": "木版印春",
+      "category": "新年快乐",
+      "total": 91.1,
+      "breakdown": {
+        "visual": 26.89,
+        "gameplay": 23.11,
+        "audio": 13.5,
+        "craft": 18.04,
+        "creativity": 9.55
+      },
+      "note": "最值得留下的一刻是亲手完成三版套印并蘸朱砂落印的瞬间：红金光波荡开、纸上三羊伴着竹笛与古筝跃出立轴并投下光影，以及此前拓印中途捏角斜揭验墨、松手落回补拓的真实手作触感；最影响体验的限制是终幕跃出的立体三羊呈带轻微锯齿边缘的平面立片质感、画底动态水纹带横切山峦略显生硬，且水仙与红果配景偏简模，近看与高水准的梨木雕版存在一定工艺落差。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T02:51:12+08:00",
+        "session": "16aa4d14-2fb0-4a36-b36c-fe0684cb7d7e",
+        "artifact": "126b06d00189883532bc8f02bd9c86bdb6b4860e57fec882152b5ed74ba42e62",
+        "evidence": "3d666f721bb9bf56da27622f435c8a4f06136d29ac0155598a92d7673b2e39bc"
+      }
+    },
+    {
       "file": "铁树开花.html",
       "title": "铁树开花",
       "category": "新年快乐",
@@ -102,32 +128,6 @@
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
         "evidence": "b8245b0fb98ec8838facfb4069bd94f5347ca9692eeba142adbfaa1e3944e9c3"
-      }
-    },
-    {
-      "file": "木版印春.html",
-      "title": "木版印春",
-      "category": "新年快乐",
-      "total": 85.6,
-      "breakdown": {
-        "visual": 25.36,
-        "gameplay": 22.34,
-        "audio": 12.45,
-        "craft": 16.42,
-        "creativity": 9.05
-      },
-      "note": "最难忘的一刻是手动推拓并斜揭纸角，宣纸 3D 卷起翻正落上晾画板，反雕字画瞬间显正且忠实保留了手拓深浅墨韵，伴随撕纸声、五声拨弦与木版换响极具年节手作仪式感；最影响体验的限制是滚墨与推拓等高频绘制环节掉帧卡顿明显，且墨辊归位会竖卡木架、手柄在左缘被裁切。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "reviewedAt": "2026-12-28T09:37:07+08:00",
-        "session": "d0348973-a788-4b4e-b952-74b544c6c211",
-        "artifact": "991a49ddca7fcd11abb95bf54ecaa40ba916293f8419e1882b7d1c30bbaf5b86",
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "88eea6459eb83f72687d183b4227d4f6d3f1e8af98671637b0be42878e6739b6"
       }
     },
     {
