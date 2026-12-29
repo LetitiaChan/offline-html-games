@@ -4816,7 +4816,7 @@ void main() {
   function toTexture(cv, opts = {}) {
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = opts.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-    t.anisotropy = opts.aniso || 8;
+    t.anisotropy = opts.aniso || 16;
     if (opts.repeat) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(opts.repeat[0], opts.repeat[1]);
@@ -6877,11 +6877,43 @@ void main() {
     }
   `;
 
+  const FXAA_FRAG = `
+    precision highp float;
+    uniform sampler2D tSrc;
+    uniform vec2 uTexel;
+    in vec2 vUv;
+    out vec4 fragColor;
+
+    float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+    void main() {
+      vec3 rgbNW = texture(tSrc, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
+      vec3 rgbNE = texture(tSrc, vUv + vec2( 1.0, -1.0) * uTexel).rgb;
+      vec3 rgbSW = texture(tSrc, vUv + vec2(-1.0,  1.0) * uTexel).rgb;
+      vec3 rgbSE = texture(tSrc, vUv + vec2( 1.0,  1.0) * uTexel).rgb;
+      vec3 rgbM  = texture(tSrc, vUv).rgb;
+      float lNW = lum(rgbNW), lNE = lum(rgbNE), lSW = lum(rgbSW), lSE = lum(rgbSE), lM = lum(rgbM);
+      float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+      float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+      vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), ((lNW + lSW) - (lNE + lSE)));
+      float dirReduce = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+      float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+      dir = clamp(dir * rcpDirMin, vec2(-8.0), vec2(8.0)) * uTexel;
+      vec3 rgbA = 0.5 * (texture(tSrc, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture(tSrc, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+      vec3 rgbB = rgbA * 0.5 + 0.25 * (texture(tSrc, vUv + dir * -0.5).rgb + texture(tSrc, vUv + dir * 0.5).rgb);
+      float lB = lum(rgbB);
+      fragColor = vec4((lB < lMin || lB > lMax) ? rgbA : rgbB, 1.0);
+    }
+  `;
+
   const MIPS = 5;
 
   class PostChain {
-    constructor(renderer) {
+    constructor(renderer, opts = {}) {
       this.renderer = renderer;
+      const maxSamples = (renderer.capabilities && renderer.capabilities.maxSamples) || 0;
+      this.samples = Math.min(opts.samples != null ? opts.samples : 4, maxSamples);
+      this.fxaa = opts.fxaa !== false;
       this.width = 1;
       this.height = 1;
       this.hdr = !!(
@@ -6902,9 +6934,17 @@ void main() {
         generateMipmaps: false
       };
 
-      this.sceneRT = new THREE.WebGLRenderTarget(1, 1, { ...base, depthBuffer: true });
+      // 场景 RT 开 MSAA：几何硬边（卡片、雪坡、书脊）在斜角下不再出现阶梯锯齿
+      this.sceneRT = new THREE.WebGLRenderTarget(1, 1, { ...base, depthBuffer: true, samples: this.samples });
       this.sceneRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
       this.sceneRT.texture.name = 'sceneRT';
+      this.ldrRT = new THREE.WebGLRenderTarget(1, 1, { ...base, type: THREE.UnsignedByteType, depthBuffer: false });
+      this.ldrRT.texture.colorSpace = THREE.NoColorSpace;
+      this.ldrRT.texture.name = 'ldrRT';
+      this.fxaaPass = this.makePass(FXAA_FRAG, {
+        tSrc: { value: null },
+        uTexel: { value: new THREE.Vector2() }
+      });
 
       this.down = [];
       this.up = [];
@@ -6965,7 +7005,7 @@ void main() {
         uVignette: { value: 0.5 },
         uGrain: { value: 0.022 },
         uFade: { value: 1.0 },
-        uCA: { value: 0.012 },
+        uCA: { value: 0.0035 },
         uSaturation: { value: 1.06 },
         uContrast: { value: 1.04 },
         uNear: { value: 0.1 },
@@ -6983,7 +7023,7 @@ void main() {
         bloomKnee: 0.22,
         vignette: 0.5,
         grain: 0.022,
-        ca: 0.012,
+        ca: 0.0035,
         saturation: 1.06,
         contrast: 1.04,
         fade: 1.0,
@@ -7031,7 +7071,9 @@ void main() {
       }
       const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
       this.dofRT.setSize(hw, hh);
+      this.ldrRT.setSize(w, h);
       this.finalPass.uniforms.uResolution.value.set(w, h);
+      this.fxaaPass.uniforms.uTexel.value.set(1 / w, 1 / h);
     }
 
     blit(material, target) {
@@ -7106,7 +7148,13 @@ void main() {
       f.uFocus.value = focusZ;
       f.uDofBias.value = p.dofBias;
       f.uDofFalloff.value = p.dofFalloff;
-      this.blit(this.finalPass, null);
+      if (this.fxaa) {
+        this.blit(this.finalPass, this.ldrRT);
+        this.fxaaPass.uniforms.tSrc.value = this.ldrRT.texture;
+        this.blit(this.fxaaPass, null);
+      } else {
+        this.blit(this.finalPass, null);
+      }
     }
 
     dispose() {
@@ -7115,7 +7163,8 @@ void main() {
       for (const t of this.down) t.dispose();
       for (const t of this.up) t.dispose();
       this.dofRT.dispose();
-      for (const m of [this.prefilter, this.downPass, this.upPass, this.dofPass, this.finalPass]) m.dispose();
+      this.ldrRT.dispose();
+      for (const m of [this.prefilter, this.downPass, this.upPass, this.dofPass, this.finalPass, this.fxaaPass]) m.dispose();
       this.quad.geometry.dispose();
     }
   }
@@ -9312,7 +9361,7 @@ void main() {
       candyStripe: Tex.candyStripe()
     };
 
-    const post = usePost ? new PostChain(renderer) : null;
+    const post = usePost ? new PostChain(renderer, { samples: lowQ ? 2 : 4 }) : null;
     const M = Props.makeMaterials(shared);
     const stage = Stage.build({ scene, renderer, tex: { wood: fx.wood, bokeh: fx.bokeh, snowSprite: fx.snowTex }, fx, shared, M });
 
@@ -9830,8 +9879,8 @@ void main() {
       const t = S.time;
       // pointer / idle / user offsets only apply once open (mild in closed)
       const openK = S.phase === 'open' ? 1 : S.phase === 'closed' ? 0.55 : 0.0;
-      const idleYaw = Math.sin(t * 0.21) * 0.05 + Math.sin(t * 0.11 + 1.3) * 0.025;
-      const idlePitch = Math.sin(t * 0.16 + 0.5) * 0.012;
+      const idleYaw = Math.sin(t * 0.21) * 0.03 + Math.sin(t * 0.11 + 1.3) * 0.015;
+      const idlePitch = Math.sin(t * 0.16 + 0.5) * 0.007;
       const parYaw = pointer.seen ? -pointer.nx * 0.055 : 0;
       const parPitch = pointer.seen ? pointer.ny * 0.03 : 0;
 
@@ -10495,9 +10544,10 @@ void main() {
           if (tt < 2.5) p = ease.inOutSine(clamp(tt / 2.5, 0, 1));
           else if (tt < 3.5) p = 1 - ease.inOutCubic(clamp((tt - 2.5) / 1.0, 0, 1));
           else { p = 0; FX.sleighT = -1; }
-          g.position.x = lerp(sleighRest.x, 0.02, p);
+          // 雪橇只在右页画幅内滑翔：越过书脊会被对面的左页纸面截断
+          g.position.x = lerp(sleighRest.x, 0.66, p);
           g.position.y = sleighRest.y + Math.sin(Math.PI * p) * 0.34 + Math.sin(t * 1.6) * 0.02 * (1 - p);
-          g.position.z = sleighRest.z + Math.sin(Math.PI * p) * 0.05;
+          g.position.z = sleighRest.z + Math.sin(Math.PI * p) * 0.13;
           g.rotation.z = -Math.sin(Math.PI * p) * 0.10;
           g.rotation.y = -Math.sin(Math.PI * p) * 0.35;
         } else {
@@ -10617,6 +10667,7 @@ void main() {
     };
 
     // ── input handling ──────────────────────────────────────────────────
+    let pendingTap = null;
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     function pick(clientX, clientY) {
@@ -10710,7 +10761,17 @@ void main() {
         if (S.phase === 'opening') { skipOpening(); return; }
         if (S.phase === 'open') {
           const id = pick(e.clientX, e.clientY);
-          if (id) trigger(id);
+          if (id) {
+            // 单击延迟 260ms 再触发：紧跟的第二击会被双击复位取消，避免复位视角时误触场景物件
+            const now = performance.now();
+            const isSecond = pendingTap && (now - pendingTap.t) < 300 && Math.hypot(e.clientX - pendingTap.x, e.clientY - pendingTap.y) < 26;
+            if (pendingTap) { clearTimeout(pendingTap.timer); pendingTap = null; }
+            if (!isSecond) {
+              const rec = { t: now, x: e.clientX, y: e.clientY, timer: 0, id };
+              rec.timer = setTimeout(() => { if (pendingTap === rec) { pendingTap = null; trigger(rec.id); } }, 260);
+              pendingTap = rec;
+            }
+          }
         }
       }
     };
@@ -10723,6 +10784,7 @@ void main() {
       user.tZoom = clamp(user.tZoom * (1 + e.deltaY * 0.0009), 0.8, 1.3);
     }, { passive: false });
     canvas.addEventListener('dblclick', () => {
+      if (pendingTap) { clearTimeout(pendingTap.timer); pendingTap = null; }
       user.tYaw = 0; user.tPitch = 0; user.tZoom = 1; user.vYaw = 0; user.vPitch = 0;
     });
 
