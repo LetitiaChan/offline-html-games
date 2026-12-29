@@ -261,6 +261,32 @@
       }
     },
     {
+      "file": "松风煮茶.html",
+      "title": "松风煮茶",
+      "category": "茶席",
+      "total": 86.6,
+      "breakdown": {
+        "visual": 25.35,
+        "gameplay": 21.05,
+        "audio": 13.7,
+        "craft": 17.68,
+        "creativity": 8.8
+      },
+      "note": "最值得留下的一刻是持续扇旺炭火后，铁壶内由幽微「松风」渐转为滚沸盖颤、暖光壶影斜铺竹席并提壶注出升调热汤的沉浸视听体验；最影响体验的限制是「水将沸，听松风」及第二泡「再注水」的阶段提示未与水温实时冷却保持一致，容易误导玩家提前停火或过早注出寡淡茶汤。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T13:28:06+08:00",
+        "session": "3be876c2-30d6-45fb-8f70-f90eeaf13498",
+        "artifact": "31bddfc5d7d6efd2657ea8858fc13a407c20bca2a1f8d47f0cddf1619fcbd4ac",
+        "evidence": "e75ca88ff642fa4a111e32952fec3552afd4665882c0201de6ce007931dcc92b"
+      }
+    },
+    {
       "file": "糖霜小屋.html",
       "title": "糖霜小屋",
       "category": "圣诞贺卡",
@@ -391,6 +417,32 @@
       }
     },
     {
+      "file": "The Last Light.html",
+      "title": "The Last Light",
+      "category": "解谜",
+      "total": 90.2,
+      "breakdown": {
+        "visual": 27.07,
+        "gameplay": 22.09,
+        "audio": 14.0,
+        "craft": 17.92,
+        "creativity": 9.15
+      },
+      "note": "最值得留下的一刻是第十二块拼图合拢后，接缝悄然消融、泛黄旧照苏醒为彩色黎明，灯塔的立体体积光束穿透画框照亮现实书桌，伴随升华的钢琴与弦乐还能直接步入光束旋转的实时照片世界；最影响体验的一处限制是进入照片内部后建筑与海崖偏简化建模且无法拖拽旋转探索，加之整体为单幅固定拼图、错放至框沿时凸耳会轻微穿入木框。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T13:18:25+08:00",
+        "session": "f2721bf4-c3cc-4261-bc26-c2a3c01d887e",
+        "artifact": "9626eef4f308060f097ca49658867130e0dfbe3d866fa9875780a4529b2bbaf5",
+        "evidence": "cf4194b9778bee8ebc7534d40e8f22f8817c1114fce6c2d0ff56ee7934b2849a"
+      }
+    },
+    {
       "file": "晴雨石渠.html",
       "title": "晴雨石渠",
       "category": "解谜",
@@ -469,32 +521,6 @@
       }
     },
     {
-      "file": "The Last Light.html",
-      "title": "The Last Light",
-      "category": "解谜",
-      "total": 82.9,
-      "breakdown": {
-        "visual": 25.96,
-        "gameplay": 20.04,
-        "audio": 12.95,
-        "craft": 15.26,
-        "creativity": 8.65
-      },
-      "note": "最值得留下的一刻是第12片归位后镜头缓缓推近，二维旧照里的灯塔突然迸发出扫过木桌的三维金色光束，配以温暖绽放的琶音和弦，真正兑现了“灯火仍燃”的诗意；最影响体验的限制则是将拼片误放到相框错误槽位松手后，拼片会直接沉入不透明相框底板下彻底隐身且无错位反馈，必须凭记忆盲拖才能救回。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T13:01:07+08:00",
-        "session": "80deba5b-89ce-4b9e-873f-ab8b27a794c2",
-        "artifact": "11ec5f1178f61985d864c9e1de05165de371a1d9f20b1262e9ed5f96c6920fd9",
-        "evidence": "f3b0a74874b0c2bde1f262f2b1d3c6243aaaef8f4dacbbb5f4d7130db01aca9b"
-      }
-    },
-    {
       "file": "月潮遗镜.html",
       "title": "月潮遗镜",
       "category": "解谜",
@@ -554,7 +580,6 @@
     "星穹巡礼.html": "待复评",
     "星韵八音盒.html": "待复评",
     "月隐镜庭.html": "待复评",
-    "松风煮茶.html": "待评分",
     "糖画新年.html": "待复评",
     "金笼夜莺.html": "待评分"
   }
