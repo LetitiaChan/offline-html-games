@@ -7790,8 +7790,8 @@ void main() {
         wirePts.push(new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r));
       }
       const wireCurve = new THREE.CatmullRomCurve3(wirePts);
-      const wire = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 210, 0.0032, 4, false),
-        new THREE.MeshStandardMaterial({ color: 0x1b3422, roughness: 0.78, metalness: 0.1 }));
+      const wire = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 210, 0.0022, 4, false),
+        new THREE.MeshStandardMaterial({ color: 0x2b5137, roughness: 0.86, metalness: 0.0 }));
       root.add(wire);
     }
 
@@ -8046,25 +8046,26 @@ void main() {
       snow.castShadow = true; snow.receiveShadow = true;
       g.add(snow);
       // rounded eave lip
-      const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, D + 0.2, 12), M.snow);
+      const lip = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, D + 0.2 - 0.1, 4, 12), M.snow);
       const eaveX = side * (W / 2 + over * ux + nx * 0.045);
       const eaveY = WH + over * uy + ny * 0.062;
       lip.position.set(eaveX, eaveY, 0);
       lip.rotation.x = Math.PI / 2;
       lip.castShadow = true;
       g.add(lip);
-      // icicles under the front eave
+      // icicles under the front eave：只在屋檐雪唇的跨度内（z ∈ ±0.38）排布，别飘出檐端
       const rl = rng(200 + side);
       for (let i = 0; i < 7; i++) {
         const len = 0.05 + rl() * 0.10;
         const ic = new THREE.Mesh(new THREE.ConeGeometry(0.013 + rl() * 0.008, len, 6), M.ice);
-        ic.position.set(eaveX - side * 0.01, eaveY - 0.055 - len / 2, 0.15 + i * 0.055 + (rl() - 0.5) * 0.03);
+        const zc = -0.32 + i * (0.64 / 6) + (rl() - 0.5) * 0.02;
+        ic.position.set(eaveX - side * 0.01, eaveY - 0.055 - len / 2, zc);
         ic.rotation.x = Math.PI;
         g.add(ic);
       }
     }
     // snow ridge cap
-    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, D + 0.2, 12), M.snow);
+    const ridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, D + 0.2 - 0.124, 4, 14), M.snow);
     ridge.rotation.x = Math.PI / 2;
     ridge.position.set(0, WH + RH + 0.065, 0);
     ridge.castShadow = true;
@@ -8508,6 +8509,19 @@ void main() {
       m.castShadow = true;
       g.add(m);
     }
+    // 树尖雪帽 + 三颗暖色小灯，小松树不再光秃秃
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.42, 10, 8), M.snow);
+    cap.scale.set(1, 0.55, 1);
+    cap.position.y = height * 0.89;
+    g.add(cap);
+    const bulbGeo = new THREE.SphereGeometry(0.0075, 6, 5);
+    [[0.2, 0.96], [0.37, 0.76], [0.54, 0.56]].forEach(([fy, rf], k) => {
+      const ang = k * 2.1 + (seed || 1) * 0.37;
+      const rr = radius * rf * 0.98 + 0.004;
+      const b = new THREE.Mesh(bulbGeo, k % 2 ? M.flameSoft : M.flame);
+      b.position.set(Math.cos(ang) * rr, height * fy, Math.sin(ang) * rr);
+      g.add(b);
+    });
     return g;
   }
 
@@ -9406,6 +9420,44 @@ void main() {
      [0.34, 0.74, 0.13, 0.11, 0.32], [0.82, 0.66, 0.11, 0.1, 0.32], [-0.62, 1.04, 0.1, 0.09, 0.32], [0.30, 1.20, 0.1, 0.09, 0.32],
      [-0.30, 1.28, 0.1, 0.09, 0.3], [0.96, 1.18, 0.11, 0.1, 0.3], [0.82, 0.94, 0.13, 0.11, 0.3], [-0.72, 0.62, 0.11, 0.1, 0.3]
     ].forEach(([x, z, rx, rz, op]) => dio.hill.add(Props.makeAOBlob(fx.ao, x, z, rx, rz, op)));
+
+    // 雪地细节：从木屋门口踩向前坡的两行小脚印，以及脚边的几处松软雪堆
+    {
+      const printMat = new THREE.MeshStandardMaterial({
+        color: 0x7f97c6, roughness: 0.96, metalness: 0.0,
+        transparent: true, opacity: 0.88, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+      });
+      const printGeo = new THREE.CircleGeometry(0.031, 10);
+      const printDefs = [[0.49, 0.76], [0.53, 0.83], [0.565, 0.91], [0.60, 1.0], [0.635, 1.09], [0.67, 1.18], [0.70, 1.26]];
+      const prints = new THREE.InstancedMesh(printGeo, printMat, 16);
+      const pd = new THREE.Object3D();
+      let pk = 0;
+      for (let i = 0; i < printDefs.length - 1; i++) {
+        const [x0, z0] = printDefs[i], [x1, z1] = printDefs[i + 1];
+        const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1;
+        const nx = -dz / l, nz = dx / l;
+        for (const s of [-1, 1]) {
+          const x = x0 + dx * 0.5 + nx * 0.032 * s, z = z0 + dz * 0.5 + nz * 0.032 * s;
+          pd.position.set(x, H(x, z) + 0.006, z);
+          pd.rotation.set(-Math.PI / 2, 0, Math.atan2(-dx, -dz));
+          pd.scale.set(0.62, 1, 1);
+          pd.updateMatrix();
+          prints.setMatrixAt(pk++, pd.matrix);
+        }
+      }
+      prints.count = pk;
+      prints.renderOrder = 1;
+      prints.frustumCulled = false;
+      dio.hill.add(prints);
+      [[-0.86, 0.80, 0.085], [-0.16, 0.62, 0.06], [1.30, 1.06, 0.06], [0.42, 1.22, 0.06]].forEach(([mx, mz, mr]) => {
+        const mound = new THREE.Mesh(new THREE.SphereGeometry(mr, 14, 10), M.snow);
+        mound.scale.set(1.4, 0.26, 0.85);
+        mound.position.set(mx, H(mx, mz) + 0.004, mz);
+        mound.receiveShadow = true;
+        dio.hill.add(mound);
+      });
+    }
 
     dio.pond = Props.makePond(M);
     dioRoot.add(dio.pond);
