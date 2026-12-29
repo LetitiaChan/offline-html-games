@@ -8543,10 +8543,6 @@ void main() {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.57), mat);
     plane.userData.interactive = 'sleigh';
     g.add(plane);
-    // thin hanging wire up to the card top
-    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.42, 5), new THREE.MeshBasicMaterial({ color: 0x9aa4b8 }));
-    wire.position.set(0.02, 0.42, 0);
-    g.add(wire);
     // sparkle trail points
     const items = [];
     const rl = rng(31);
@@ -8555,7 +8551,9 @@ void main() {
     }
     const trail = makeGlowPoints(items, fx.flareTex, shared, { twinkle: 1.0, intensity: 0.8 });
     g.add(trail);
-    return { group: g, plane, trail };
+    // 吊线挂点（雪橇顶中央），由 app 每帧从页顶金钉连到这里
+    const anchor = new THREE.Vector3(0.02, 0.25, 0);
+    return { group: g, plane, trail, anchor };
   }
 
 
@@ -9632,6 +9630,29 @@ void main() {
     skyRig.add(sleighCut.group);
     addPop(sleighCut.group, 1.38, 0.7);
     sleighCut.plane.userData.interactive = 'sleigh';
+    // 悬线雪橇的吊线：上端金钉钉在右页顶部，下端每帧连到雪橇顶；起飞时被斜着拉起
+    const sleighWire = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 1, 5), new THREE.MeshBasicMaterial({ color: 0x9aa4b8 }));
+    sleighWire.renderOrder = 2;
+    skyRig.add(sleighWire);
+    const wireTop = new THREE.Vector3(1.10, 2.885, 0.048);
+    const wireTack = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), M.gold);
+    wireTack.position.copy(wireTop);
+    wireTack.scale.set(1, 1, 0.55);
+    skyRig.add(wireTack);
+    const _wA = new THREE.Vector3(), _wB = new THREE.Vector3(), _wD = new THREE.Vector3(), _wUp = new THREE.Vector3(0, 1, 0);
+    function updateSleighWire() {
+      const g = sleighCut.group;
+      sleighWire.visible = g.visible;
+      wireTack.visible = g.visible;
+      if (!g.visible) return;
+      _wA.copy(wireTop);
+      _wB.copy(sleighCut.anchor).applyQuaternion(g.quaternion).add(g.position);
+      _wD.subVectors(_wB, _wA);
+      const len = Math.max(0.001, _wD.length());
+      sleighWire.position.addVectors(_wA, _wB).multiplyScalar(0.5);
+      sleighWire.scale.set(1, len, 1);
+      sleighWire.quaternion.setFromUnitVectors(_wUp, _wD.normalize());
+    }
 
     // diorama snowfall
     const dioSnow = Stage.makeSnowfall(170, { min: [-1.55, 0.25, -0.3], max: [1.55, 2.8, 1.35] }, {
@@ -10557,8 +10578,9 @@ void main() {
           g.rotation.z = Math.sin(t * 1.3 + 0.6) * 0.035;
           g.rotation.y = -0.16 + Math.sin(t * 0.7) * 0.05;
         }
-        // hanging wire stays vertical-ish: cancel group rotation on wire? simple: keep
       }
+      // 吊线末端每帧跟随雪橇（雪橇未弹出时隐藏）
+      updateSleighWire();
 
       // shooting stars
       for (const sh of shooters) {
