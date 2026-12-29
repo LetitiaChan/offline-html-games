@@ -4614,6 +4614,14 @@ void main() {
     return cv;
   }
 
+  /** 画布红通道 → 0..1 高度数组（给 heightToNormal 用） */
+  function heightOf(cv) {
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    const out = new Float32Array(cv.width * cv.height);
+    for (let i = 0; i < out.length; i++) out[i] = d[i * 4] / 255;
+    return out;
+  }
+
   /** 逐像素生成器：fn(u,v,x,y) 返回 [r,g,b,height,rough]，全部 0..1 */
   function bake(w, h, fn, normalStrength) {
     const col = canvas(w, h), rgh = canvas(w, h);
@@ -4725,9 +4733,9 @@ void main() {
       const cell2 = fbm(u * 17 + 3, v * 17, s + 5, 3);
       const crack = Math.abs(cell - 0.5) < 0.006 || Math.abs(cell2 - 0.5) < 0.004 ? 1 : 0;
       const pool = fbm(u * 2.4, v * 2.4, s + 11, 4);
-      const k = 0.92 + pool * 0.10 - crack * 0.13;
-      return [clamp01(c[0] * k), clamp01(c[1] * k), clamp01(c[2] * k), -crack * 0.9, clamp01(0.18 + crack * 0.3 + (pool - 0.5) * 0.06)];
-    }, 1.6);
+      const k = 0.92 + pool * 0.10 - crack * 0.2;
+      return [clamp01(c[0] * k), clamp01(c[1] * k), clamp01(c[2] * k), -crack * 0.3, clamp01(0.18 + crack * 0.3 + (pool - 0.5) * 0.06)];
+    }, 1.2);
   }
 
   /* ── 石臼：花岗岩颗粒 ─────────────────────────────────────── */
@@ -4947,7 +4955,7 @@ void main() {
   }
 
   window.BQTex = {
-    rng, fbm, vnoise, canvas, tex, bake, FONT,
+    rng, fbm, vnoise, canvas, tex, bake, FONT, heightToNormal, heightOf,
     makeWood, makeBrass, makePaper, makeCloth, makeGlaze, makeStone,
     makeWindowPaper, makeLabelAtlas, makeSlipCanvas, drawSlip, makeArcCanvas,
     makeSign, makeSpun, makeGlow, makeFlake
@@ -5398,6 +5406,12 @@ void main() {
       j.position.set(WX0 + 0.35 + i * 0.56, 0.765, WZ + 0.36 + (rnd() - 0.5) * 0.08);
       j.castShadow = true; j.receiveShadow = true;
       win.add(j);
+      // 纸封口与麻绳
+      const capMat = M.paper.clone(); capMat.color.setScalar(0.78 + rnd() * 0.2);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.08, 20), capMat);
+      cap.position.y = 0.54; cap.castShadow = true; j.add(cap);
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.01, 6, 20), new THREE.MeshStandardMaterial({ color: 0xb39a6a, roughness: 0.95 }));
+      tie.rotation.x = Math.PI / 2; tie.position.y = 0.485; j.add(tie);
     }
 
     /* ── 油灯 ───────────────────────────────────────────── */
@@ -5408,6 +5422,15 @@ void main() {
     const lampBody = new THREE.Mesh(new THREE.LatheGeometry(lp, 32), brassMat);
     lampBody.castShadow = true; lampBody.receiveShadow = true;
     lamp.add(lampBody);
+    // 灯芯旋钮、提梁环与承盘
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 10), brassMat);
+    knob.rotation.z = Math.PI / 2; knob.position.set(0.15, 0.5, 0); knob.castShadow = true; lamp.add(knob);
+    const knobCap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.014, 14), brassMat);
+    knobCap.rotation.z = Math.PI / 2; knobCap.position.set(0.215, 0.5, 0); lamp.add(knobCap);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.011, 8, 20), brassMat);
+    handle.position.set(-0.27, 0.33, 0); handle.rotation.y = Math.PI / 2; handle.castShadow = true; lamp.add(handle);
+    const saucer = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.36, 0], [0.4, 0.025], [0.38, 0.03], [0.3, 0.012], [0, 0.012]].map(p => new THREE.Vector2(p[0], p[1])), 32), brassMat);
+    saucer.receiveShadow = true; saucer.castShadow = true; lamp.add(saucer);
     const chimProf = [[0.1, 0.54], [0.15, 0.66], [0.16, 0.8], [0.11, 1.0], [0.085, 1.14], [0.09, 1.2]].map(p => new THREE.Vector2(p[0], p[1]));
     const chimney = new THREE.Mesh(new THREE.LatheGeometry(chimProf, 28), new THREE.MeshPhysicalMaterial({
       color: 0xfff2dc, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.6
@@ -5558,7 +5581,7 @@ void main() {
   const MAX_CHIPS = 220;
 
   function build(env) {
-    const { M, brassMat } = env;
+    const { M, brassMat, brass } = env;
     const root = new THREE.Group();
     const spun = T.makeSpun();
     const panMat = new THREE.MeshStandardMaterial({ map: spun.map, roughnessMap: spun.roughnessMap, normalMap: spun.normalMap, metalness: 1, roughness: 1, color: 0xd8c096, side: THREE.DoubleSide, envMapIntensity: 1.6 });
@@ -5567,6 +5590,11 @@ void main() {
     /* ── 底座与立柱 ─────────────────────────────────────── */
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.8), M.cab);
     base.position.set(S.x, 0.06, S.z); base.castShadow = true; base.receiveShadow = true; root.add(base);
+    // 下层宽台 + 上层黄铜台面：底座不再是光板一块
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.035, 0.96), M.cab);
+    plinth.position.set(S.x, 0.0175, S.z); plinth.castShadow = true; plinth.receiveShadow = true; root.add(plinth);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.01, 0.76), brassMat);
+    plate.position.set(S.x, 0.125, S.z); plate.receiveShadow = true; root.add(plate);
     const pp = [[0.17, 0.12], [0.17, 0.15], [0.1, 0.19], [0.058, 0.27], [0.05, 0.86], [0.08, 0.92], [0.08, 0.98], [0.045, 1.02], [0.045, 1.1], [0.075, 1.14], [0.06, 1.2], [0.02, 1.26], [0, 1.27]].map(p => new THREE.Vector2(p[0], p[1]));
     const pillar = new THREE.Mesh(new THREE.LatheGeometry(pp, 28), brassMat);
     pillar.position.set(S.x, 0, S.z); pillar.castShadow = true; pillar.receiveShadow = true; root.add(pillar);
@@ -5603,6 +5631,9 @@ void main() {
       const g = new THREE.Group();
       const dish = new THREE.Mesh(dishGeo, panMat);
       dish.castShadow = true; dish.receiveShadow = true; g.add(dish);
+      // 盘沿圆唇：受光时有一圈细高光
+      const bead = new THREE.Mesh(new THREE.TorusGeometry(0.515, 0.011, 8, 44), thinBrass);
+      bead.rotation.x = Math.PI / 2; bead.castShadow = true; g.add(bead);
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2 + 0.5;
         const from = new THREE.Vector3(Math.cos(a) * 0.49, 0, Math.sin(a) * 0.49), to = new THREE.Vector3(0, HANG, 0);
@@ -5624,6 +5655,11 @@ void main() {
     root.add(caseG);
     const caseBox = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.2, 0.7), M.cab);
     caseBox.position.y = 0.1; caseBox.castShadow = true; caseBox.receiveShadow = true; caseG.add(caseBox);
+    // 四角铜包角
+    [[-0.7, -0.32], [0.7, -0.32], [-0.7, 0.32], [0.7, 0.32]].forEach(c => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.014, 0.07), brassMat);
+      b.position.set(c[0], 0.207, c[1]); caseG.add(b);
+    });
     const cloth = T.makeCloth(5, [0.10, 0.13, 0.24]);
     const clothMat = new THREE.MeshStandardMaterial({ map: cloth.map, roughnessMap: cloth.roughnessMap, normalMap: cloth.normalMap, roughness: 1 });
     const lining = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.02, 0.58), clothMat);
@@ -5635,13 +5671,30 @@ void main() {
     const weights = WEIGHT_DEF.map((d, i) => {
       const prof = [[0, 0], [d.r * 0.9, 0], [d.r, d.h * 0.04], [d.r, d.h * 0.7], [d.r * 0.9, d.h * 0.76], [d.r * 0.46, d.h * 0.79], [d.r * 0.38, d.h * 0.85], [d.r * 0.52, d.h * 0.91], [d.r * 0.52, d.h * 0.96], [d.r * 0.3, d.h], [0, d.h]].map(p => new THREE.Vector2(p[0], p[1]));
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), brassMat);
+      const wmat = brassMat.clone(); wmat.color.multiplyScalar(0.9 + i * 0.05);   // 每枚旧化程度略有不同
+      const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), wmat);
       body.castShadow = true; body.receiveShadow = true; g.add(body);
-      const cv = T.canvas(128, 128), cx = cv.getContext('2d');
-      cx.font = `700 96px ${T.FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillStyle = 'rgba(18,12,8,0.92)'; cx.fillText(d.label, 64, 68);
-      const mark = new THREE.Mesh(new THREE.PlaneGeometry(d.r * 1.05, d.r * 1.05), new THREE.MeshBasicMaterial({ map: T.tex(cv, { clamp: true }), transparent: true, opacity: 0.8, depthWrite: false }));
-      mark.position.set(0, d.h * 0.37, d.r + 0.002); g.add(mark);
+      // 刻字：筒身正面的薄壳，法线贴图做出凹刻的受光边，底色压暗成旧墨
+      const hc = T.canvas(128, 128), hx = hc.getContext('2d');
+      hx.fillStyle = '#fff'; hx.fillRect(0, 0, 128, 128);
+      hx.font = `700 96px ${T.FONT}`; hx.textAlign = 'center'; hx.textBaseline = 'middle';
+      hx.fillStyle = '#000'; hx.fillText(d.label, 64, 68);
+      // 只在字形范围内显示：同一套黄铜贴图压暗，法线贴图给出凹刻的受光边，看不出贴片边界
+      const ac = T.canvas(128, 128), ax = ac.getContext('2d');
+      ax.fillStyle = '#000'; ax.fillRect(0, 0, 128, 128);
+      ax.font = hx.font; ax.textAlign = 'center'; ax.textBaseline = 'middle';
+      ax.fillStyle = '#fff'; ax.fillText(d.label, 64, 68);
+      const engrave = new THREE.Mesh(
+        new THREE.CylinderGeometry(d.r + 0.0014, d.r + 0.0014, d.h * 0.62, 20, 1, true, -0.62, 1.24),
+        new THREE.MeshStandardMaterial({
+          map: brass.map, roughnessMap: brass.roughnessMap,
+          normalMap: T.tex(T.heightToNormal(T.heightOf(hc), 128, 128, 3.2), { data: true, clamp: true }),
+          normalScale: new THREE.Vector2(3.2, 3.2),
+          alphaMap: T.tex(ac, { clamp: true }), transparent: true, depthWrite: false,
+          color: 0x2a2016, metalness: 1, roughness: 1, envMapIntensity: 0.9
+        })
+      );
+      engrave.position.y = d.h * 0.36; g.add(engrave);
       const home = new THREE.Vector3(-0.42 + i * 0.42, 0.21, 0.02).applyMatrix4(new THREE.Matrix4().makeRotationY(-0.2)).add(CASE);
       const socket = new THREE.Mesh(new THREE.CircleGeometry(d.r * 1.18, 24), new THREE.MeshStandardMaterial({ color: 0x06080f, roughness: 1 }));
       socket.rotation.x = -Math.PI / 2; socket.position.set(-0.42 + i * 0.42, 0.211, 0.02); caseG.add(socket);
@@ -5723,6 +5776,20 @@ void main() {
     const slipG = new THREE.Group();
     slipG.position.copy(SLIP); slipG.rotation.y = 0.14;
     root.add(slipG);
+    // 砚台与毛笔：方子旁边的文房（窄屏机位下在画外）
+    const ink = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.225, 0.02], [0.225, 0.06], [0.195, 0.062], [0.17, 0.036], [0, 0.032]].map(p => new THREE.Vector2(p[0], p[1])), 28),
+      new THREE.MeshStandardMaterial({ color: 0x17130f, roughness: 0.32 }));
+    ink.position.set(-2.15, 0, 1.45); ink.castShadow = true; ink.receiveShadow = true; root.add(ink);
+    const brush = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.013, 0.46, 10), new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.6 }));
+    shaft.rotation.z = Math.PI / 2; shaft.castShadow = true;
+    const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.014, 0.05, 10), new THREE.MeshStandardMaterial({ color: 0x2a1d12, roughness: 0.5 }));
+    ferrule.rotation.z = Math.PI / 2; ferrule.position.x = 0.255;
+    const brushTip = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.085, 10), new THREE.MeshStandardMaterial({ color: 0x120e0b, roughness: 0.4 }));
+    brushTip.rotation.z = -Math.PI / 2; brushTip.position.x = 0.32; brushTip.castShadow = true;
+    brush.add(shaft, ferrule, brushTip);
+    brush.position.set(-1.78, 0.015, 1.62); brush.rotation.y = 0.45;
+    root.add(brush);
     const board = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.03, 1.38), M.cab);
     board.position.y = 0.015; board.castShadow = true; board.receiveShadow = true; slipG.add(board);
     const slipCv = T.makeSlipCanvas();
@@ -6254,6 +6321,7 @@ void main() {
       const d = sc.HERB_DEF[name] || sc.HERB_DEF['甘草'];
       const powder = !!d.powder;
       bedMat.color.set(d.color); bedMat.emissive.set(d.color);
+      bedChips.material.color.set(d.color);   // 药片要跟着药材本色走，不然每斗都是灰白
       const sp = surfGeo.attributes.position;
       for (let i = 0; i < sp.count; i++) sp.setY(i, BED_TOP + bedH(sp.getX(i), sp.getZ(i), powder) + 0.012);
       sp.needsUpdate = true; surfGeo.computeVertexNormals();
@@ -6331,7 +6399,18 @@ void main() {
     botG.add(mk(0.25, -0.004, 0.25), fxBot);
     root.add(topG, botG);
     // 包里的药堆
-    const heap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 12), new THREE.MeshStandardMaterial({ color: 0x8a6a3e, roughness: 0.95 }));
+    // 药堆表面起伏不平，带颗粒法线，不是光滑圆丘
+    const heapGeo = new THREE.SphereGeometry(0.2, 28, 18);
+    (() => {
+      const p = heapGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const k = 1 + 0.24 * (T.fbm(x * 14 + 5, z * 14 + 9, 33, 3) - 0.5) + 0.12 * (T.fbm(y * 20 + 2, x * 20 + 4, 41, 2) - 0.5);
+        p.setXYZ(i, x * k, y * (0.9 + (k - 1) * 0.5), z * k);
+      }
+      heapGeo.computeVertexNormals();
+    })();
+    const heap = new THREE.Mesh(heapGeo, new THREE.MeshStandardMaterial({ color: 0x8a6a3e, roughness: 0.95, normalMap: T.makeStone(71).normalMap, normalScale: new THREE.Vector2(0.8, 0.8) }));
     heap.scale.set(1, 0.32, 1); heap.position.y = 0.03; heap.castShadow = true; heap.visible = false;
     root.add(heap);
     // 麻绳与朱印（折好后纸包占 x∈[0,0.5]、z∈[-0.5,0]，绳结压在包心）
@@ -6354,8 +6433,8 @@ void main() {
     /** 新的一剂：换一张空纸 */
     function resetHeap() { st.count = 0; heap.visible = false; heap.scale.set(1, 0.32, 1); heap.position.set(0, 0.03, 0); }
     /** 一味称准：纸上的药堆高一层 */
-    function addHeap() {
-      st.count += 1;
+    function addHeap(step) {
+      st.count += step || 1;
       heap.visible = true;
       const k = Math.min(1.15, 0.62 + 0.13 * st.count);
       st.baseY = 0.2 + 0.09 * st.count; st.baseXZ = k;
@@ -6407,7 +6486,9 @@ void main() {
       }
     }
     reset();
-    return { root, start, update, reset, resetHeap, addHeap, st };
+    /** 新倒上的一味把纸上的药堆往它的颜色拉一点 */
+    function tintHeap(hex) { heap.material.color.lerp(new THREE.Color(hex), 0.5); }
+    return { root, start, update, reset, resetHeap, addHeap, tintHeap, st };
   }
 
   window.BQTray = { buildTray, buildFinale };
@@ -6557,12 +6638,14 @@ void main() {
   let slow = 0, locateT = 0, locateIdx = -1, holdScoop = false, drag = null, hover = null;
   const cam = { mode: 'title', yaw: 0, pitch: 0, zoom: 1, pan: 0, pos: new THREE.Vector3(), tgt: new THREE.Vector3(), fov: 32 };
   const goal = { pos: new THREE.Vector3(), tgt: new THREE.Vector3(), fov: 32 };
+  let dbgPose = null;   // 验收脚本用的固定近景机位
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
   const cn = n => (n <= 10 ? CN[n] : '十' + CN[n - 10]);
 
   /* ── 机位 ─────────────────────────────────────────── */
   function poseFor(mode) {
+    if (dbgPose) return dbgPose;
     if (portrait) {
       if (mode === 'cabinet') return { p: [0.2, 3.4, 9.0], t: [0.2, 1.9, -1.9], fov: 50 };
       if (mode === 'title') return { p: [0.3, 7.9, 9.6], t: [0.8, 0.9, -0.3], fov: 37 };
@@ -6735,9 +6818,11 @@ void main() {
     const from = sc.pans[key].pos.clone().add(new THREE.Vector3(0, 0.05, 0));
     const to = finale.root.position.clone().add(new THREE.Vector3(0, 0.1, 0));
     const color = (sc.HERB_DEF[herb] || sc.HERB_DEF['甘草']).color;
+    finale.tintHeap(color);
     for (let i = 0; i < 8; i++) {
+      // 每片碎屑落定都让药堆长一点，不再是最后整堆切出来
       sc.fly(from, to.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.24, 0, (Math.random() - 0.5) * 0.24)), color, i * 0.05, 0.55 + Math.random() * 0.2,
-        i === 7 ? () => { sc.setHerb(key, 0); finale.addHeap(); AUDIO.pour(); } : null, 0.45);
+        () => { finale.addHeap(0.125); if (i === 7) { sc.setHerb(key, 0); AUDIO.pour(); } }, 0.45);
     }
   }
   function onFinale(n) {
@@ -7095,6 +7180,8 @@ void main() {
     drawerPos(name) { const sl = env.cabinet.slots[env.cabinet.nameToDrawer[name]]; return this.project(sl.x, sl.y, sl.z + 0.05); },
     trayPos() { const p = tray.bed.getWorldPosition(new THREE.Vector3()); return this.project(p.x, p.y + 0.06, p.z); },
     setMode, solveItem,
+    /** 固定近景机位：p/t 为 [x,y,z]，传 null 恢复 */
+    setCam(p, t, fov) { dbgPose = p ? { p, t, fov: fov || 30 } : null; cam.yaw = cam.pitch = 0; cam.zoom = 1; cam.pan = 0; setMode('debug', true); },
     async solveAll() {
       for (let guard = 0; guard < 14 && puzzle.status !== 'solved'; guard++) {
         if (puzzle.status === 'stageClear') { puzzle.nextStage(); handleEvents(); await wait(400); }
