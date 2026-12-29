@@ -6296,21 +6296,24 @@ void main() {
     env.scene.add(root);
     const kraft = T.makePaper(61, [0.74, 0.60, 0.40]);
     const pm = new THREE.MeshStandardMaterial({ map: kraft.map, roughnessMap: kraft.roughnessMap, normalMap: kraft.normalMap, roughness: 1, side: THREE.DoubleSide });
-    const half = new THREE.BoxGeometry(0.5, 0.004, 1.0);
-    const foldZ = new THREE.Group();
-    const right = new THREE.Mesh(half, pm); right.position.set(0.25, 0, 0); right.receiveShadow = true; right.castShadow = true;
-    const foldX = new THREE.Group();
-    const left = new THREE.Mesh(half, pm); left.position.set(-0.25, 0.006, 0); left.castShadow = true;
-    foldX.add(left); foldZ.add(right, foldX); root.add(foldZ);
+    // 四块纸：左半张绕 x=0 翻到右半张上（第一折），靠外的下半张再绕 z=0 翻到上半张上（第二折）
+    // 之前把整张纸挂在同一个铰链上，第二折只是整张翻面，药堆会从纸里穿出来
+    const quarter = new THREE.BoxGeometry(0.5, 0.004, 0.5);
+    const mk = (x, y, z) => { const m = new THREE.Mesh(quarter, pm); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; };
+    const topG = new THREE.Group(), botG = new THREE.Group(), fxTop = new THREE.Group(), fxBot = new THREE.Group();
+    fxTop.add(mk(-0.25, -0.006, -0.25)); fxBot.add(mk(-0.25, -0.006, 0.25));
+    topG.add(mk(0.25, 0, -0.25), fxTop);
+    botG.add(mk(0.25, -0.004, 0.25), fxBot);
+    root.add(topG, botG);
     // 包里的药堆
     const heap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 12), new THREE.MeshStandardMaterial({ color: 0x8a6a3e, roughness: 0.95 }));
     heap.scale.set(1, 0.32, 1); heap.position.y = 0.03; heap.castShadow = true; heap.visible = false;
     root.add(heap);
-    // 麻绳与朱印
+    // 麻绳与朱印（折好后纸包占 x∈[0,0.5]、z∈[-0.5,0]，绳结压在包心）
     const ropeMat = new THREE.MeshStandardMaterial({ color: 0xb39a6a, roughness: 0.95 });
     const ropeA = new THREE.Mesh(new THREE.BoxGeometry(0.53, 0.014, 0.014), ropeMat);
     const ropeB = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.53), ropeMat);
-    ropeA.position.y = ropeB.position.y = 0.03; ropeA.castShadow = ropeB.castShadow = true;
+    ropeA.position.set(0.25, 0.03, -0.25); ropeB.position.set(0.25, 0.03, -0.25); ropeA.castShadow = ropeB.castShadow = true;
     const sealCv = T.canvas(128, 128), sx = sealCv.getContext('2d');
     sx.fillStyle = '#a12d1f'; sx.fillRect(0, 0, 128, 128);
     sx.strokeStyle = 'rgba(246,234,208,0.9)'; sx.lineWidth = 5; sx.strokeRect(9, 9, 110, 110);
@@ -6318,30 +6321,37 @@ void main() {
     sx.font = `700 44px ${T.FONT}`;
     sx.fillText('回春', 64, 42); sx.fillText('堂印', 64, 90);
     const seal = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), new THREE.MeshStandardMaterial({ map: T.tex(sealCv, { clamp: true }), roughness: 0.8, transparent: true }));
-    seal.rotation.x = -Math.PI / 2; seal.position.set(0.11, 0.039, 0.1); seal.rotation.z = 0.12;
-    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), ropeMat); knot.position.set(0, 0.035, 0);
+    seal.rotation.x = -Math.PI / 2; seal.position.set(0.34, 0.039, -0.12); seal.rotation.z = 0.12;
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), ropeMat); knot.position.set(0.25, 0.035, -0.25);
     root.add(ropeA, ropeB, seal, knot);
 
-    const st = { phase: 'idle', t: 0, onEvent: null, count: 0, baseY: 0.3 };
+    const st = { phase: 'idle', t: 0, onEvent: null, count: 0, baseY: 0.3, baseXZ: 0.62 };
     /** 新的一剂：换一张空纸 */
-    function resetHeap() { st.count = 0; heap.visible = false; heap.scale.set(1, 0.32, 1); }
+    function resetHeap() { st.count = 0; heap.visible = false; heap.scale.set(1, 0.32, 1); heap.position.set(0, 0.03, 0); }
     /** 一味称准：纸上的药堆高一层 */
     function addHeap() {
       st.count += 1;
       heap.visible = true;
       const k = Math.min(1.15, 0.62 + 0.13 * st.count);
-      st.baseY = 0.2 + 0.09 * st.count;
+      st.baseY = 0.2 + 0.09 * st.count; st.baseXZ = k;
+      heap.position.set(0, 0.03, 0);
       heap.scale.set(k, st.baseY, k);
     }
     function reset() {
       st.phase = 'idle'; st.t = 0;
       root.visible = true;
-      foldX.rotation.z = 0; foldZ.rotation.x = 0;
+      fxTop.rotation.z = 0; fxBot.rotation.z = 0; botG.rotation.x = 0;
       resetHeap();
       ropeA.visible = ropeB.visible = seal.visible = knot.visible = false;
       ropeA.scale.set(1, 1, 1); ropeB.scale.set(1, 1, 1);
     }
-    function start(onEvent) { reset(); st.phase = 'paper'; st.t = 0; st.onEvent = onEvent; }
+    /** 开始折包：保留纸上已经倒好的药堆，不清空 */
+    function start(onEvent) {
+      st.phase = 'paper'; st.t = 0; st.onEvent = onEvent;
+      fxTop.rotation.z = 0; fxBot.rotation.z = 0; botG.rotation.x = 0;
+      ropeA.visible = ropeB.visible = seal.visible = knot.visible = false;
+      ropeA.scale.set(1, 1, 1); ropeB.scale.set(1, 1, 1);
+    }
     const ease = k => k * k * (3 - 2 * k);
     function update(dt) {
       if (st.phase === 'idle' || st.phase === 'done') return;
@@ -6350,10 +6360,15 @@ void main() {
       if (st.phase === 'paper' && st.t > 0.9) { st.phase = 'fold'; st.t = 0; ev('fold'); }
       else if (st.phase === 'fold') {
         const a = Math.min(1, st.t / 0.75), b = Math.max(0, Math.min(1, (st.t - 0.85) / 0.75));
-        foldX.rotation.z = -Math.PI * ease(a);
-        foldZ.rotation.x = -Math.PI * ease(b);
-        heap.scale.y = st.baseY - 0.18 * ease(a);
-        if (b > 0) heap.visible = b < 0.5;
+        fxTop.rotation.z = fxBot.rotation.z = -Math.PI * ease(a);
+        botG.rotation.x = -Math.PI * ease(b);
+        // 药堆赶在第一折合拢前滑向右半边并压扁，合拢后整堆藏在纸下，不从纸面穿出来
+        const k = ease(Math.min(1, a * 1.6));
+        heap.position.x = 0.11 * k;
+        heap.scale.x = st.baseXZ * (1 - 0.55 * k);
+        heap.scale.y = st.baseY * (1 - 0.97 * ease(a));
+        heap.position.y = 0.03 * (1 - ease(a)) + 0.002;
+        heap.visible = a < 0.97;
         if (st.t > 1.9) { st.phase = 'string'; st.t = 0; ropeA.visible = ropeB.visible = knot.visible = true; ev('string'); }
       } else if (st.phase === 'string') {
         const k = ease(Math.min(1, st.t / 0.5));
@@ -6672,7 +6687,8 @@ void main() {
     UI.renderSlip(puzzle); sc.updateSlip(puzzle.slipData());
     UI.toast('药已称齐。包起来。', null, 3600);
     setMode('finale');
-    setTimeout(() => finale.start(onFinale), 1000);
+    // 等最后一味药落到纸上再开始折（飞屑约 1.1 秒落定）
+    setTimeout(() => finale.start(onFinale), 1600);
   }
   /** 称准的一味从秤盘倒到包药纸上 */
   function pack(key, herb) {
@@ -7015,7 +7031,7 @@ void main() {
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
   window.__BQ = {
-    get puzzle() { return puzzle; }, get sc() { return sc; }, get env() { return env; }, get cam() { return cam; },
+    get puzzle() { return puzzle; }, get sc() { return sc; }, get env() { return env; }, get cam() { return cam; }, get finale() { return finale; },
     state() {
       return {
         status: puzzle.status, stage: puzzle.stage, item: puzzle.item, herbL: puzzle.herbL, herbR: puzzle.herbR,
