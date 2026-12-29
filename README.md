@@ -58,7 +58,7 @@
 
 | 作品 | 评分 | 在线试玩 / 文件 | 简介 | Agent / Model / Effort | 原始 Prompt |
 | --- | ---: | --- | --- | --- | --- |
-| 松风煮茶 Pinewind Tea | 87.1 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9D%BE%E9%A3%8E%E7%85%AE%E8%8C%B6.html) · [文件](松风煮茶.html) | 冬夜窗边矮席上的 3D 煮茶：按住炭炉扇旺炭火，等水沸冒汽，按住铁壶注水入盏，举盏分三口饮尽；共三泡、汤色一泡比一泡深，水未沸就注水则茶味寡淡；三泡饮尽后点茶叶罐换新茶。 | Claude Code / claude-minimax-m4 / Max | /game-art-director 做一个精致的八音盒（仓库已有三件八音盒，经用户授权换题） |
+| 松风煮茶 Pinewind Tea | 88.8 | [▶ 在线玩](https://letitiachan.github.io/offline-html-games/%E6%9D%BE%E9%A3%8E%E7%85%AE%E8%8C%B6.html) · [文件](松风煮茶.html) | 冬夜窗边矮席上的 3D 煮茶：按住炭炉扇旺炭火，等水沸冒汽，按住铁壶注水入盏，举盏分三口饮尽；共三泡、汤色一泡比一泡深，水未沸就注水则茶味寡淡；三泡饮尽后点茶叶罐换新茶。 | Claude Code / claude-minimax-m4 / Max | /game-art-director 做一个精致的八音盒（仓库已有三件八音盒，经用户授权换题） |
 
 ### 太空
 

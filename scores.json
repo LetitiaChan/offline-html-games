@@ -524,15 +524,15 @@
       "file": "松风煮茶.html",
       "title": "松风煮茶",
       "category": "茶席",
-      "total": 87.1,
+      "total": 88.8,
       "breakdown": {
-        "visual": 25.35,
-        "gameplay": 21.54,
-        "audio": 13.8,
-        "craft": 17.66,
-        "creativity": 8.75
+        "visual": 25.69,
+        "gameplay": 22.05,
+        "audio": 14.1,
+        "craft": 17.82,
+        "creativity": 9.1
       },
-      "note": "最值得留下的一刻是扇旺炭火后暖光漫满竹席、壶水化作“松风”鸣响，提壶注水时能听见茶盏水位随共振音调层层升高；最影响体验的限制是茶汤呈偏平哑光色面且“饮尽最后一口”后杯底仍残留一圈黄汤，连同闲置的茶罐与偏单薄的品饮视觉反馈，略微打破了收束时的真实仪式感。",
+      "note": "最值得留下的一刻是扇旺炭火后听着壶中渐起的松风滚沸声，一气呵成将沸水注入茶盏，听着水声共鸣随液面升高渐亮、看第二泡深润琥珀茶汤与铁壶嘴同时热气袅袅，伴窗外冷雪松影顿生围炉静心之感；最影响体验的一处限制是右下角声音开关初始显示亮色“声音”易让人误点关闭，切换后的暗灰“静音”文字对比度过低难辨，且首次解锁音频伴随一次短暂停顿。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
@@ -540,10 +540,10 @@
         "blindReview": true,
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T13:44:35+08:00",
-        "session": "cc285434-8a00-4ed6-82b2-11d6501899fd",
-        "artifact": "9037b091febaf6eb3686cd032f518071d1b39e87aa634f3cd4c0498642a8f1e1",
-        "evidence": "b70e7553d9ccb6d77ab076f2faeb1dc23cbdd0f7b0008accce8d452511634464"
+        "reviewedAt": "2026-12-29T16:40:20+08:00",
+        "session": "cf3bd6e4-b871-4659-8157-869c359589bb",
+        "artifact": "cd52983de91df8ae3052f0ce6d2ce030558735eb35f684f5344f4b39cb1f153a",
+        "evidence": "ef9fe76363eefb58db3913bdc83086b7a7b4c5bbc6f59dee5a9874e78c96c726"
       }
     },
     {
