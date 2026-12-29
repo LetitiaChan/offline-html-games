@@ -27,6 +27,32 @@
   "updatedAt": "2026-12-29",
   "scores": [
     {
+      "file": "岁律2027.html",
+      "title": "岁律 · 2027",
+      "category": "新年快乐",
+      "total": 92.5,
+      "breakdown": {
+        "visual": 27.94,
+        "gameplay": 22.99,
+        "audio": 14.25,
+        "craft": 17.78,
+        "creativity": 9.55
+      },
+      "note": "最值得留下的一刻是满弦冲破零点刹那，2026翻牌落定2027、铜穹顶莲瓣对开升起旋转浑天仪，伴随编钟版《友谊地久天长》与海湾万家灯火、烟花齐绽，亲手镌刻的古铜铭牌祝词映在暖金烛光下极具仪式温度；最影响体验的一处限制是重回23:59状态回流时出现明显短时掉帧，且发条静置衰减回退与共振剩余两点的触发机制缺少直观提示。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T09:51:29+08:00",
+        "session": "033088f8-74cc-49a6-94e7-56dbed8070d3",
+        "artifact": "f84f948f34a146202e1c92ab917552c0b5423a2426daec47ea8c95ef0cabb351",
+        "evidence": "b76e108c7020d2614c169232049b526c75f31c20a215226066fac9c95f040835"
+      }
+    },
+    {
       "file": "锦鲤衔春.html",
       "title": "锦鲤衔春",
       "category": "新年快乐",
@@ -50,32 +76,6 @@
         "session": "a6dac95e-5475-4efc-ace5-7bd95d1bde53",
         "artifact": "3262a4796fc3ed78ee7eb149cce4182f1ff633371bfd255306938912b609c7e3",
         "evidence": "25d9ca4e0638ddc62bbb8a8ba553439c9b7976a3a6edb795678fce945623207b"
-      }
-    },
-    {
-      "file": "岁律2027.html",
-      "title": "岁律 · 2027",
-      "category": "新年快乐",
-      "total": 91.3,
-      "breakdown": {
-        "visual": 27.02,
-        "gameplay": 22.83,
-        "audio": 13.55,
-        "craft": 18.62,
-        "creativity": 9.25
-      },
-      "note": "最值得留下的一刻，是亲手拨动星轮推过最后五秒时烛灯、城景与孔明灯随渐升钟音逐层苏醒，零点一刻 2026 翻页至 2027、金莲绽放星仪并映出满湾烟花倒影，且自定义祝词可实时镌刻在 3D 黄铜铭牌上带回 23:59 重演。最影响体验的一处限制，是表盘与夜空的悬停提示在连续推进或点选界面按钮/弹窗后容易滞留并显示旧目标时刻，且放大近景会裁掉顶冠星仪。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "reviewedAt": "2026-12-27T22:23:47+08:00",
-        "session": "e4026ec5-729f-4eaf-a9d1-aa0cffcd226a",
-        "artifact": "78306804c1a1f46b5ebc2c14efcf3ad2fe47a26ea9e59781f622004814aa47c3",
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "evidence": "f6f3b78777bfb28295b9c51a46c6fccb91b5d2f4cdf1f93c0f9cd48ab227fd10"
       }
     },
     {
