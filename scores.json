@@ -420,15 +420,15 @@
       "file": "The Last Light.html",
       "title": "The Last Light",
       "category": "解谜",
-      "total": 88.7,
+      "total": 88.8,
       "breakdown": {
-        "visual": 26.83,
-        "gameplay": 22.05,
-        "audio": 13.8,
-        "craft": 16.9,
-        "creativity": 9.15
+        "visual": 26.49,
+        "gameplay": 21.36,
+        "audio": 13.6,
+        "craft": 18.2,
+        "creativity": 9.1
       },
-      "note": "最值得留下的一刻是末块拼图落定瞬间，黑白旧照在雾钟与钢琴和弦中渐染暮霞色彩、灯塔立体光束破框扫过书桌，随后还能直接步入照片环视实时海角灯塔；最影响体验的一处限制在于点击重开后，全部十二块拼图会挤压堆叠在相框正上方一团，且底图引导开关指示灯与相框内重新显示的参考线出现状态不同步。",
+      "note": "最值得留下的一刻是拼入最后一块灯塔灯笼后，相片接缝瞬间消融、泛黄旧影晕染出暮色实景色彩，金色体积光束透出画框倾泻向暗木书桌并伴随竖琴钢琴和弦绽放；最影响体验的限制是左侧叠放碎片堆存在拾取层级偏差（连提示高亮置顶的碎片都会误抓到底下压着的碎片），以及近景检视3D灯塔时崖壁点状草片与建筑建模细节略显简朴。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
@@ -436,25 +436,25 @@
         "blindReview": true,
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T14:23:22+08:00",
-        "session": "de36c86c-7f8a-4ba6-809b-1940ec387483",
-        "artifact": "efdd7a78f5938cb1af2801dae3eb88cfcae5c13f39ce37557c9030b2e0672f70",
-        "evidence": "3122b312c29aa24ef0ede9cad795f8b234fe47753f16f4a2516a98546e207561"
+        "reviewedAt": "2026-12-29T15:23:47+08:00",
+        "session": "07eba0c4-d385-4b3a-bc70-15fa40f6cb61",
+        "artifact": "9056d2635f91535b10d3d60ab75a7bed617a4c14ebf883bda8a3257c64e1d2c9",
+        "evidence": "e8d834ff553084420ade23061934a61ba584fabe4f7ba9dc92c8ec30c3f9abd7"
       }
     },
     {
       "file": "半钱夜秤.html",
       "title": "半钱夜秤",
       "category": "解谜",
-      "total": 87.9,
+      "total": 87.5,
       "breakdown": {
-        "visual": 25.53,
-        "gameplay": 22.01,
-        "audio": 13.65,
-        "craft": 17.54,
-        "creativity": 9.15
+        "visual": 25.73,
+        "gameplay": 21.63,
+        "audio": 13.45,
+        "craft": 17.68,
+        "creativity": 9.05
       },
-      "note": "最值得留下的一刻是第二剂将一钱与三钱压上左盘、九钱压上右盘配平五钱黄芪时，伴随清越古筝琶音，指针定格正中、实体纸方同步朱笔红圈、药片落纸成包的那份冬夜仪式感；最影响体验的限制是近景端详药柜时百子柜木纹复用与抽屉药材块面较简略，且连续快点舀药易因动作冷却吞输入。",
+      "note": "最值得留下的一刻是冬夜雪窗与暖黄油灯映照下，将一钱、三钱黄铜砝码拖入药盘与九钱对冲称平，清脆铜鸣与天平阻尼渐息后，朱笔圈方、温润弦音响起的静谧仪式感；最影响体验的限制是高克重配药时连点「舀一勺」受落药冷却限制易吞输入，且「看药柜」特写时最右一列药斗被边缘轻度裁切。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
@@ -462,10 +462,10 @@
         "blindReview": true,
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T14:33:21+08:00",
-        "session": "ee880552-3072-48da-b3de-66601ff5eb05",
-        "artifact": "845c852ee8a773ddc896137bcce687a9f11274b909ccda32d0daa734256866be",
-        "evidence": "86cb479c10df7c993dc294da4c500fd468f8f6eb7a92867f4115f2625b1393cf"
+        "reviewedAt": "2026-12-29T15:30:17+08:00",
+        "session": "6e368e69-9c63-47ad-b05a-0b47d9417ed3",
+        "artifact": "53e7c81584cf810945101f0c647ec9343d0019351bc55966e7e07f0e02a42074",
+        "evidence": "9a4c5f6a5c617194ed35c5ccd18b91bdccce614f9561a3b841ebd068dd569b14"
       }
     },
     {
@@ -581,6 +581,6 @@
     "星韵八音盒.html": "待复评",
     "月隐镜庭.html": "待复评",
     "糖画新年.html": "待复评",
-    "雨窗蒸馏室.html": "待评分"
+    "雨窗蒸馏室.html": "待复评"
   }
 }

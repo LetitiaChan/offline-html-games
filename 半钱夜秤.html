@@ -5295,6 +5295,16 @@ void main() {
     const col = new THREE.Color();
     const slots = [];
     const rnd = T.rng(2027);
+    // 每只药斗的木纹取贴图上不同的一段，近看不再是同一块木纹重复
+    const offAttr = new Float32Array(COLS * ROWS * 2);
+    for (let i = 0; i < COLS * ROWS; i++) { offAttr[i * 2] = rnd(); offAttr[i * 2 + 1] = rnd(); }
+    fg.setAttribute('aOff', new THREE.InstancedBufferAttribute(offAttr, 2));
+    M.front.onBeforeCompile = sh => {
+      sh.vertexShader = 'attribute vec2 aOff;\n' + sh.vertexShader.replace(
+        '#include <uv_vertex>',
+        '#include <uv_vertex>\n vMapUv += aOff;\n#ifdef USE_ROUGHNESSMAP\n vRoughnessMapUv += aOff;\n#endif\n#ifdef USE_NORMALMAP\n vNormalMapUv += aOff;\n#endif'
+      );
+    };
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const idx = r * COLS + c;             // 面板实例：自底向上
@@ -5793,11 +5803,14 @@ void main() {
       });
     }
 
+    /** 作废还在飞的碎屑（撤回舀药时用），回调不再触发 */
+    function cancelFlyers() { flyers.forEach(f => { if (f.t < 1 || f.delay > 0) { f.t = 1; f.delay = 0; f.onDone = null; f.mesh.visible = false; } }); }
+
     update(0, 0.016);
     return {
       root, S, PIVOT_Y, HALF, HANG, CASE, SLIP, pans, weights, st, heap, mounds, chips,
       setHerbType, setHerb, refreshHeap, updateSlip, slipG, update: (t, dt) => { update(t, dt); updateFlyers(dt); },
-      fly, HERB_DEF,
+      fly, cancelFlyers, HERB_DEF,
       /** 窄屏时把砝码盒挪到天平近前，砝码的归位点跟着走 */
       setCasePos(x, z, ry) {
         CASE.set(x, 0, z); caseG.position.copy(CASE); caseG.rotation.y = ry;
@@ -6211,9 +6224,14 @@ void main() {
     // 药面带一点自发光：药斗深处照不到灯，也得看得出是什么药
     const bedMat = new THREE.MeshStandardMaterial({ color: 0xc9a55d, roughness: 0.92, emissive: 0x000000, emissiveIntensity: 0.22 });
     // 药装得满：药面接近斗沿，俯视机位才看得见斗里的药
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.3, 0.41), bedMat);
-    bed.position.set(0, -0.02, -0.25); bed.receiveShadow = true; group.add(bed);
-    const bedChips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88 }), 70);
+    const BED_TOP = 0.1;
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.26, 0.41), bedMat);
+    bed.position.set(0, -0.04, -0.25); bed.receiveShadow = true; group.add(bed);
+    // 药面是起伏的表面，上面散着药片，近看不是一块平板
+    const bedH = (x, z, powder) => (powder ? 0.035 * (1 - Math.pow(x / 0.235, 2)) * (1 - Math.pow(z / 0.205, 2)) : 0) + 0.03 * (T.fbm(x * 9 + 3, z * 9 + 7, 21, 3) - 0.5);
+    const surfGeo = new THREE.PlaneGeometry(0.468, 0.408, 16, 14); surfGeo.rotateX(-Math.PI / 2);
+    const surf = new THREE.Mesh(surfGeo, bedMat); surf.position.set(0, 0, -0.25); surf.receiveShadow = true; group.add(surf);
+    const bedChips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 }), 200);
     bedChips.castShadow = true; bedChips.receiveShadow = true;
     group.add(bedChips);
     // 铜药匙
@@ -6228,20 +6246,27 @@ void main() {
 
     const st = { idx: -1, amt: 0, target: 0, herb: '甘草', scoopT: 1, rest: new THREE.Vector3(), to: new THREE.Vector3(), onMid: null, fired: true };
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
+    const sc3 = new THREE.Vector3();
     const rr = T.rng(555);
 
     function fillBed(name) {
       // 陈设药斗没有专属造型，退回默认药材外观
       const d = sc.HERB_DEF[name] || sc.HERB_DEF['甘草'];
+      const powder = !!d.powder;
       bedMat.color.set(d.color); bedMat.emissive.set(d.color);
+      const sp = surfGeo.attributes.position;
+      for (let i = 0; i < sp.count; i++) sp.setY(i, BED_TOP + bedH(sp.getX(i), sp.getZ(i), powder) + 0.012);
+      sp.needsUpdate = true; surfGeo.computeVertexNormals();
       bedChips.geometry.dispose();
-      bedChips.geometry = d.powder ? new THREE.SphereGeometry(0.014, 6, 5) : d.geo();
-      bedChips.count = d.powder ? 0 : 64;
+      bedChips.geometry = powder ? new THREE.SphereGeometry(0.011, 6, 5) : d.geo();
+      bedChips.count = powder ? 160 : 190;
       for (let i = 0; i < bedChips.count; i++) {
-        e.set((rr() - 0.5) * 0.8, rr() * 6.28, (rr() - 0.5) * 0.8); q.setFromEuler(e);
-        mtx.compose(v.set((rr() - 0.5) * 0.42, 0.135 + rr() * 0.02, -0.25 + (rr() - 0.5) * 0.36), q, one);
+        const x = (rr() - 0.5) * 0.42, z = (rr() - 0.5) * 0.36;
+        e.set((rr() - 0.5) * 0.9, rr() * 6.28, (rr() - 0.5) * 0.9); q.setFromEuler(e);
+        sc3.setScalar(powder ? 0.6 + rr() * 0.9 : 0.55 + rr() * 0.4);
+        mtx.compose(v.set(x, BED_TOP + bedH(x, z, powder) + 0.016 + rr() * 0.012, z - 0.25), q, sc3);
         bedChips.setMatrixAt(i, mtx);
-        bedChips.setColorAt(i, col.setScalar(0.8 + rr() * 0.34));
+        bedChips.setColorAt(i, col.setScalar(0.6 + rr() * 0.34));
       }
       bedChips.instanceMatrix.needsUpdate = true;
       if (bedChips.instanceColor) bedChips.instanceColor.needsUpdate = true;
@@ -6263,10 +6288,10 @@ void main() {
       const dz = 0.44 * (st.amt * st.amt * (3 - 2 * st.amt));
       group.position.set(sl.x, sl.y, sl.z + dz);
       env.cabinet.setDrawerOffset(st.idx, dz);
-      st.rest.set(sl.x + 0.11, sl.y + 0.165, sl.z + dz - 0.2);
+      st.rest.set(sl.x + 0.11, sl.y + 0.15, sl.z + dz - 0.2);
       // 药匙：静止时躺在药面上；舀药时飞向秤盘再回来
       if (st.scoopT < 1) {
-        st.scoopT = Math.min(1, st.scoopT + dt / 0.62);
+        st.scoopT = Math.min(1, st.scoopT + dt / 0.5);
         const s = st.scoopT;
         const k = s < 0.5 ? s * 2 : (1 - s) * 2;
         const kk = k * k * (3 - 2 * k);
@@ -6429,7 +6454,11 @@ void main() {
       $('btn-back').addEventListener('click', () => h.back());
       $('btn-view').addEventListener('click', () => h.view());
       $('btn-mute').addEventListener('click', () => h.mute());
-      $('btn-scoop').addEventListener('click', () => h.scoop());
+      // 舀药钮：按住连舀；键盘触发（detail 为 0）时按一次
+      const sb = $('btn-scoop');
+      sb.addEventListener('pointerdown', () => h.scoopHold(true));
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => sb.addEventListener(ev, () => h.scoopHold(false)));
+      sb.addEventListener('click', e => { if (e.detail === 0) h.scoop(); });
       $('slip-items').addEventListener('click', e => {
         const b = e.target.closest('.slip-item');
         if (b) h.locate(b.dataset.name);
@@ -6535,13 +6564,14 @@ void main() {
   /* ── 机位 ─────────────────────────────────────────── */
   function poseFor(mode) {
     if (portrait) {
-      if (mode === 'cabinet') return { p: [-1.3, 2.6, 9.0], t: [-1.3, 2.35, -1.9], fov: 50 };
+      if (mode === 'cabinet') return { p: [0.2, 3.4, 9.0], t: [0.2, 1.9, -1.9], fov: 50 };
       if (mode === 'title') return { p: [0.3, 7.9, 9.6], t: [0.8, 0.9, -0.3], fov: 37 };
       if (mode === 'finale') return { p: [0.15, 4.2, 5.2], t: [0.15, 0.1, 1.5], fov: 32 };
       if (mode === 'end') return { p: [0.6, 8.6, 10.0], t: [0.6, 0.7, -0.2], fov: 37 };
       return { p: [0.6, 8.5, 9.5], t: [0.6, 0.6, -0.2], fov: 37 };
     }
-    if (mode === 'cabinet') return { p: [-1.3, 2.2, 4.9], t: [-1.3, 1.95, -1.9], fov: 32 };
+    // 药柜视角把柜子往右挪一点，左下角的方子卡不压药斗
+    if (mode === 'cabinet') return { p: [-1.75, 3.5, 5.0], t: [-1.75, 1.75, -1.9], fov: 32 };
     if (mode === 'title') return { p: [-1.2, 1.9, 6.4], t: [0.7, 1.15, -0.5], fov: 34 };
     if (mode === 'finale') return { p: [-0.7, 2.0, 3.7], t: [-0.85, 0.1, 1.25], fov: 30 };
     if (mode === 'end') return { p: [0.2, 4.4, 8.4], t: [0.2, 1.3, -0.6], fov: 36 };
@@ -6589,7 +6619,7 @@ void main() {
   /* ── 药斗与舀药 ───────────────────────────────────── */
   function closeDrawer() {
     if (puzzle.openDrawer >= 0) { env.cabinet.setDrawerOffset(puzzle.openDrawer, 0); }
-    puzzle.openDrawer = -1; tray.close(); UI.setScoop(false);
+    puzzle.openDrawer = -1; tray.close(); UI.setScoop(false); cancelScoops();
   }
   function openDrawer(i) {
     const it = puzzle.itemDef();
@@ -6605,24 +6635,34 @@ void main() {
       if (started && it) UI.toast('方子上没有「' + name + '」。', 'zhu', 2200);
     }
   }
-  function doScoop() {
-    if (!started || time < busyUntil || tray.busy) return;
+  // 舀药：冷却中点到的先排队（最多排两次），冷却一结束就补上，不吞输入
+  let scoopPending = 0, scoopEpoch = 0;
+  function requestScoop() {
+    if (!started) return;
     const it = puzzle.itemDef();
     if (!it) return;
     if (puzzle.canScoop() !== 'ok') {
+      scoopPending = 0;
       if (it.split && puzzle.herbL + puzzle.herbR >= 1) UI.toast('一钱够了。剩下的半钱，要靠分。', null, 3200);
       return;
     }
-    if (puzzle.openDrawer < 0 || env.cabinet.drawerName[puzzle.openDrawer] !== it.name) return;
+    if (puzzle.openDrawer < 0 || env.cabinet.drawerName[puzzle.openDrawer] !== it.name) { scoopPending = 0; return; }
+    if (time < busyUntil || tray.busy) { scoopPending = Math.min(4, scoopPending + 1); return; }
+    runScoop(it);
+  }
+  /** 撤回还没落定的舀药：排队清空、飞行中的碎屑作废，保证「退回一勺」「重称」立刻生效 */
+  function cancelScoops() { scoopPending = 0; scoopEpoch += 1; sc.cancelFlyers(); }
+  function runScoop(it) {
     busyUntil = time + 0.5;
+    const epoch = scoopEpoch;
     AUDIO.scoop();
     const pan = sc.pans.L.pos.clone();
     tray.startScoop(pan.clone().add(new THREE.Vector3(0, 0.42, 0)), () => {
       const from = pan.clone().add(new THREE.Vector3(0, 0.5, 0));
       const color = sc.HERB_DEF[it.name].color;
       for (let i = 0; i < 5; i++) {
-        sc.fly(from, pan.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.22, -0.05, (Math.random() - 0.5) * 0.22)), color, i * 0.03, 0.34 + Math.random() * 0.1,
-          i === 4 ? () => { puzzle.scoop(); } : null, 0.1);
+        sc.fly(from, pan.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.22, -0.05, (Math.random() - 0.5) * 0.22)), color, i * 0.03, 0.3 + Math.random() * 0.08,
+          i === 4 ? () => { if (epoch === scoopEpoch) puzzle.scoop(); } : null, 0.1);
       }
     });
   }
@@ -6749,7 +6789,10 @@ void main() {
     const dt = Math.min(0.05, Math.max(0.001, raw));
     time += dt;
 
-    if (holdScoop && time > busyUntil) doScoop();
+    if (time > busyUntil && !tray.busy) {
+      if (scoopPending > 0) { scoopPending -= 1; requestScoop(); }
+      else if (holdScoop) requestScoop();
+    }
     updateCamera(dt);
     tray.update(dt);
     sc.update(time, dt);
@@ -6777,7 +6820,9 @@ void main() {
       locateSprite.s.material.opacity = Math.min(1, locateT) * (0.55 + 0.45 * Math.sin(time * 7));
     } else if (locateSprite.s) locateSprite.s.visible = false;
 
-    post.render(env.scene, camera, time, { warmth, bloom: 0.3 + warmth * 0.12, dof: cam.mode === 'title' ? 0.95 : 0.85, focusY: portrait ? 0.4 : 0.36, exposure: 1.0 });
+    // 看药柜时整面柜子都要清楚，景深只留一点点
+    const cab = cam.mode === 'cabinet';
+    post.render(env.scene, camera, time, { warmth, bloom: 0.3 + warmth * 0.12, dof: cab ? 0.3 : cam.mode === 'title' ? 0.95 : 0.85, focusY: cab ? 0.5 : portrait ? 0.4 : 0.36, exposure: 1.0 });
 
     // 掉帧自动降分辨率
     if (raw > 0.034) slow++; else slow = Math.max(0, slow - 1);
@@ -6810,11 +6855,12 @@ void main() {
     UI.init({
       start: startGame, again,
       hint: () => { if (puzzle.hint()) handleEvents(); },
-      reset: () => { if (puzzle.resetStage()) { handleEvents(); UI.renderTally(puzzle); UI.toast('秤盘清空，重新称。', null, 2200); AUDIO.wood(); } },
-      back: () => { if (!puzzle.unScoop() && puzzle.itemDef() && puzzle.itemDef().split) UI.toast('这一味要靠分：点药堆，拨到另一盘。', null, 3200); handleEvents(); },
+      reset: () => { cancelScoops(); if (puzzle.resetStage()) { handleEvents(); UI.renderTally(puzzle); UI.toast('秤盘清空，重新称。', null, 2200); AUDIO.wood(); } },
+      back: () => { cancelScoops(); if (!puzzle.unScoop() && puzzle.itemDef() && puzzle.itemDef().split) UI.toast('这一味要靠分：点药堆，拨到另一盘。', null, 3200); handleEvents(); },
       view: () => { const cab = cam.mode !== 'cabinet'; setMode(cab ? 'cabinet' : 'counter'); UI.setView(cab); },
       mute: () => { AUDIO.setMuted(!AUDIO.isMuted()); UI.setMuted(AUDIO.isMuted()); },
-      scoop: doScoop,
+      scoop: requestScoop,
+      scoopHold: v => { holdScoop = v; if (v) requestScoop(); },
       locate
     });
     UI.setSeals(0, puzzle.stageCount, false);
@@ -6903,7 +6949,7 @@ void main() {
         UI.tag(null);
         return;
       }
-      if (p && p.type === 'tray') { holdScoop = true; doScoop(); return; }
+      if (p && p.type === 'tray') { holdScoop = true; requestScoop(); return; }
       if (p && (p.type === 'drawer' || p.type === 'pan')) { press = { p, sx: ev.clientX, sy: ev.clientY }; return; }
       press = { p: null, sx: ev.clientX, sy: ev.clientY, yaw: cam.yaw, pitch: cam.pitch, pan: cam.pan };
       canvas.classList.add('grab');
@@ -6972,7 +7018,7 @@ void main() {
       if (p.type === 'drawer') {
         const it = puzzle.itemDef();
         const name = env.cabinet.drawerName[p.i];
-        if (puzzle.openDrawer === p.i) { if (it && name === it.name) doScoop(); else closeDrawer(); }
+        if (puzzle.openDrawer === p.i) { if (it && name === it.name) requestScoop(); else closeDrawer(); }
         else openDrawer(p.i);
         AUDIO.drawer();
       } else if (p.type === 'pan') {
@@ -6995,11 +7041,11 @@ void main() {
       if (!started) { if (k === 'enter') startGame(); return; }
       const toggleView = () => { const cab = cam.mode !== 'cabinet'; setMode(cab ? 'cabinet' : 'counter'); UI.setView(cab); };
       if (k === 'h') { if (puzzle.hint()) handleEvents(); }
-      else if (k === 'r') { if (puzzle.resetStage()) { handleEvents(); UI.renderTally(puzzle); UI.toast('秤盘清空，重新称。', null, 2200); } }
-      else if (k === 'z') { puzzle.unScoop(); handleEvents(); }
+      else if (k === 'r') { cancelScoops(); if (puzzle.resetStage()) { handleEvents(); UI.renderTally(puzzle); UI.toast('秤盘清空，重新称。', null, 2200); } }
+      else if (k === 'z') { cancelScoops(); puzzle.unScoop(); handleEvents(); }
       else if (k === 'm') { AUDIO.setMuted(!AUDIO.isMuted()); UI.setMuted(AUDIO.isMuted()); }
       else if (k === 'v') toggleView();
-      else if (k === ' ' || k === 'spacebar') { ev.preventDefault(); doScoop(); }
+      else if (k === ' ' || k === 'spacebar') { ev.preventDefault(); requestScoop(); }
       else if (k === '1' || k === '3' || k === '9') { const w = sc.weights.find(o => o.mass === +k); puzzle.placeWeight(w.mass, w.pan ? null : 'R'); handleEvents(); }
       else if (k === 'escape') { if (cam.mode === 'cabinet') { setMode('counter'); UI.setView(false); } else closeDrawer(); }
     });
