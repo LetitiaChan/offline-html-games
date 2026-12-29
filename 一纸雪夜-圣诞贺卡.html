@@ -8555,6 +8555,102 @@ void main() {
     return { group, layers: [far, near] };
   }
 
+  // ──────────────────────────────────────────────── plush bunny (gift box) ──
+
+  function buildPlushBunny(M) {
+    const g = new THREE.Group();
+    const fur = new THREE.MeshStandardMaterial({ color: 0xf6ece0, roughness: 0.96, metalness: 0.0 });
+    const furPink = new THREE.MeshStandardMaterial({ color: 0xf0b3b1, roughness: 0.9, metalness: 0.0 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a1414, roughness: 0.22, metalness: 0.0 });
+    const noseMat = new THREE.MeshStandardMaterial({ color: 0xe28a98, roughness: 0.5 });
+    const bowMat = M.ribbonRed;
+    const body = new THREE.Group();
+    g.add(body);
+    // 梨形布偶身体
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 16), fur);
+    torso.scale.set(1.0, 1.02, 0.9);
+    torso.position.y = 0.06;
+    torso.castShadow = true;
+    body.add(torso);
+    // 头（独立 group 做歪头）
+    const head = new THREE.Group();
+    head.position.set(0, 0.152, 0.004);
+    body.add(head);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 16), fur);
+    skull.scale.set(1.04, 0.96, 0.96);
+    skull.castShadow = true;
+    head.add(skull);
+    // 长耳朵（独立 pivot，可摆动）+ 粉色内耳
+    const earGeo = new THREE.SphereGeometry(0.0165, 12, 10);
+    const earL = new THREE.Group(), earR = new THREE.Group();
+    earL.position.set(-0.023, 0.036, -0.002);
+    earR.position.set(0.023, 0.036, -0.002);
+    head.add(earL, earR);
+    const mkEar = (parent, sign) => {
+      const e = new THREE.Mesh(earGeo, fur);
+      e.scale.set(0.95, 2.55, 0.62);
+      e.position.y = 0.036;
+      e.castShadow = true;
+      parent.add(e);
+      const inner = new THREE.Mesh(earGeo, furPink);
+      inner.scale.set(0.5, 1.85, 0.3);
+      inner.position.set(0, 0.034, 0.0085);
+      parent.add(inner);
+      parent.rotation.z = -sign * 0.22;
+    };
+    mkEar(earL, -1);
+    mkEar(earR, 1);
+    // 眼睛、腮红、鼻子
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 10, 8), eyeMat);
+      eye.position.set(sx * 0.019, 0.008, 0.043);
+      head.add(eye);
+      const blush = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 8), furPink);
+      blush.scale.set(1, 0.7, 0.35);
+      blush.position.set(sx * 0.031, -0.008, 0.032);
+      blush.rotation.y = sx * 0.55;
+      head.add(blush);
+    }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 8, 6), noseMat);
+    nose.scale.set(1.2, 0.85, 0.7);
+    nose.position.set(0, -0.003, 0.049);
+    head.add(nose);
+    // 短手臂与脚
+    const armGeo = new THREE.SphereGeometry(0.019, 12, 10);
+    const armL = new THREE.Mesh(armGeo, fur); armL.scale.set(0.8, 1.5, 0.8); armL.position.set(-0.058, 0.085, 0.012); armL.rotation.z = 0.65; armL.castShadow = true; body.add(armL);
+    const armR = new THREE.Mesh(armGeo, fur); armR.scale.set(0.8, 1.5, 0.8); armR.position.set(0.058, 0.085, 0.012); armR.rotation.z = -0.65; armR.castShadow = true; body.add(armR);
+    const footGeo = new THREE.SphereGeometry(0.024, 12, 10);
+    const footL = new THREE.Mesh(footGeo, fur); footL.scale.set(1.0, 0.72, 1.35); footL.position.set(-0.03, 0.018, 0.016); footL.castShadow = true; body.add(footL);
+    const footR = new THREE.Mesh(footGeo, fur); footR.scale.set(1.0, 0.72, 1.35); footR.position.set(0.03, 0.018, 0.016); footR.castShadow = true; body.add(footR);
+    // 尾巴
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), fur);
+    tail.position.set(0, 0.045, -0.055);
+    body.add(tail);
+    // 领口红蝴蝶结
+    const bow = new THREE.Group();
+    bow.position.set(0, 0.12, 0.044);
+    bow.scale.setScalar(1.3);
+    body.add(bow);
+    for (const sx of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), bowMat);
+      loop.scale.set(1.25, 0.72, 0.55);
+      loop.position.set(sx * 0.016, 0, 0.006);
+      loop.rotation.z = sx * 0.3;
+      bow.add(loop);
+    }
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 6), bowMat);
+    knot.position.set(0, 0, 0.01);
+    bow.add(knot);
+    // 交互命中
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = 0.11;
+    hit.userData.interactive = 'bunny';
+    g.add(hit);
+
+    g.visible = false;
+    return { group: g, body, head, earL, earR, armL, armR, hit };
+  }
+
   // ──────────────────────────────────────────────────── sleigh paper cut-out ──
 
   function makeSleighCutout(tex, fx, shared) {
@@ -8669,7 +8765,7 @@ void main() {
   window.Props = {
     HILL, hillHeight, makeMaterials, makeGlowPoints, makeSmoke, makeHill, makeSnowSkirt, makeSnowFloor, makePond,
     makeTierGeometry, buildTree, buildCabin, buildSnowman, buildGift, buildLamp, buildPostbox,
-    buildFence, buildMiniPine, makeForestFlats, makeSleighCutout, buildPath, makeAOBlob, flockMaterial
+    buildFence, buildMiniPine, makeForestFlats, makeSleighCutout, buildPlushBunny, buildPath, makeAOBlob, flockMaterial
   };
 })();
 
@@ -9422,8 +9518,8 @@ void main() {
     addPop(dio.skirt, 0.56, 0.5, 'floor');
     // contact shadows painted onto the snow, pop together with the hill
     [[-0.50, 0.42, 0.66, 0.60, 0.5], [0.60, 0.46, 0.62, 0.50, 0.48], [-1.12, 0.86, 0.30, 0.24, 0.42], [1.12, 0.64, 0.17, 0.17, 0.42],
-     [-1.26, 0.52, 0.24, 0.2, 0.34], [1.32, 0.56, 0.26, 0.22, 0.34], [0.06, 0.86, 0.2, 0.17, 0.42], [-0.26, 0.72, 0.14, 0.12, 0.34],
-     [0.34, 0.74, 0.13, 0.11, 0.32], [0.82, 0.66, 0.11, 0.1, 0.32], [-0.62, 1.04, 0.1, 0.09, 0.32], [0.30, 1.20, 0.1, 0.09, 0.32],
+     [-1.00, 1.12, 0.2, 0.11, 0.34], [1.32, 0.56, 0.26, 0.22, 0.34], [0.06, 0.86, 0.2, 0.17, 0.42], [-0.26, 0.72, 0.14, 0.12, 0.34],
+     [0.56, 0.88, 0.13, 0.11, 0.32], [0.82, 0.66, 0.11, 0.1, 0.32], [-0.62, 1.04, 0.1, 0.09, 0.32], [0.30, 1.20, 0.1, 0.09, 0.32],
      [-0.30, 1.28, 0.1, 0.09, 0.3], [0.96, 1.18, 0.11, 0.1, 0.3], [0.82, 0.94, 0.13, 0.11, 0.3], [-0.72, 0.62, 0.11, 0.1, 0.3]
     ].forEach(([x, z, rx, rz, op]) => dio.hill.add(Props.makeAOBlob(fx.ao, x, z, rx, rz, op)));
 
@@ -9540,7 +9636,7 @@ void main() {
     const giftDefs = [
       { x: 0.06, z: 0.86, w: 0.23, h: 0.185, d: 0.21, color: 0xa5121c, ribbon: M.ribbon, rot: 0.32, hero: true },
       { x: -0.26, z: 0.72, w: 0.15, h: 0.125, d: 0.15, color: 0x1d6a4c, ribbon: M.ribbonCream, rot: -0.42, delay: 1.24 },
-      { x: 0.34, z: 0.74, w: 0.13, h: 0.165, d: 0.13, color: 0xf0e5cf, wrap: fx.wrapDots, ribbon: M.ribbonRed, rot: 0.18, delay: 1.3 },
+      { x: 0.56, z: 0.88, w: 0.13, h: 0.165, d: 0.13, color: 0xf0e5cf, wrap: fx.wrapDots, ribbon: M.ribbonRed, rot: 0.18, delay: 1.3 },
       { x: -0.72, z: 0.62, w: 0.125, h: 0.10, d: 0.125, color: 0x264f94, ribbon: M.ribbon, rot: 0.6, delay: 1.34 },
       { x: 0.82, z: 0.66, w: 0.11, h: 0.095, d: 0.11, color: 0xc8933a, metal: 0.55, ribbon: M.ribbonRed, rot: -0.2, delay: 1.38 },
       { x: 0.82, z: 0.94, w: 0.145, h: 0.12, d: 0.14, color: 0x7c1630, ribbon: M.ribbonCream, rot: 0.52, delay: 1.42 }
@@ -9560,6 +9656,12 @@ void main() {
       dio.gifts.push(gift.group);
     });
     dio.giftHero = giftHero;
+    // 礼物盒里跳出的布偶兔：开盒后跳到盒子前面的雪地上
+    const bunny = Props.buildPlushBunny(M);
+    dioRoot.add(bunny.group);
+    dio.bunny = bunny;
+    const bunnyFrom = new THREE.Vector3(0.06, H(0.06, 0.86) - 0.006 + 0.10, 0.86);
+    const bunnyLand = new THREE.Vector3(0.142, H(0.142, 1.107) + 0.002, 1.107);
     // contents of the hero gift: a glowing star + light column + halo
     {
       const sg = new THREE.Shape();
@@ -9630,7 +9732,7 @@ void main() {
 
     // fences
     const fences = [
-      { x: -1.22, z: 0.98, len: 0.58, ry: 0.42, d: 1.32 },
+      { x: -1.00, z: 1.10, len: 0.36, ry: 0.15, d: 1.32 },
       { x: 1.36, z: 0.58, len: 0.5, ry: -1.2, d: 1.3 },
       { x: 1.46, z: 0.84, len: 0.4, ry: 0.95, d: 1.36 }
     ];
@@ -9650,7 +9752,7 @@ void main() {
     const skyRig = new THREE.Group();
     card.rightPivot.add(skyRig);
     // 极光纱幕：两愿之后才点亮，在右页夜空前流动的光带
-    const auroraMat = new THREE.ShaderMaterial({
+    const makeAuroraMat = () => new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       uniforms: { uTime: shared.uTime, uStrength: { value: 0 } },
       vertexShader: `
@@ -9694,10 +9796,19 @@ void main() {
       `,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false
     });
+    const auroraMat = makeAuroraMat();
     const aurora = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 1.16), auroraMat);
     aurora.position.set(1.05, 2.22, 0.024);
     aurora.renderOrder = 4;
     skyRig.add(aurora);
+    // 场景极光天幕：二愿起从右页漫出，横跨立体场景上空
+    const auroraSkyMat = makeAuroraMat();
+    const auroraSky = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 1.32), auroraSkyMat);
+    auroraSky.position.set(0.0, 2.22, 1.15);
+    auroraSky.rotation.x = -0.08;
+    auroraSky.renderOrder = 4;
+    auroraSky.visible = false;
+    dioRoot.add(auroraSky);
     const sleighCut = Props.makeSleighCutout(fx, fx, shared);
     const sleighRest = new THREE.Vector3(1.10, 2.06, 0.18);
     sleighCut.group.position.copy(sleighRest);
@@ -9876,7 +9987,7 @@ void main() {
     card.seal.traverse((o) => { if (o.isMesh) pickTargets.push(o); });
 
     // ── collect interactive refs by id for hover + updates
-    const HOVER_LABEL = { seal: '开启贺卡', open: '开启贺卡', tree: '点亮星愿', cabin: '敲敲门', gift: '拆开礼物', snowman: '打个招呼', postbox: '读一读祝福', sleigh: '让雪橇起飞' };
+    const HOVER_LABEL = { seal: '开启贺卡', open: '开启贺卡', tree: '点亮星愿', cabin: '敲敲门', gift: '拆开礼物', snowman: '打个招呼', postbox: '读一读祝福', sleigh: '让雪橇起飞', bunny: '和小兔子玩' };
 
     // ── state / FX
     const FX = {
@@ -9902,6 +10013,8 @@ void main() {
       kickT: -1,
       kickPower: 0,
       beamT: -1,
+      bunnyT: -1,
+      bunnyHop: -1,
       wishFinaleDone: false,
       lastWishAt: 0,
       meteorQueue: []
@@ -10415,19 +10528,26 @@ void main() {
       showToast('🎄 圣诞快乐');
     }
     function triggerGift() {
-      if (FX.giftOpened) { audio.chime(); return; }
+      if (FX.giftOpened) { if (FX.bunnyT >= 0) triggerBunny(); else audio.chime(); return; }
       FX.giftOpened = true;
       FX.giftT = 0;
-      giftHero.star.visible = true;
-      giftHero.column.visible = true;
-      giftHero.glow.visible = true;
+      FX.bunnyT = 0;
+      FX.bunnyHop = -1;
       audio.thump();
       setTimeout(() => audio.sparkle(84, 7), 160);
+      setTimeout(() => audio.pop(1.25), 240);
       const v = new THREE.Vector3();
       giftHero.group.getWorldPosition(v);
       v.y += 0.28;
-      fireBurst(v, 0.52, 1.5);
-      showToast('✦ 礼物里藏着一颗小星星');
+      fireBurst(v, 0.5, 1.4);
+      showToast('🐰 礼物盒里跳出一只布偶兔');
+    }
+    function triggerBunny() {
+      if (FX.bunnyT < 0.9 || FX.bunnyHop >= 0) return;
+      FX.bunnyHop = 0;
+      audio.chime();
+      audio.pop(1.5);
+      showToast('🐰 小兔子蹦了一下');
     }
     function triggerSnowman() {
       FX.snowmanHop = 0;
@@ -10451,6 +10571,7 @@ void main() {
       if (id === 'tree') triggerWish(0.45);
       else if (id === 'cabin') triggerCabin();
       else if (id === 'gift') triggerGift();
+      else if (id === 'bunny') triggerBunny();
       else if (id === 'snowman') triggerSnowman();
       else if (id === 'postbox') openLetter();
       else if (id === 'sleigh') triggerSleigh();
@@ -10542,6 +10663,8 @@ void main() {
       if (FX.kickT >= 0) { FX.kickT += dt; if (FX.kickT > 1.9) FX.kickT = -1; }
       FX.wishAura = Kit.damp(FX.wishAura, FX.wishAuraTarget, 1.8, dt);
       auroraMat.uniforms.uStrength.value = FX.wishAura;
+      auroraSky.visible = FX.wishAura > 0.004;
+      auroraSkyMat.uniforms.uStrength.value = FX.wishAura * 0.95;
       FX.starRain = Math.max(0, FX.starRain - dt / 3.8);
       const rainTarget = clamp(FX.starRain * 1.15 + (FX.wishLevel >= 3 ? 0.26 : 0), 0, 1);
       FX.rainCur = Kit.damp(FX.rainCur, rainTarget, 2.6, dt);
@@ -10627,6 +10750,66 @@ void main() {
         giftHero.glow.material.opacity = 0.55 * clamp(tt / 0.4, 0, 1) * (0.85 + 0.15 * Math.sin(t * 4.0));
         giftHero.glow.scale.setScalar(0.2 + 0.03 * Math.sin(t * 3.0));
         giftHero.light.intensity = 0.55 * clamp(tt / 0.5, 0, 1) * (0.9 + 0.1 * Math.sin(t * 4.3));
+      }
+
+      // 布偶兔：开盒后从盒口跳到盒前雪地，落地回弹站定，点击可再蹦一下
+      if (FX.bunnyT >= 0) {
+        FX.bunnyT += dt;
+        const bt = FX.bunnyT;
+        const b = bunny.group;
+        b.visible = true;
+        const t0 = 0.24, tAir = 0.46, tLand = t0 + tAir;
+        let sy = 1, sx = 1, lean = 0, earSwing = 0;
+        if (bt < t0) {
+          // 还在盒里：从盒口慢慢探出来
+          const k = ease.outCubic(clamp(bt / t0, 0, 1));
+          b.position.copy(bunnyFrom);
+          b.position.y = bunnyFrom.y - 0.09 + 0.09 * k * 0.4;
+          sy = 0.6 + 0.4 * k;
+          sx = 1 / Math.sqrt(sy);
+        } else if (bt < tLand) {
+          const k = (bt - t0) / tAir;
+          b.position.lerpVectors(bunnyFrom, bunnyLand, k);
+          b.position.y = lerp(bunnyFrom.y, bunnyLand.y, k) + Math.sin(Math.PI * k) * 0.2;
+          sy = 1 + 0.12 * Math.sin(Math.PI * Math.min(1, k * 1.4)) - 0.06 * k;
+          sx = 1 / Math.sqrt(sy);
+          lean = -0.26 * Math.sin(Math.PI * k);
+          earSwing = -0.38 * Math.sin(Math.PI * k);
+        } else {
+          const kt = bt - tLand;
+          b.position.copy(bunnyLand);
+          if (kt < 0.28) {
+            // 落地挤压回弹
+            const q = Math.sin(Math.PI * clamp(kt / 0.28, 0, 1));
+            sy = 1 - 0.22 * q * (1 - kt / 0.28 * 0.4);
+            sx = 1 / Math.sqrt(sy);
+            earSwing = 0.32 * q;
+          } else {
+            // 站定：轻轻呼吸，耳朵微微摆
+            sy = 1 + 0.012 * Math.sin(t * 2.2);
+            sx = 1 / Math.sqrt(sy);
+            earSwing = Math.sin(t * 1.4) * 0.04;
+            if (!b.userData.picked) {
+              b.userData.picked = true;
+              if (pickTargets.indexOf(bunny.hit) < 0) pickTargets.push(bunny.hit);
+            }
+          }
+          if (FX.bunnyHop >= 0) {
+            FX.bunnyHop += dt;
+            const hp = clamp(FX.bunnyHop / 0.55, 0, 1);
+            b.position.y = bunnyLand.y + Math.sin(Math.PI * hp) * 0.075;
+            sy = 1 + 0.1 * Math.sin(Math.PI * hp);
+            sx = 1 / Math.sqrt(sy);
+            earSwing = -0.42 * Math.sin(Math.PI * hp);
+            if (hp >= 1) FX.bunnyHop = -1;
+          }
+        }
+        b.scale.set(sx, sy, sx);
+        b.rotation.x = lean;
+        b.rotation.y = 0.08 + (bt > tLand ? Math.sin(t * 0.7) * 0.04 : 0);
+        bunny.earL.rotation.z = 0.22 + earSwing - Math.sin(t * 1.4) * 0.03;
+        bunny.earR.rotation.z = -0.22 - earSwing + Math.sin(t * 1.4 + 0.5) * 0.03;
+        if (bt > tLand + 0.3 && FX.bunnyHop < 0) bunny.head.rotation.y = Math.sin(t * 0.9) * 0.12;
       }
 
       // sleigh cut-out: idle sway + fly loop
@@ -10773,7 +10956,10 @@ void main() {
       raycaster.setFromCamera(ndc, camera);
       const hits = raycaster.intersectObjects(pickTargets, false);
       for (const h of hits) {
-        let o = h.object;
+        let o = h.object, vis = true;
+        while (o) { if (o.visible === false) { vis = false; break; } o = o.parent; }
+        if (!vis) continue;
+        o = h.object;
         while (o) {
           if (o.userData && o.userData.interactive) return o.userData.interactive;
           o = o.parent;
@@ -10965,6 +11151,10 @@ void main() {
       shooters.forEach((sh) => { sh.t = -1; sh.sp.visible = false; });
       updateWishUI();
       for (const b of bursts) { b.pts.visible = false; b.age = 99; }
+      FX.bunnyT = -1; FX.bunnyHop = -1;
+      bunny.group.visible = false; bunny.group.userData.picked = false;
+      { const bi = pickTargets.indexOf(bunny.hit); if (bi >= 0) pickTargets.splice(bi, 1); }
+      auroraSky.visible = false; auroraSkyMat.uniforms.uStrength.value = 0;
       if (S.letterOpen) closeLetter();
       if (giftHero) {
         giftHero.lid.position.set(0, giftHero.bodyH, 0);
@@ -11047,7 +11237,7 @@ void main() {
     app.toggleDof = () => { if (post) post.params.dofEnabled = !post.params.dofEnabled; };
     app.params = () => (post ? post.params : null);
     app.audio = audio;
-    app._three = { renderer, scene, camera, card, cardRoot, tree, cabin, snowman, giftHero, post, stage, cam, shared, FX, S, aurora, starRain, riseDust, starBeam, shooters };
+    app._three = { renderer, scene, camera, card, cardRoot, tree, cabin, snowman, giftHero, post, stage, cam, shared, FX, S, aurora, auroraSky, bunny, starRain, riseDust, starBeam, shooters };
     for (const b of bursts) app._three['burst' + bursts.indexOf(b)] = b;
 
     // ── main loop ───────────────────────────────────────────────────────
