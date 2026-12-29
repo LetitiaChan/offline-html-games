@@ -375,6 +375,18 @@ body.is-loading .title-screen { opacity: 0; }
 }
 .text-btn:hover { color: var(--ivory); }
 .text-btn.is-armed { color: var(--brass-bright); }
+.text-btn.is-muted { color: var(--brass-bright); }
+.text-btn.is-muted::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(45deg, transparent 44%, currentColor 44%, currentColor 56%, transparent 56%);
+  margin-right: 4px;
+  opacity: 0.9;
+}
 .text-btn:focus { outline: none; }
 .text-btn:focus-visible { outline: 1px solid rgba(237, 210, 154, 0.7); outline-offset: 5px; border-radius: 1px; color: var(--ivory); }
 .text-btn:disabled { opacity: 0.32; cursor: default; }
@@ -414,8 +426,8 @@ body.is-loading .title-screen { opacity: 0; }
   bottom: 0;
   display: flex;
   align-items: center;
-  gap: 28px;
-  padding: 22px 34px 24px;
+  gap: 24px;
+  padding: 22px 44px 24px 36px;
   background: linear-gradient(0deg, rgba(4, 7, 11, 0.74) 0%, rgba(4, 7, 11, 0.3) 55%, transparent 100%);
 }
 .hud-progress { width: 280px; flex: none; }
@@ -462,7 +474,7 @@ body.is-loading .title-screen { opacity: 0; }
   min-width: 62px;
 }
 
-.hud-controls { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.hud-controls { margin-left: auto; display: flex; align-items: center; gap: 15px; }
 .ctrl-sep { width: 1px; height: 11px; background: rgba(236, 227, 208, 0.2); }
 .hint-count {
   display: inline-flex;
@@ -592,6 +604,23 @@ body.is-loading .title-screen { opacity: 0; }
   transition: opacity 0.35s ease;
 }
 .photo-view.is-hidden { opacity: 0; visibility: hidden; }
+.photo-capture {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.photo-capture.is-dragging { cursor: grabbing; }
+.photo-caption, .photo-actions { z-index: 2; }
+.photo-hint {
+  margin: 12px 0 0;
+  font-family: var(--sans);
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(236, 227, 208, 0.5);
+}
 .photo-view::before {
   content: "";
   position: absolute;
@@ -605,8 +634,12 @@ body.is-loading .title-screen { opacity: 0; }
   position: absolute;
   left: 44px;
   bottom: 38px;
-  max-width: 520px;
-  pointer-events: auto;
+  max-width: 560px;
+  pointer-events: none;
+  padding: 12px 90px 10px 18px;
+  margin-left: -18px;
+  background: linear-gradient(90deg, rgba(3, 5, 8, 0.62) 0%, rgba(3, 5, 8, 0.34) 55%, transparent 100%);
+  border-left: 1px solid rgba(236, 227, 208, 0.22);
   text-shadow: 0 2px 22px rgba(2, 4, 7, 0.92), 0 1px 3px rgba(2, 4, 7, 0.8);
 }
 .photo-kicker {
@@ -835,7 +868,7 @@ body.is-loading .title-screen { opacity: 0; }
   .paper-card { padding: 44px 26px 28px; }
   .paper-title { font-size: 30px; }
   .paper-body .hand { font-size: 19px; }
-  .photo-caption { left: 20px; right: 20px; bottom: 92px; }
+  .photo-caption { left: 14px; right: 14px; bottom: 92px; padding: 10px 16px 8px; margin-left: 0; background: rgba(3, 5, 8, 0.5); border-left: none; border-radius: 2px; }
   .photo-title { font-size: 20px; }
   .photo-actions { left: 20px; right: 20px; bottom: 26px; justify-content: space-between; }
   .toast { bottom: 176px; }
@@ -993,10 +1026,12 @@ body.is-loading .title-screen { opacity: 0; }
 
   <!-- ─────────────────────────── LIVE PHOTOGRAPH ─────────────────────────── -->
   <div id="photo-view" class="photo-view is-hidden" role="dialog" aria-modal="true" aria-label="The restored photograph">
+    <div id="photo-capture" class="photo-capture" aria-hidden="true"></div>
     <div class="photo-caption">
       <p class="photo-kicker">Exhibit A · Cape Wren · 12 May 1938</p>
       <h3 class="photo-title">Cape Wren Lighthouse, taken from the keeper's path at 4:12 p.m.</h3>
       <p class="photo-sub">The keeper is absent from the frame.</p>
+      <p class="photo-hint">Drag to look around · Scroll or pinch to zoom · Double-click to reset</p>
     </div>
     <div class="photo-actions">
       <button id="photo-replay" class="text-btn is-hidden" type="button">Begin again</button>
@@ -5562,7 +5597,7 @@ void main() {
   }
 
   /* Board felt with faint cut-lines for the current puzzle. */
-  function boardFelt(pieces, cols, rows) {
+  function boardFelt(pieces, cols, rows, withCuts = true) {
     const W = 1080;
     const H = 720;
     const c = makeCanvas(W, H);
@@ -5592,29 +5627,31 @@ void main() {
     ctx.fillStyle = edge2;
     ctx.fillRect(0, H - 46, W, 46);
 
-    // cut lines (drawn from piece shapes)
-    ctx.strokeStyle = 'rgba(206,186,146,0.16)';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([5, 5]);
-    pieces.forEach((piece) => {
-      const pts = piece.outline;
-      if (!pts || !pts.length) return;
-      ctx.beginPath();
-      for (let i = 0; i < pts.length; i += 1) {
-        const x = pts[i].x + piece.cx;
-        const y = piece.cy - pts[i].y;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.stroke();
-    });
-    ctx.setLineDash([]);
+    if (withCuts) {
+      // cut lines (drawn from piece shapes)
+      ctx.strokeStyle = 'rgba(206,186,146,0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 5]);
+      pieces.forEach((piece) => {
+        const pts = piece.outline;
+        if (!pts || !pts.length) return;
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i += 1) {
+          const x = pts[i].x + piece.cx;
+          const y = piece.cy - pts[i].y;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
 
-    // subtle paper photo border guide
-    ctx.strokeStyle = 'rgba(214,196,158,0.12)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(18, 18, W - 36, H - 36);
+      // subtle paper photo border guide
+      ctx.strokeStyle = 'rgba(214,196,158,0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+    }
 
     // tiny dust specks
     for (let i = 0; i < 160; i += 1) {
@@ -5827,21 +5864,27 @@ void main() {
   }
 
   function flowerTexture() {
-    const S = 48;
+    const S = 64;
     const c = makeCanvas(S, S);
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, S, S);
-    ctx.fillStyle = 'rgba(244,236,208,0.96)';
-    for (let i = 0; i < 7; i += 1) {
-      const a = (i / 7) * Math.PI * 2;
+    const bloom = (cx, cy, r) => {
+      ctx.fillStyle = 'rgba(246, 238, 214, 0.95)';
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(cx + Math.cos(a) * r * 0.62, cy + Math.sin(a) * r * 0.62, r * 0.5, r * 0.3, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(233, 182, 84, 0.98)';
       ctx.beginPath();
-      ctx.ellipse(S / 2 + Math.cos(a) * 10, S / 2 + Math.sin(a) * 10, 7, 4.4, a, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r * 0.3, 0, Math.PI * 2);
       ctx.fill();
-    }
-    ctx.fillStyle = 'rgba(232,180,80,0.98)';
-    ctx.beginPath();
-    ctx.arc(S / 2, S / 2, 4.5, 0, Math.PI * 2);
-    ctx.fill();
+    };
+    bloom(22, 24, 13);
+    bloom(43, 20, 11);
+    bloom(33, 43, 14);
+    bloom(51, 45, 9);
     return toTexture(c);
   }
 
@@ -6440,9 +6483,77 @@ void main() {
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x1b2a36, 0.02);
 
+    const CAM_POS = new THREE.Vector3(0.75, 1.68, 6.6);
+    const CAM_LOOK = new THREE.Vector3(-0.35, 2.1, 0);
     const camera = new THREE.PerspectiveCamera(34, PHOTO_W / PHOTO_H, 0.1, 120);
-    camera.position.set(0.75, 1.68, 6.6);
-    camera.lookAt(-0.35, 2.1, 0);
+    camera.position.copy(CAM_POS);
+    camera.lookAt(CAM_LOOK);
+
+    /* Live-photograph look-around: a small orbit around the lantern plus zoom. */
+    const photoView = { yaw: 0, pitch: 0, zoom: 1, yawT: 0, pitchT: 0, zoomT: 1 };
+    const camOffset = CAM_POS.clone().sub(CAM_LOOK);
+    function applyPhotoView() {
+      const sinY = Math.sin(photoView.yaw);
+      const cosY = Math.cos(photoView.yaw);
+      camera.position.set(
+        CAM_LOOK.x + camOffset.x * cosY + camOffset.z * sinY,
+        CAM_LOOK.y + camOffset.y + photoView.pitch * 2.4,
+        CAM_LOOK.z - camOffset.x * sinY + camOffset.z * cosY
+      );
+      camera.lookAt(CAM_LOOK.x, CAM_LOOK.y + photoView.pitch * 0.6, CAM_LOOK.z);
+    }
+    function updatePhotoView(dt) {
+      const k = Math.min(1, dt * 7.5);
+      const ny = photoView.yaw + (photoView.yawT - photoView.yaw) * k;
+      const np = photoView.pitch + (photoView.pitchT - photoView.pitch) * k;
+      const nz = photoView.zoom + (photoView.zoomT - photoView.zoom) * k;
+      if (
+        Math.abs(ny - photoView.yaw) > 1e-4 ||
+        Math.abs(np - photoView.pitch) > 1e-4 ||
+        Math.abs(nz - photoView.zoom) > 1e-4
+      ) {
+        photoView.yaw = ny;
+        photoView.pitch = np;
+        photoView.zoom = nz;
+        applyPhotoView();
+      }
+    }
+    function setPhotoView({ yaw, pitch, zoom }) {
+      if (yaw !== undefined) photoView.yawT = Math.max(-0.55, Math.min(0.55, yaw));
+      if (pitch !== undefined) photoView.pitchT = Math.max(-0.12, Math.min(0.12, pitch));
+      if (zoom !== undefined) photoView.zoomT = Math.max(1, Math.min(2.4, zoom));
+    }
+    function resetPhotoView(instant = false) {
+      photoView.yawT = 0;
+      photoView.pitchT = 0;
+      photoView.zoomT = 1;
+      if (instant) {
+        photoView.yaw = 0;
+        photoView.pitch = 0;
+        photoView.zoom = 1;
+        applyPhotoView();
+      }
+    }
+    function fitPhotoCamera(aspect) {
+      const baseFov = 34;
+      let fov = baseFov;
+      if (aspect < 1.5) {
+        fov = (2 * Math.atan(Math.tan((baseFov * Math.PI) / 360) * (1.5 / aspect)) * 180) / Math.PI;
+      }
+      camera.fov = Math.min(78, fov) / photoView.zoom;
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
+    function getPhotoView() {
+      return {
+        yaw: photoView.yaw,
+        pitch: photoView.pitch,
+        zoom: photoView.zoom,
+        yawT: photoView.yawT,
+        pitchT: photoView.pitchT,
+        zoomT: photoView.zoomT,
+      };
+    }
 
     const uniforms = {
       uTime: { value: 0 },
@@ -6619,6 +6730,8 @@ void main() {
     grassMap.repeat.set(5, 5);
     const terrainMat = new THREE.MeshStandardMaterial({
       map: grassMap,
+      bumpMap: grassMap,
+      bumpScale: 0.28,
       vertexColors: true,
       roughness: 0.96,
       metalness: 0.0,
@@ -6678,6 +6791,35 @@ void main() {
     path.receiveShadow = true;
     scene.add(path);
 
+    // low weathered fence posts and rails along the path
+    const fenceMat = new THREE.MeshStandardMaterial({ color: 0x3d3124, roughness: 0.95 });
+    const fencePosts = [];
+    [0.16, 0.33, 0.5, 0.67, 0.84].forEach((t) => {
+      const p = pathCurve.getPoint(t);
+      const tan = pathCurve.getTangent(t);
+      const len = Math.hypot(tan.x, tan.z) || 1;
+      const x = p.x + (-tan.z / len) * 0.27;
+      const z = p.z + (tan.x / len) * 0.27;
+      const y = cliffHeight(x, z);
+      const h = 0.36;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.032, h, 0.032), fenceMat);
+      post.position.set(x, y + h / 2 - 0.02, z);
+      post.rotation.y = Math.atan2(tan.x, tan.z);
+      post.castShadow = true;
+      scene.add(post);
+      fencePosts.push(new THREE.Vector3(x, y + h - 0.09, z));
+    });
+    for (let i = 0; i < fencePosts.length - 1; i += 1) {
+      const a = fencePosts[i];
+      const b = fencePosts[i + 1];
+      const len = a.distanceTo(b);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.03, len), fenceMat);
+      rail.position.copy(a).add(b).multiplyScalar(0.5);
+      rail.lookAt(b);
+      rail.castShadow = true;
+      scene.add(rail);
+    }
+
     /* ── Lighthouse ───────────────────────────────────────────────────── */
     const LH_X = -0.95;
     const LH_Z = -0.6;
@@ -6686,8 +6828,11 @@ void main() {
     lighthouse.position.set(LH_X, BASE_Y, LH_Z);
     scene.add(lighthouse);
 
+    const stoneTex = T.stoneTexture();
     const stoneMat = new THREE.MeshStandardMaterial({
-      map: T.stoneTexture(),
+      map: stoneTex,
+      bumpMap: stoneTex,
+      bumpScale: 0.5,
       color: 0x9a978e,
       roughness: 0.92,
     });
@@ -6695,6 +6840,8 @@ void main() {
     plasterMap.repeat.set(2, 1);
     const plasterMat = new THREE.MeshStandardMaterial({
       map: plasterMap,
+      bumpMap: plasterMap,
+      bumpScale: 0.35,
       color: 0xf0ece0,
       roughness: 0.86,
     });
@@ -6730,9 +6877,9 @@ void main() {
     rail.rotation.x = Math.PI / 2;
     rail.position.y = 2.5;
     lighthouse.add(rail);
-    for (let i = 0; i < 14; i += 1) {
-      const a = (i / 14) * Math.PI * 2;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.18, 5), ironMat);
+    for (let i = 0; i < 18; i += 1) {
+      const a = (i / 18) * Math.PI * 2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 5), ironMat);
       post.position.set(Math.cos(a) * 0.49, 2.41, Math.sin(a) * 0.49);
       lighthouse.add(post);
     }
@@ -6923,8 +7070,11 @@ void main() {
       color: 0x8f8b82,
       roughness: 0.92,
     });
+    const slateTex = T.slateTexture();
     const slateMat = new THREE.MeshStandardMaterial({
-      map: T.slateTexture(),
+      map: slateTex,
+      bumpMap: slateTex,
+      bumpScale: 0.4,
       color: 0xb9c0c6,
       roughness: 0.75,
       metalness: 0.1,
@@ -6988,6 +7138,33 @@ void main() {
     const cLight = new THREE.PointLight(0xffa45a, 1.8, 2.4, 1.8);
     cLight.position.set(-2.42 + 0.28, BASE_Y + 0.46, 0.32 + 0.65);
     scene.add(cLight);
+
+    // small brass-capped lantern over the cottage door
+    const porchCap = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.035, 12), trimMat);
+    porchCap.position.set(0, 0.705, 0.53);
+    cottage.add(porchCap);
+    const porchBulbMat = new THREE.MeshStandardMaterial({
+      color: 0xffc47a,
+      emissive: 0xffa24a,
+      emissiveIntensity: 1.0,
+      roughness: 0.35,
+    });
+    const porchBulb = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), porchBulbMat);
+    porchBulb.position.set(0, 0.668, 0.53);
+    cottage.add(porchBulb);
+    const porchGlowMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xffb066,
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      fog: false,
+    });
+    const porchGlow = new THREE.Sprite(porchGlowMat);
+    porchGlow.position.set(-2.42, BASE_Y + 0.66, 0.32 + 0.58);
+    porchGlow.scale.set(0.42, 0.42, 1);
+    scene.add(porchGlow);
 
     /* low stone wall running from cottage to the cliff edge */
     const wall = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.2, 0.16), wallMat);
@@ -7085,10 +7262,10 @@ void main() {
     const flowerPositions = [];
     const flowerRng = T.rng(1938);
     let attempts = 0;
-    while (flowerPositions.length < 110 * 3 && attempts < 20000) {
+    while (flowerPositions.length < 72 * 3 && attempts < 20000) {
       attempts += 1;
-      const x = -1.35 + flowerRng() * 1.65;
-      const z = 1.5 + flowerRng() * 1.9;
+      const x = -0.95 + flowerRng() * 1.45;
+      const z = 1.55 + flowerRng() * 1.85;
       if (cliffMask(x, z) < 0.55) continue;
       const y = cliffHeight(x, z) + 0.12 + flowerRng() * 0.16;
       flowerPositions.push(x, y, z);
@@ -7099,7 +7276,7 @@ void main() {
     );
     const flowerMat = new THREE.PointsMaterial({
       map: flowerTex,
-      size: 0.088,
+      size: 0.135,
       sizeAttenuation: true,
       transparent: true,
       alphaTest: 0.22,
@@ -7180,7 +7357,11 @@ void main() {
     rt.texture.magFilter = THREE.LinearFilter;
     rt.texture.generateMipmaps = false;
 
+    let lastUpdateTime = null;
     function update(time) {
+      const step = lastUpdateTime === null ? 0 : Math.min(0.05, Math.max(0.001, time - lastUpdateTime));
+      lastUpdateTime = time;
+      if (step > 0) updatePhotoView(step);
       uniforms.uTime.value = time;
       beamGroup.rotation.y = -0.12 + (time - 6.0) * 0.42;
       const flick = 0.9 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 13.1) * 0.03;
@@ -7267,6 +7448,10 @@ void main() {
       update,
       renderTo,
       snapshot,
+      fitPhotoCamera,
+      setPhotoView,
+      resetPhotoView,
+      getPhotoView,
       PHOTO_W,
       PHOTO_H,
     };
@@ -8003,6 +8188,10 @@ TL.AudioEngine = AudioEngine;
       camera.lookAt(camCur.look);
       camera.fov = camCur.fov;
       camera.updateProjectionMatrix();
+      // keep the world matrix current so projections done before the next
+      // render (scatter layout after an instant camera switch) use this view
+      camera.updateMatrixWorld(true);
+      camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     }
 
     /* ── Lights ───────────────────────────────────────────────────────── */
@@ -8302,29 +8491,47 @@ TL.AudioEngine = AudioEngine;
     lamp.position.copy(lampPos).setY(0);
     lamp.scale.setScalar(1.2);
     props.add(lamp);
-    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(86, 96, 18, 28), brassMat);
-    lampBase.position.y = 9;
-    lampBase.castShadow = true;
-    lampBase.receiveShadow = true;
-    lamp.add(lampBase);
-    const lampBase2 = new THREE.Mesh(new THREE.CylinderGeometry(64, 80, 20, 28), brassDarkMat);
-    lampBase2.position.y = 28;
-    lamp.add(lampBase2);
-    const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(15, 22, 84, 16), brassMat);
-    lampStem.position.y = 80;
-    lampStem.castShadow = true;
-    lamp.add(lampStem);
-    const lampBelly = new THREE.Mesh(new THREE.SphereGeometry(62, 24, 18), brassMat);
-    lampBelly.scale.set(1, 0.86, 1);
-    lampBelly.position.y = 148;
-    lampBelly.castShadow = true;
-    lamp.add(lampBelly);
-    const lampCollar = new THREE.Mesh(new THREE.CylinderGeometry(34, 40, 26, 20), brassDarkMat);
-    lampCollar.position.y = 204;
-    lamp.add(lampCollar);
-    const lampBurner = new THREE.Mesh(new THREE.CylinderGeometry(30, 34, 14, 20), brassMat);
-    lampBurner.position.y = 222;
+    // turned brass oil lamp: lathe body with a pear reservoir, rings and side bail
+    const lampBrassMat = brassMat.clone();
+    lampBrassMat.color.set(0xd9be8d);
+    lampBrassMat.roughness = 0.34;
+    lampBrassMat.metalness = 0.68;
+    lampBrassMat.emissive = new THREE.Color(0x3a2410);
+    lampBrassMat.emissiveIntensity = 0.38;
+    const lampProfile = [
+      [0, 0], [90, 0], [98, 5], [98, 13], [84, 21], [76, 27], [56, 35], [34, 42],
+      [24, 52], [18, 68], [15, 92], [16, 104], [28, 114], [48, 126], [61, 139],
+      [64, 152], [58, 165], [44, 178], [34, 188], [30, 198], [33, 205], [33, 214], [29, 220], [0, 220],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    const lampBody = new THREE.Mesh(new THREE.LatheGeometry(lampProfile, 40), lampBrassMat);
+    lampBody.castShadow = true;
+    lampBody.receiveShadow = true;
+    lamp.add(lampBody);
+    [[70, 30], [97.5, 9], [188, 33.5], [207, 34.5]].forEach(([y, r]) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 2.2, 8, 40), brassDarkMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y;
+      lamp.add(ring);
+    });
+    const handleCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-58, 150, 0),
+      new THREE.Vector3(-96, 162, 0),
+      new THREE.Vector3(-112, 190, 0),
+      new THREE.Vector3(-100, 220, 0),
+      new THREE.Vector3(-60, 236, 0),
+      new THREE.Vector3(-40, 234, 0),
+    ]);
+    const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 40, 3.4, 8, false), brassDarkMat);
+    handle.castShadow = true;
+    lamp.add(handle);
+    const lampBurner = new THREE.Mesh(new THREE.CylinderGeometry(29, 35, 16, 28), lampBrassMat);
+    lampBurner.position.y = 226;
+    lampBurner.castShadow = true;
     lamp.add(lampBurner);
+    const wickKnob = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.6, 16, 10), brassDarkMat);
+    wickKnob.rotation.z = Math.PI / 2;
+    wickKnob.position.set(40, 225, 6);
+    lamp.add(wickKnob);
 
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xffe6c2,
@@ -8422,20 +8629,45 @@ TL.AudioEngine = AudioEngine;
 
     // Two old ledgers and a brass compass at the right-rear.
     const ledger = (w, h, d, color, x, y, z, ry) => {
-      const cover = new THREE.MeshStandardMaterial({ color, roughness: 0.72 });
-      const pages = new THREE.MeshStandardMaterial({ color: 0x8f8163, roughness: 0.92 });
-      const book = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [pages, pages, cover, cover, pages, pages]);
-      book.position.set(x, y, z);
-      book.rotation.y = ry;
-      book.castShadow = true;
-      book.receiveShadow = true;
-      props.add(book);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, h * 0.35, 12), brassDarkMat);
-      band.position.set(x, y, z);
-      band.rotation.y = ry;
-      band.position.x += Math.cos(ry) * d * 0.36;
-      band.position.z -= Math.sin(ry) * d * 0.36;
-      props.add(band);
+      const cover = new THREE.MeshStandardMaterial({ color, roughness: 0.68 });
+      const pages = new THREE.MeshStandardMaterial({ color: 0xc9bb98, roughness: 0.94 });
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = ry;
+      const slab = 4.5;
+      // recessed page block between leather boards
+      const block = new THREE.Mesh(new THREE.BoxGeometry(w - 10, h - slab * 2, d - 16), pages);
+      block.position.z = 4;
+      block.castShadow = true;
+      block.receiveShadow = true;
+      g.add(block);
+      const boardTop = new THREE.Mesh(new THREE.BoxGeometry(w, slab, d), cover);
+      boardTop.position.y = h / 2 - slab / 2;
+      boardTop.castShadow = true;
+      boardTop.receiveShadow = true;
+      g.add(boardTop);
+      const boardBottom = new THREE.Mesh(new THREE.BoxGeometry(w, slab, d), cover);
+      boardBottom.position.y = -h / 2 + slab / 2;
+      boardBottom.castShadow = true;
+      g.add(boardBottom);
+      // rounded spine along the back edge with raised bands
+      const spine = new THREE.Mesh(new THREE.CylinderGeometry(h / 2, h / 2, w, 22), cover);
+      spine.rotation.z = Math.PI / 2;
+      spine.scale.set(1, 1, 0.34);
+      spine.position.z = -d / 2 + 2;
+      spine.castShadow = true;
+      g.add(spine);
+      [-w * 0.27, 0, w * 0.27].forEach((bx) => {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(9, h + 4, 9), brassDarkMat);
+        band.position.set(bx, 0, -d / 2 - 2.4);
+        g.add(band);
+      });
+      // small gilt title plate on the front cover
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(w * 0.3, 1.2, d * 0.26), brassDarkMat);
+      plate.position.set(w * 0.18, h / 2 + 0.5, 2);
+      g.add(plate);
+      props.add(g);
+      return g;
     };
     ledger(330, 42, 240, 0x3c2118, 668, 21, -420, 0.12);
     ledger(286, 34, 216, 0x1f2a38, 660, 59, -410, -0.1);
@@ -8655,6 +8887,9 @@ TL.AudioEngine = AudioEngine;
 
     let pieces = [];
     let slotLines = new Map();
+    let feltCutsMap = null;
+    let feltPlainMap = null;
+    let ghostOn = true;
 
     function buildPieceGeometry(piece) {
       const geo = new THREE.ExtrudeGeometry(piece.shape, {
@@ -8680,10 +8915,12 @@ TL.AudioEngine = AudioEngine;
       return geo;
     }
 
-    function setPuzzle(puzzle, feltMap) {
+    function setPuzzle(puzzle, feltMap, feltPlain) {
       clearPuzzle();
       pieces = puzzle.pieces;
-      feltPlane.material.map = feltMap;
+      feltCutsMap = feltMap;
+      feltPlainMap = feltPlain || feltMap;
+      feltPlane.material.map = ghostOn ? feltCutsMap : feltPlainMap;
       feltPlane.material.color.setHex(0xffffff);
       feltPlane.material.needsUpdate = true;
       buildStuds(pieces.length);
@@ -8741,7 +8978,17 @@ TL.AudioEngine = AudioEngine;
     }
 
     function setGhost(on) {
-      ghostMat.opacity = on ? 0.17 : 0.035;
+      ghostOn = Boolean(on);
+      ghostMat.opacity = ghostOn ? 0.17 : 0.035;
+      // guideline off also hides the dashed cut-lines baked into the baize, so
+      // the felt matches the toggle pip
+      if (feltCutsMap) {
+        const nextMap = ghostOn ? feltCutsMap : feltPlainMap;
+        if (feltPlane.material.map !== nextMap) {
+          feltPlane.material.map = nextMap;
+          feltPlane.material.needsUpdate = true;
+        }
+      }
     }
 
     function setSlotPreview(list) {
@@ -8778,8 +9025,20 @@ TL.AudioEngine = AudioEngine;
       if (!meshes.length) return null;
       const hits = raycaster.intersectObjects(meshes, false);
       if (!hits.length) return null;
-      const id = hits[0].object.userData.pieceId;
-      return pieces.find((p) => p.id === id) || null;
+      // stacked pieces are picked by their true stack layer, so a hover-lifted
+      // fragment underneath never steals the click from the piece on top
+      let chosen = null;
+      let chosenY = -Infinity;
+      for (const hit of hits) {
+        const piece = pieces.find((p) => p.id === hit.object.userData.pieceId);
+        if (!piece) continue;
+        const restY = piece.restY || 0;
+        if (restY > chosenY + 0.5) {
+          chosen = piece;
+          chosenY = restY;
+        }
+      }
+      return chosen;
     }
 
     /* ── Ray helpers ──────────────────────────────────────────────────── */
@@ -8949,7 +9208,7 @@ TL.AudioEngine = AudioEngine;
       // pieces
       pieces.forEach((piece) => {
         if (!piece.group) return;
-        const hoverLift = piece.hovered && !piece.isDragging && !piece.placed ? 10 : 0;
+        const hoverLift = (piece.hovered || piece.isHintPiece) && !piece.isDragging && !piece.placed ? 12 : 0;
         const targetLift = (piece.lift || 0) + hoverLift;
         piece.liftCur += (targetLift - piece.liftCur) * Math.min(1, dt * 14);
         piece.group.position.set(piece.x, piece.liftCur + (piece.restY || 0), piece.z);
@@ -8988,15 +9247,7 @@ TL.AudioEngine = AudioEngine;
     }
 
     function renderPhotoFullscreen() {
-      const aspect = viewW / viewH;
-      const baseFov = 34;
-      let fov = baseFov;
-      if (aspect < 1.5) {
-        fov = (2 * Math.atan(Math.tan((baseFov * Math.PI) / 360) * (1.5 / aspect)) * 180) / Math.PI;
-      }
-      diorama.camera.fov = Math.min(78, fov);
-      diorama.camera.aspect = aspect;
-      diorama.camera.updateProjectionMatrix();
+      diorama.fitPhotoCamera(viewW / viewH);
       renderer.setRenderTarget(null);
       renderer.render(diorama.scene, diorama.camera);
     }
@@ -9017,6 +9268,14 @@ TL.AudioEngine = AudioEngine;
       renderer,
       scene,
       camera,
+      warmUp() {
+        try {
+          renderer.compile(scene, camera);
+          renderer.compile(diorama.scene, diorama.camera);
+        } catch (_) {
+          /* warm-up is optional */
+        }
+      },
       setMode,
       resize,
       update,
@@ -9074,11 +9333,11 @@ TL.AudioEngine = AudioEngine;
   };
 
   const TOTAL_HINTS = 3;
-  const SNAP_BOARD = 60;
-  const SNAP_GROUP = 46;
-  const PREVIEW_BOARD = 155;
+  const SNAP_BOARD = 86;
+  const SNAP_GROUP = 56;
+  const PREVIEW_BOARD = 180;
   const HINT_DURATION = 5200;
-  const LIFT_HEIGHT = 48;
+  const LIFT_HEIGHT = 56;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -9127,6 +9386,7 @@ TL.AudioEngine = AudioEngine;
     replayBtn: $('#replay-btn'),
     photoView: $('#photo-view'),
     photoClose: $('#photo-close'),
+    photoCapture: $('#photo-capture'),
     photoReplay: $('#photo-replay'),
     logModal: $('#log-modal'),
     helpModal: $('#help-modal'),
@@ -9256,13 +9516,14 @@ TL.AudioEngine = AudioEngine;
     const rng = T.rng(seed);
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const edgeX = isMobile ? vw * 0.2 : vw * 0.09;
-    const edgeTop = isMobile ? vh * 0.148 : vh * 0.1;
-    const edgeBottom = isMobile ? vh * 0.19 : vh * 0.14;
+    const edgeX = isMobile ? vw * 0.2 : vw * 0.06;
+    const edgeTop = isMobile ? vh * 0.148 : vh * 0.095;
+    const edgeBottom = isMobile ? vh * 0.19 : vh * 0.105;
 
     // desk props as keep-out zones (pieces are inflated by their own extents)
     const propZones = [
-      { kind: 'circle', x: -700, z: -352, r: 148 },  // oil lamp
+      { kind: 'circle', x: -700, z: -370, r: 172 },  // oil lamp
+      { kind: 'rect', x0: -1080, x1: -430, z0: -1100, z1: -430 }, // keeps the area behind the lamp clear
       { kind: 'rect', x0: 468, x1: 866, z0: -572, z1: -268 }, // ledgers + compass
       { kind: 'circle', x: 590, z: 200, r: 66 },    // key
       { kind: 'circle', x: 545, z: 352, r: 94 },    // magnifier
@@ -9274,7 +9535,7 @@ TL.AudioEngine = AudioEngine;
         return !(x + hw < p.x0 || x - hw > p.x1 || z + hh < p.z0 || z - hh > p.z1);
       });
     const hitsFrame = (x, z, hw, hh) =>
-      !(x + hw < b.x0 - 6 || x - hw > b.x1 + 6 || z + hh < b.z0 - 6 || z - hh > b.z1 + 6);
+      !(x + hw < b.x0 - 12 || x - hw > b.x1 + 12 || z + hh < b.z0 - 12 || z - hh > b.z1 + 12);
     const inScreen = (x, z, hw, hh) => {
       const corners = [[x - hw, z - hh], [x + hw, z - hh], [x - hw, z + hh], [x + hw, z + hh]];
       for (const [px, pz] of corners) {
@@ -9283,52 +9544,129 @@ TL.AudioEngine = AudioEngine;
       }
       return true;
     };
+    const ZONES = ['top', 'left', 'right', 'bottom'];
+    const inZone = (zone, x, z, hw, hh) => {
+      if (zone === 'top') return z < b.z0 - hh - 12;
+      if (zone === 'bottom') return z > b.z1 + hh + 12;
+      if (zone === 'left') return x < b.x0 - hw - 12;
+      return x > b.x1 + hw + 12;
+    };
+    const band = (zone) => {
+      // side columns sit beside the frame; the corners belong to the top/bottom rows
+      if (zone === 'left') return { x: [b.x0 - 350, b.x0 - 120], z: [b.z0 - 60, b.z1 + 120] };
+      if (zone === 'right') return { x: [b.x1 + 120, b.x1 + 350], z: [b.z0 - 60, b.z1 + 120] };
+      if (zone === 'top') return { x: [rect.minX, rect.maxX], z: [b.z0 - 600, b.z0 - 14] };
+      return { x: [rect.minX, rect.maxX], z: [b.z1 + 14, b.z1 + 460] };
+    };
+
+    let maxHw = 0;
+    let maxHh = 0;
+    pieces.forEach((piece) => {
+      piece.outline.forEach((v) => {
+        maxHw = Math.max(maxHw, Math.abs(v.x));
+        maxHh = Math.max(maxHh, Math.abs(v.y));
+      });
+    });
+    // the band below the frame is short on desktop, so probe whether it can hold a piece
+    let bottomFeasible = false;
+    const bottomBand = band('bottom');
+    for (let a = 0; a < 300 && !bottomFeasible; a += 1) {
+      const x = bottomBand.x[0] + rng() * (bottomBand.x[1] - bottomBand.x[0]);
+      const z = bottomBand.z[0] + rng() * (bottomBand.z[1] - bottomBand.z[0]);
+      if (inZone('bottom', x, z, maxHw + 10, maxHh + 10) && !hitProp(x, z, maxHw + 10, maxHh + 10) && inScreen(x, z, maxHw + 10, maxHh + 10)) {
+        bottomFeasible = true;
+      }
+    }
+
+    // balanced ring around the frame; when the bottom band is too short its share
+    // goes to the two side columns
+    const n = pieces.length;
+    const counts = {
+      top: Math.max(1, Math.round(n * (bottomFeasible ? 0.3 : 0.36))),
+      bottom: bottomFeasible ? Math.max(1, Math.round(n * 0.22)) : 0,
+      left: 0,
+      right: 0,
+    };
+    const remaining = n - counts.top - counts.bottom;
+    counts.left = Math.ceil(remaining / 2);
+    counts.right = remaining - counts.left;
+    const zoneQueue = [];
+    const order = bottomFeasible
+      ? ['top', 'right', 'top', 'left', 'bottom', 'top', 'right', 'bottom', 'left', 'top', 'right', 'bottom']
+      : ['top', 'left', 'right', 'top', 'left', 'right', 'top', 'left', 'right'];
+    let cursor = 0;
+    while (zoneQueue.length < n) {
+      const z = order[cursor % order.length];
+      cursor += 1;
+      if (counts[z] > 0) {
+        counts[z] -= 1;
+        zoneQueue.push(z);
+      }
+    }
+    const probe = { top: 0, bottom: 0, left: 0, right: 0 };
 
     const placed = [];
-    pieces.forEach((piece) => {
+    pieces.forEach((piece, index) => {
       let hw0 = 0;
       let hh0 = 0;
       piece.outline.forEach((v) => {
         hw0 = Math.max(hw0, Math.abs(v.x));
         hh0 = Math.max(hh0, Math.abs(v.y));
       });
-      let best = null;
-      for (let a = 0; a < 900; a += 1) {
-        const rot = (rng() - 0.5) * 0.34;
-        const c = Math.abs(Math.cos(rot));
-        const s = Math.abs(Math.sin(rot));
-        const hw = c * hw0 + s * hh0 + 8;
-        const hh = s * hw0 + c * hh0 + 8;
-        const x = rect.minX + rng() * (rect.maxX - rect.minX);
-        const z = rect.minZ + rng() * (rect.maxZ - rect.minZ);
-        if (hitsFrame(x, z, hw, hh) || hitProp(x, z, hw, hh) || !inScreen(x, z, hw, hh)) continue;
-        let score = Infinity;
-        for (const q of placed) {
-          score = Math.min(score, Math.hypot(q.x - x, q.z - z) / ((hw + q.hw) * 0.62 + (hh + q.hh) * 0.38));
+      const wantZone = zoneQueue[index];
+      const tryFind = (zone, tries, allowRotate) => {
+        let best = null;
+        const rg = band(zone);
+        for (let a = 0; a < tries; a += 1) {
+          const rot = allowRotate ? (rng() - 0.5) * 0.34 : 0;
+          const c = Math.abs(Math.cos(rot));
+          const s = Math.abs(Math.sin(rot));
+          const hw = c * hw0 + s * hh0 + 10;
+          const hh = s * hw0 + c * hh0 + 10;
+          const x = rg.x[0] + rng() * (rg.x[1] - rg.x[0]);
+          const z = rg.z[0] + rng() * (rg.z[1] - rg.z[0]);
+          if (!inZone(zone, x, z, hw, hh)) continue;
+          if (hitsFrame(x, z, hw, hh) || hitProp(x, z, hw, hh) || !inScreen(x, z, hw, hh)) continue;
+          let score = Infinity;
+          for (const q of placed) {
+            score = Math.min(
+              score,
+              Math.hypot(q.x - x, q.z - z) / ((hw + q.hw) * 0.62 + (hh + q.hh) * 0.38)
+            );
+          }
+          if (!best || score > best.score) best = { x, z, rot, hw, hh, score, zone };
+          if (score > 1.16) break;
         }
-        if (!best || score > best.score) best = { x, z, rot, hw, hh, score };
-        if (score > 1.18) break;
+        return best;
+      };
+      let best = tryFind(wantZone, 900, true);
+      if (!best) {
+        // no room in the assigned band: compare the best free spot across all bands
+        let altBest = null;
+        for (const alt of ZONES) {
+          if (alt === wantZone) continue;
+          const cand = tryFind(alt, 420, true);
+          if (cand && (!altBest || cand.score > altBest.score)) altBest = cand;
+        }
+        best = altBest;
       }
       if (!best) {
-        for (let a = 0; a < 5000 && !best; a += 1) {
-          const rot = 0;
-          const hw = hw0 + 4;
-          const hh = hh0 + 4;
-          const x = rect.minX + rng() * (rect.maxX - rect.minX);
-          const z = rect.minZ + rng() * (rect.maxZ - rect.minZ);
-          if (!hitsFrame(x, z, hw, hh) && !hitProp(x, z, hw, hh) && inScreen(x, z, hw, hh)) {
-            best = { x, z, rot, hw, hh };
-          }
+        let altBest = null;
+        for (const alt of ZONES) {
+          const cand = tryFind(alt, 600, false);
+          if (cand && (!altBest || cand.score > altBest.score)) altBest = cand;
         }
+        best = altBest;
       }
-      if (!best) best = { x: -960, z: 560, rot: 0, hw: hw0, hh: hh0 };
+      if (!best) best = { x: 0, z: 560, rot: 0, hw: hw0, hh: hh0, zone: 'bottom' };
       piece.x = best.x;
       piece.z = best.z;
       piece.rot = best.rot;
+      probe[best.zone] += 1;
       placed.push({ x: best.x, z: best.z, hw: best.hw, hh: best.hh, piece });
     });
 
-    // overlapping pieces are stacked in clean thin layers (no interpenetration)
+    // overlapping pieces stack in clean thin layers (no interpenetration)
     const layers = [];
     placed.forEach((q) => {
       let layer = 0;
@@ -9353,6 +9691,7 @@ TL.AudioEngine = AudioEngine;
       piece.hovered = false;
       piece.isHintPiece = false;
     });
+    scatterPositions.lastZones = probe;
   }
 
   function prepareRound() {
@@ -9386,9 +9725,13 @@ TL.AudioEngine = AudioEngine;
     state.puzzle = puzzle;
     state.pieces = puzzle.pieces;
 
-    const feltTex = T.boardFelt(puzzle.pieces, config.cols, config.rows);
+    const feltTex = T.boardFelt(puzzle.pieces, config.cols, config.rows, true);
     feltTex.anisotropy = Math.min(8, desk.renderer.capabilities.getMaxAnisotropy());
-    desk.setPuzzle(puzzle, feltTex);
+    if (!state.plainFeltTex) {
+      state.plainFeltTex = T.boardFelt([], 1, 1, false);
+      state.plainFeltTex.anisotropy = Math.min(8, desk.renderer.capabilities.getMaxAnisotropy());
+    }
+    desk.setPuzzle(puzzle, feltTex, state.plainFeltTex);
 
     puzzle.pieces.forEach((piece) => {
       state.groups.set(piece.id, { id: piece.id, members: [piece], placed: false });
@@ -9456,7 +9799,7 @@ TL.AudioEngine = AudioEngine;
   }
 
   function useHint() {
-    if (!state.interactive || state.complete || state.settling || state.drag || state.hintsLeft <= 0) return;
+    if (!state.interactive || state.complete || state.drag || state.hintsLeft <= 0) return;
     if (anyOverlayOpen()) return;
     clearHint();
     const loose = state.pieces.filter((p) => !p.placed);
@@ -9533,6 +9876,8 @@ TL.AudioEngine = AudioEngine;
 
     group.members.forEach((m) => {
       m.lift = LIFT_HEIGHT;
+      // pop up at once so a piece resting against the frame never drags through it
+      m.liftCur = Math.max(m.liftCur || 0, LIFT_HEIGHT * 0.72);
       m.rot = 0;
       m.isDragging = true;
       m.hovered = false;
@@ -9679,7 +10024,7 @@ TL.AudioEngine = AudioEngine;
     }
     const halfs = loose.map(pieceHalf);
     const overlaps = loose.some(
-      (m, i) => Math.abs(m.x) < b.x1 + halfs[i].hw - 2 && Math.abs(m.z) < b.z1 + halfs[i].hh - 2
+      (m, i) => Math.abs(m.x) < b.x1 + halfs[i].hw + 6 && Math.abs(m.z) < b.z1 + halfs[i].hh + 6
     );
     if (overlaps) {
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -9688,12 +10033,12 @@ TL.AudioEngine = AudioEngine;
         let need = 0;
         loose.forEach((m, i) => {
           if (dx !== 0) {
-            if (Math.abs(m.z) < b.z1 + halfs[i].hh + 2) {
-              const target = dx > 0 ? b.x1 + halfs[i].hw + 2 : -(b.x1 + halfs[i].hw + 2);
+            if (Math.abs(m.z) < b.z1 + halfs[i].hh + 10) {
+              const target = dx > 0 ? b.x1 + halfs[i].hw + 10 : -(b.x1 + halfs[i].hw + 10);
               need = Math.max(need, dx > 0 ? target - m.x : m.x - target);
             }
-          } else if (Math.abs(m.x) < b.x1 + halfs[i].hw + 2) {
-            const target = dz > 0 ? b.z1 + halfs[i].hh + 2 : -(b.z1 + halfs[i].hh + 2);
+          } else if (Math.abs(m.x) < b.x1 + halfs[i].hw + 10) {
+            const target = dz > 0 ? b.z1 + halfs[i].hh + 10 : -(b.z1 + halfs[i].hh + 10);
             need = Math.max(need, dz > 0 ? target - m.z : m.z - target);
           }
         });
@@ -9734,7 +10079,10 @@ TL.AudioEngine = AudioEngine;
     });
     clampGroup(group);
     if (audio) audio.playDrop();
-    if (landedOnBoard) showToast('Not quite — try another slot');
+    if (landedOnBoard) {
+      const near = groupBoardOffset(group).distance <= PREVIEW_BOARD + 40;
+      showToast(near ? 'Almost — nudge it closer to its slot' : 'Not quite — try another slot');
+    }
   }
 
   function snapGroupToBoard(group) {
@@ -9889,6 +10237,7 @@ TL.AudioEngine = AudioEngine;
     if (state.modal) closeModal();
     state.photoOpen = true;
     clearHint();
+    diorama.resetPhotoView(true);
     desk.setMode('photo');
     dom.gameUi.classList.add('is-photo');
     dom.finale.classList.add('is-hidden');
@@ -9901,6 +10250,7 @@ TL.AudioEngine = AudioEngine;
     state.photoOpen = false;
     dom.photoView.classList.add('is-hidden');
     dom.gameUi.classList.remove('is-photo');
+    diorama.resetPhotoView(true);
     if (state.complete) {
       desk.setMode('finale');
       dom.finale.classList.remove('is-hidden');
@@ -9940,6 +10290,7 @@ TL.AudioEngine = AudioEngine;
     const muted = audio ? audio.muted : false;
     dom.soundBtns.forEach((btn) => {
       btn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+      btn.classList.toggle('is-muted', muted);
       btn.textContent = muted ? 'Sound off' : 'Sound';
     });
   }
@@ -9947,11 +10298,8 @@ TL.AudioEngine = AudioEngine;
   async function toggleSound() {
     if (!audio) return;
     if (!audio.ctx) await audio.init();
-    const muted = audio.toggleMuted();
-    dom.soundBtns.forEach((btn) => {
-      btn.setAttribute('aria-pressed', muted ? 'false' : 'true');
-      btn.textContent = muted ? 'Sound off' : 'Sound';
-    });
+    audio.toggleMuted();
+    syncSoundUI();
   }
 
   /* ── Fullscreen ─────────────────────────────────────────────────────── */
@@ -10013,7 +10361,8 @@ TL.AudioEngine = AudioEngine;
     armRestartUI(false);
     stopClock();
     desk.stopFinale();
-    desk.setMode('play');
+    // snap the camera straight back so the scatter maths uses the play framing
+    desk.setMode('play', true);
     dom.finale.classList.add('is-hidden');
     dom.gameUi.classList.remove('is-finale');
     dom.photoView.classList.add('is-hidden');
@@ -10072,6 +10421,43 @@ TL.AudioEngine = AudioEngine;
       }
       closeModal();
       beginAgain();
+    });
+
+    // live photograph: drag to look around, wheel to zoom, double-click resets
+    const cap = dom.photoCapture;
+    let photoDrag = null;
+    cap.addEventListener('pointerdown', (e) => {
+      if (!state.photoOpen) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const v = diorama.getPhotoView();
+      photoDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: v.yawT, pitch: v.pitchT };
+      cap.classList.add('is-dragging');
+      try { cap.setPointerCapture(e.pointerId); } catch (_) { /* nicety */ }
+    });
+    cap.addEventListener('pointermove', (e) => {
+      if (!photoDrag || e.pointerId !== photoDrag.id) return;
+      const dx = e.clientX - photoDrag.x;
+      const dy = e.clientY - photoDrag.y;
+      diorama.setPhotoView({
+        yaw: photoDrag.yaw - dx * 0.0021,
+        pitch: photoDrag.pitch + dy * 0.0009,
+      });
+    });
+    const endPhotoDrag = (e) => {
+      if (!photoDrag || (e && e.pointerId !== photoDrag.id)) return;
+      photoDrag = null;
+      cap.classList.remove('is-dragging');
+    };
+    cap.addEventListener('pointerup', endPhotoDrag);
+    cap.addEventListener('pointercancel', endPhotoDrag);
+    cap.addEventListener('wheel', (e) => {
+      if (!state.photoOpen) return;
+      e.preventDefault();
+      const v = diorama.getPhotoView();
+      diorama.setPhotoView({ zoom: v.zoomT * (1 - e.deltaY * 0.0011) });
+    }, { passive: false });
+    cap.addEventListener('dblclick', () => {
+      if (state.photoOpen) diorama.resetPhotoView();
     });
 
     const canvas = dom.canvas;
@@ -10172,6 +10558,10 @@ TL.AudioEngine = AudioEngine;
     diorama.renderTo(desk.renderer);
     desk.setMode('title', true);
     desk.setGhost(true);
+    // compile shaders and upload textures behind the loader so the first live frames are smooth
+    desk.warmUp();
+    desk.update(0.016);
+    desk.render(0);
 
     audio = new TL.AudioEngine();
     syncSoundUI();
@@ -10203,6 +10593,7 @@ TL.AudioEngine = AudioEngine;
       completePuzzle,
       colorCanvas,
       sepiaCanvas,
+      scatterInfo: () => ({ zones: scatterPositions.lastZones || null, seedRound: state.round }),
     };
   }
 

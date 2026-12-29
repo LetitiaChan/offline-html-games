@@ -183,6 +183,32 @@
       }
     },
     {
+      "file": "星璇八音盒.html",
+      "title": "星璇八音盒",
+      "category": "音乐盒",
+      "total": 91.5,
+      "breakdown": {
+        "visual": 27.37,
+        "gameplay": 22.91,
+        "audio": 14.05,
+        "craft": 17.76,
+        "creativity": 9.4
+      },
+      "note": "最值得留下的一刻是演奏《卡农》途中合上珐琅盒盖时，木质轻叩、镜头自动拉远与实时隔层闷音同步发生，再开盖时清亮金属泛音逐层绽放；最影响体验的限制是换碟起落时金盘会直接穿过未抬起的蓝钢音梳压杆，且开盒后较长的顶栏提示条会短暂压住右上角「盒盖」按钮左侧。",
+      "reviewer": {
+        "model": "gemini-4-neon",
+        "effort": "xhigh",
+        "rubricVersion": "3.1",
+        "blindReview": true,
+        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
+        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
+        "reviewedAt": "2026-12-29T16:09:49+08:00",
+        "session": "9a74055c-ff53-496e-b9ec-3cd96b0965fe",
+        "artifact": "e00b5c53722a800dc3b1896fe2ca73962cb4aa1472980df02a771aa9cbcaab3f",
+        "evidence": "ec3dc76bb294d0a8cdf6afd511b7a518b95c05139c3f4e070c0073921cf42168"
+      }
+    },
+    {
       "file": "月光圆舞曲.html",
       "title": "月光圆舞曲",
       "category": "音乐盒",
@@ -396,13 +422,13 @@
       "category": "解谜",
       "total": 88.8,
       "breakdown": {
-        "visual": 26.49,
-        "gameplay": 21.36,
-        "audio": 13.6,
-        "craft": 18.2,
-        "creativity": 9.1
+        "visual": 26.79,
+        "gameplay": 21.12,
+        "audio": 13.8,
+        "craft": 17.94,
+        "creativity": 9.15
       },
-      "note": "最值得留下的一刻是拼入最后一块灯塔灯笼后，相片接缝瞬间消融、泛黄旧影晕染出暮色实景色彩，金色体积光束透出画框倾泻向暗木书桌并伴随竖琴钢琴和弦绽放；最影响体验的限制是左侧叠放碎片堆存在拾取层级偏差（连提示高亮置顶的碎片都会误抓到底下压着的碎片），以及近景检视3D灯塔时崖壁点状草片与建筑建模细节略显简朴。",
+      "note": "最值得留下的一刻是拼齐第12块瞬间：泛黄老照片在金色光环与温暖钢琴琶音中褪去滤镜复彩，画中旋转的灯塔光束直接穿透二维相框化作立体金光扫过书房木桌，虚实破壁的诗意极强；最影响体验的一处限制是未锁定碎片在框内错放时缺乏边缘排斥且吸附容差偏严，既容易完全叠压遮盖下层碎片，又会在贴近槽位时反复触发微调提示，同时3D照片近景的局部简模贴片细节仍有工艺上限。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
@@ -410,10 +436,10 @@
         "blindReview": true,
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T15:23:47+08:00",
-        "session": "07eba0c4-d385-4b3a-bc70-15fa40f6cb61",
-        "artifact": "9056d2635f91535b10d3d60ab75a7bed617a4c14ebf883bda8a3257c64e1d2c9",
-        "evidence": "e8d834ff553084420ade23061934a61ba584fabe4f7ba9dc92c8ec30c3f9abd7"
+        "reviewedAt": "2026-12-29T16:42:59+08:00",
+        "session": "46b5839d-a79a-436b-a640-2921b38db303",
+        "artifact": "f0095a7f59e965eb87fa98bea4e2d79c51704cd2c480afd2ad48e9fab8562284",
+        "evidence": "ffe22f4a23fc720db0b8c9470496528cf23d8f1bd97018d55cf88230ed6c2fe0"
       }
     },
     {
@@ -440,32 +466,6 @@
         "session": "bc255c4a-d836-4cc3-82b2-b25bc8bb1a3e",
         "artifact": "4344b8f90089b653dea8639010690a650b1881f648b986618070055e0d768b02",
         "evidence": "b80b4d658c19eb35bd722239c8b53003b8a8743885abf38a275af29a248bfd6d"
-      }
-    },
-    {
-      "file": "半钱夜秤.html",
-      "title": "半钱夜秤",
-      "category": "解谜",
-      "total": 87.5,
-      "breakdown": {
-        "visual": 25.73,
-        "gameplay": 21.63,
-        "audio": 13.45,
-        "craft": 17.68,
-        "creativity": 9.05
-      },
-      "note": "最值得留下的一刻是冬夜雪窗与暖黄油灯映照下，将一钱、三钱黄铜砝码拖入药盘与九钱对冲称平，清脆铜鸣与天平阻尼渐息后，朱笔圈方、温润弦音响起的静谧仪式感；最影响体验的限制是高克重配药时连点「舀一勺」受落药冷却限制易吞输入，且「看药柜」特写时最右一列药斗被边缘轻度裁切。",
-      "reviewer": {
-        "model": "gemini-4-neon",
-        "effort": "xhigh",
-        "rubricVersion": "3.1",
-        "blindReview": true,
-        "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
-        "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T15:30:17+08:00",
-        "session": "6e368e69-9c63-47ad-b05a-0b47d9417ed3",
-        "artifact": "53e7c81584cf810945101f0c647ec9343d0019351bc55966e7e07f0e02a42074",
-        "evidence": "9a4c5f6a5c617194ed35c5ccd18b91bdccce614f9561a3b841ebd068dd569b14"
       }
     },
     {
@@ -524,15 +524,15 @@
       "file": "松风煮茶.html",
       "title": "松风煮茶",
       "category": "茶席",
-      "total": 88.8,
+      "total": 88.7,
       "breakdown": {
-        "visual": 25.69,
-        "gameplay": 22.05,
-        "audio": 14.1,
-        "craft": 17.82,
-        "creativity": 9.1
+        "visual": 25.64,
+        "gameplay": 21.72,
+        "audio": 14.05,
+        "craft": 18.12,
+        "creativity": 9.15
       },
-      "note": "最值得留下的一刻是扇旺炭火后听着壶中渐起的松风滚沸声，一气呵成将沸水注入茶盏，听着水声共鸣随液面升高渐亮、看第二泡深润琥珀茶汤与铁壶嘴同时热气袅袅，伴窗外冷雪松影顿生围炉静心之感；最影响体验的一处限制是右下角声音开关初始显示亮色“声音”易让人误点关闭，切换后的暗灰“静音”文字对比度过低难辨，且首次解锁音频伴随一次短暂停顿。",
+      "note": "最值得留下的一刻是扇旺红炭后暖光漫染木窗、白汽升腾伴随由弱转盛的松风声，随后长按铁壶在连续升调的清澈水流声中斟满浮叶茶汤，闭眼只听声就能感知火候与分寸；最影响体验的一处限制是桌畔团扇本体不可点按扇火、换茶罐缺视觉暗示，且全程固定机位下炉内炭块建模偏简与泡次切换提示短暂闪跳略削弱沉浸完美度。",
       "reviewer": {
         "model": "gemini-4-neon",
         "effort": "xhigh",
@@ -540,10 +540,10 @@
         "blindReview": true,
         "rubric": "0db1e930b9f00667a1c7e189fca3068b4f4fb47962f443d98348eeb185b1d24e",
         "anchors": "62ac5c94571f2089435ac1677b25d2124b8164a9061b57de181bebe808e69d81",
-        "reviewedAt": "2026-12-29T16:40:20+08:00",
-        "session": "cf3bd6e4-b871-4659-8157-869c359589bb",
-        "artifact": "cd52983de91df8ae3052f0ce6d2ce030558735eb35f684f5344f4b39cb1f153a",
-        "evidence": "ef9fe76363eefb58db3913bdc83086b7a7b4c5bbc6f59dee5a9874e78c96c726"
+        "reviewedAt": "2026-12-29T16:56:01+08:00",
+        "session": "02a0b3f0-53eb-446a-b4d5-50e4f6f53dbf",
+        "artifact": "21c98acc0db223da223d4e57c36d2913ae8d4da1b7d3f07c5ed420dd9a72e83d",
+        "evidence": "64b8c6c3f4b3f20a442abce538603160d1cdafc525d117929c9ec4131724c53d"
       }
     },
     {
@@ -575,9 +575,9 @@
   ],
   "pending": {
     "一纸雪夜-圣诞贺卡.html": "待复评",
+    "半钱夜秤.html": "待复评",
     "圣诞雪夜贺卡.html": "待复评",
     "岁律2027.html": "待复评",
-    "星璇八音盒.html": "待复评",
     "星穹巡礼.html": "待复评",
     "星韵八音盒.html": "待复评",
     "月隐镜庭.html": "待复评",
